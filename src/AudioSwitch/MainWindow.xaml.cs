@@ -2992,7 +2992,13 @@ public partial class MainWindow : Window
                             MediaStatusTag.Text = msg;
                             PillMediaArtist.Text = msg;
                             SetStatus(msg);
-                        }));
+                        }),
+                        _settings.LastYtMusicWatchUrl,
+                        resolvedUrl =>
+                        {
+                            _settings.LastYtMusicWatchUrl = resolvedUrl;
+                            _settings.Save();
+                        });
                     SetStatus(res.StatusMessage);
                 }
                 finally
@@ -3087,7 +3093,13 @@ public partial class MainWindow : Window
                     MediaStatusTag.Text = msg;
                     PillMediaArtist.Text = msg;
                     SetStatus(msg);
-                }));
+                }),
+                _settings.LastYtMusicWatchUrl,
+                resolvedUrl =>
+                {
+                    _settings.LastYtMusicWatchUrl = resolvedUrl;
+                    _settings.Save();
+                });
             SetStatus(res.StatusMessage);
         }
         finally
