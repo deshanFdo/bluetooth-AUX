@@ -469,7 +469,8 @@ public partial class MainWindow : Window
         var centerItem = new Forms.ToolStripMenuItem("Recenter at Top");
         centerItem.Click += (_, _) => Dispatcher.Invoke(PositionTopCenter);
 
-        var uninstallItem = new Forms.ToolStripMenuItem("Uninstall WaveDock...");
+        var uninstallItem = new Forms.ToolStripMenuItem(
+            InstallerService.IsPackagedMsix() ? "Uninstall via Windows Apps..." : "Uninstall WaveDock...");
         uninstallItem.Click += (_, _) => _ = Dispatcher.InvokeAsync(UninstallFromTrayAsync);
 
         var exitItem = new Forms.ToolStripMenuItem("Exit WaveDock");
@@ -3098,6 +3099,25 @@ public partial class MainWindow : Window
 
     private async Task UninstallFromTrayAsync()
     {
+        if (InstallerService.IsPackagedMsix())
+        {
+            var res = System.Windows.MessageBox.Show(
+                "WaveDock is installed via Microsoft Store.\n\n" +
+                "Open Windows Installed Apps to uninstall the Store package cleanly?",
+                "WaveDock",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (res == MessageBoxResult.Yes)
+            {
+                try
+                {
+                    Process.Start(new ProcessStartInfo("ms-settings:appsfeatures") { UseShellExecute = true });
+                }
+                catch { }
+            }
+            return;
+        }
+
         var confirm = System.Windows.MessageBox.Show(
             "Remove WaveDock, all installed files, settings, shortcuts, and Windows startup entry?",
             "Uninstall WaveDock",
