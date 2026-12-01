@@ -5,9 +5,9 @@ obj/
 *.pdb
 dist/
 dist-linux/
+dist-msstore/
 dist-release/
 dist-test/
-web/node_modules/
-web/.next/
-web/.vercel/
+msix-staging/
+packages-tools/
 
