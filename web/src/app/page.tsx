@@ -34,8 +34,6 @@ import DownloadButton from "@/components/DownloadButton";
 
 const INSTALLER_URL =
   "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.3.0/WaveDock-Setup.exe";
-const PORTABLE_URL =
-  "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.3.0/WaveDock.exe";
 const DEB_URL =
   "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.3.0/wavedock_1.3.0_amd64.deb";
 const TAR_LINUX_URL =
@@ -62,12 +60,12 @@ const FAQS = [
     a: "Yes. Pick Spotify or YT Music in the Media card (it auto-pauses the other player). Clicking Play launches Spotify or YouTube Music automatically even when closed, and on Windows hides both windows off your taskbar into Hidden Icons (^).",
   },
   {
-    q: "Are installed files and settings encrypted so nobody can change them after downloading?",
-    a: "Settings (settings.dat) and installed binary seals (install.sig) are encrypted via Windows DPAPI or Linux AES-256-GCM, and installed binaries are locked ReadOnly (Windows) / 0500 or root:root .deb (Linux) with startup SHA-256 verification. Because unsigned binaries must remain unencrypted for OS execution, verify your download with the SHA-256 hashes below.",
+    q: "Does WaveDock require installing .NET Runtime or virtual cables, and how do I uninstall?",
+    a: "No runtime or virtual audio cable is needed — both Windows (74.4 MB) and Linux (.deb / .tar.gz, 36.3 MB) are self-contained. Uninstall cleanly anytime via Windows Installed Apps, sudo apt purge wavedock, or --uninstall with zero leftover files.",
   },
   {
     q: "How does Ubuntu / Debian Linux support work, and what desktop sessions are supported?",
-    a: "WaveDock Linux v1.3.0 uses Avalonia (.NET 8 self-contained linux-x64), PipeWire/PulseAudio (pactl + module-loopback), MPRIS2 over D-Bus (gdbus), BlueZ org.bluez.Battery1 / UPower, and AES-256-GCM encrypted settings. X11 docks cleanly at the top edge; GNOME Wayland shows the top-center capsule and full tray icon.",
+    a: "WaveDock Linux v1.3.0 uses Avalonia (.NET 8 self-contained linux-x64), PipeWire/PulseAudio (pactl + module-loopback), MPRIS2 over D-Bus (gdbus), and BlueZ org.bluez.Battery1 / UPower. X11 docks cleanly at the top edge; GNOME Wayland shows the top-center capsule and full tray icon.",
   },
   {
     q: "How do I play the same audio on Bluetooth headphones and wired AUX together without echo?",
@@ -81,7 +79,6 @@ const JSON_LD = {
     {
       "@type": "SoftwareApplication",
       name: "WaveDock",
-      alternateName: "Audio Switch",
       applicationCategory: "UtilitiesApplication",
       operatingSystem: "Windows 10, Windows 11, Ubuntu / Debian Linux (x64)",
       softwareVersion: "1.3.0",
@@ -106,7 +103,7 @@ const JSON_LD = {
         "One-tap Spotify and YouTube Music switching with automatic pause handoff, auto-launch, and Windows hidden tray / Linux MPRIS2",
         "Simultaneous multi-output mirroring with 0-350ms sync delay compensation",
         "Connected laptop and Bluetooth headset battery rings (Windows PnP & Linux BlueZ Battery1)",
-        "Encrypted local settings (Windows DPAPI & Linux AES-256-GCM) and zero-leftover uninstaller",
+        "Always-on-top capsule persistence (~0% idle CPU) and clean zero-leftover removal",
       ],
     },
     {
@@ -204,7 +201,7 @@ export default function HomePage() {
             <DownloadButton
               href={INSTALLER_URL}
               filename="WaveDock-Setup.exe"
-              label="Windows Installer"
+              label="Download for Windows"
               sizeBadge="74.4 MB"
             />
 
@@ -216,15 +213,6 @@ export default function HomePage() {
               <Terminal className="h-4 w-4 text-emerald-400" />
               Ubuntu / Debian .deb
               <span className="font-mono text-xs text-emerald-300/80">36.3 MB</span>
-            </a>
-
-            <a
-              href={PORTABLE_URL}
-              download="WaveDock.exe"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 px-4 py-3 text-sm font-medium text-neutral-200 transition hover:border-white/30 hover:text-white"
-            >
-              <Package className="h-4 w-4 text-neutral-400" />
-              Portable .exe
             </a>
 
             <a
@@ -331,64 +319,17 @@ export default function HomePage() {
 
             <div>
               <div className="flex items-center gap-2 font-mono text-[11px] text-neutral-500">
-                <Shield className="h-3.5 w-3.5 text-blue-400" />
-                <span>06 / HARDENED &amp; ~0% IDLE</span>
+                <Cpu className="h-3.5 w-3.5 text-blue-400" />
+                <span>06 / PERSISTENT &amp; ~0% IDLE</span>
               </div>
               <h2 className="mt-2.5 text-base font-semibold text-white">
-                Encrypted, locked &amp; clean removal
+                Always on top, clean removal
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-neutral-400">
-                DPAPI / AES-256-GCM encrypted <code className="text-neutral-300">settings.dat</code> &amp;{" "}
-                <code className="text-neutral-300">install.sig</code>, System32 DLL lock, same-user IPC
-                ACLs, and zero-leftover removal (<code className="text-neutral-300">--uninstall</code> /{" "}
+                Always-on-top capsule persistence across virtual desktops, zero background polling at
+                rest, and clean zero-leftover uninstall (<code className="text-neutral-300">Installed Apps</code> /{" "}
                 <code className="text-neutral-300">apt purge</code>).
               </p>
-            </div>
-          </div>
-
-          {/* Hardened Security Posture Strip */}
-          <div className="mt-10 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="flex items-center gap-2 font-mono text-xs font-semibold tracking-wide text-emerald-300">
-                <Shield className="h-4 w-4 text-emerald-400" />
-                DEFENSE-IN-DEPTH SECURITY ARCHITECTURE
-              </p>
-              <Link
-                href="/privacy"
-                className="font-mono text-[11px] text-emerald-300/80 underline decoration-emerald-400/30 underline-offset-4 hover:text-white"
-              >
-                Full security &amp; privacy spec →
-              </Link>
-            </div>
-            <div className="mt-3 grid gap-3 text-xs text-neutral-300 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-lg border border-white/[0.06] bg-black/30 p-3">
-                <p className="font-medium text-white">Offline &amp; Zero Telemetry</p>
-                <p className="mt-1 text-neutral-400">
-                  Zero outbound sockets, analytics, update daemons, or audio/mic disk capture.
-                </p>
-              </div>
-              <div className="rounded-lg border border-white/[0.06] bg-black/30 p-3">
-                <p className="font-medium text-white">Binary &amp; IPC Hardening</p>
-                <p className="mt-1 text-neutral-400">
-                  <code className="text-neutral-300">System32</code> P/Invoke lock prevents DLL
-                  hijacking; NamedPipe ACL &amp; zero shell interpolation prevent local elevation.
-                </p>
-              </div>
-              <div className="rounded-lg border border-white/[0.06] bg-black/30 p-3">
-                <p className="font-medium text-white">Encrypted Config &amp; Seal</p>
-                <p className="mt-1 text-neutral-400">
-                  DPAPI &amp; AES-256-GCM protect <code className="text-neutral-300">settings.dat</code>{" "}
-                  and <code className="text-neutral-300">install.sig</code>; binaries lock{" "}
-                  <code className="text-neutral-300">ReadOnly</code> / <code className="text-neutral-300">0500</code>.
-                </p>
-              </div>
-              <div className="rounded-lg border border-white/[0.06] bg-black/30 p-3">
-                <p className="font-medium text-white">Hardened Web Headers</p>
-                <p className="mt-1 text-neutral-400">
-                  Enforces strict CSP, 2-year HSTS preload, <code className="text-neutral-300">nosniff</code>,{" "}
-                  <code className="text-neutral-300">DENY</code> framing, and COOP/CORP isolation.
-                </p>
-              </div>
             </div>
           </div>
         </section>
@@ -491,7 +432,7 @@ export default function HomePage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
                       <Terminal className="h-3 w-3" />
-                      SHA-256 (Windows v1.3.0 Setup &amp; Portable)
+                      SHA-256 (Windows v1.3.0 Setup)
                     </span>
                     <CopyShaButton value={SHA256_SETUP} />
                   </div>

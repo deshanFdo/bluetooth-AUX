@@ -1,10 +1,7 @@
 # WaveDock — Dynamic Island Audio & Media Control for Windows & Linux
 
-*(Formerly **Audio Switch** — all `/download`, `/download-deb`, and GitHub links remain active.)*
-
 **Live Website & Download:** https://audio-switch.vercel.app  
-**Windows Installer (`v1.3.0`, 74.4 MB, Self-Contained):** https://audio-switch.vercel.app/download  
-**Windows Portable EXE (`v1.3.0`, 74.4 MB):** https://audio-switch.vercel.app/portable  
+**Windows Download (`v1.3.0`, 74.4 MB, Self-Contained):** https://audio-switch.vercel.app/download  
 **Ubuntu / Debian `.deb` (`v1.3.0`, 36.3 MB, Self-Contained):** https://audio-switch.vercel.app/download-deb  
 **Linux Generic `.tar.gz` (`v1.3.0`, 36.3 MB):** https://audio-switch.vercel.app/download-linux
 
@@ -26,10 +23,8 @@ WaveDock is a lightweight desktop utility for **Windows 10/11** and **Ubuntu / D
   - Play audio simultaneously on wired AUX headphones/speakers and Bluetooth headsets via user-mode WASAPI loopback + FIFO delay (`170 ms` default) on Windows or `module-loopback` (`latency_msec`) on Linux.
 - **Spotify & YouTube Music Switcher, Auto-Launch & Hidden Tray**
   - Switch seamlessly between **Spotify** and **YouTube Music** with 1 tap (auto-pauses the other player), auto-launch on **Play (`▶`)** even when closed, and keep windows tucked off the taskbar on Windows (**Hidden Icons `^`**) with `MPRIS2` control on Linux.
-- **Hardened Local Security, Encryption & Zero-Leftover Uninstaller**
-  - Local settings (`settings.dat`) and installed binary integrity seals (`install.sig`) are encrypted with Windows **DPAPI** (`CryptProtectData` + `ReadOnly` attribute) or Linux **AES-256-GCM** (`0500` / `root:root` binary lock).
-  - Windows enforces `DefaultDllImportSearchPaths(System32)` (blocks DLL hijacking) and CurrentUser-only `NamedPipeServerStreamAcl`; Linux uses positional `ArgumentList` execution (zero shell interpolation) and validated `MPRIS2` D-Bus names.
-  - Uninstall cleanly via Windows **Installed Apps**, `sudo apt purge wavedock`, or `WaveDock --uninstall`.
+- **Clean Zero-Leftover Uninstaller**
+  - Uninstall cleanly anytime via Windows **Installed Apps**, `sudo apt purge wavedock`, or `WaveDock --uninstall`.
 - **Connected-Only Bluetooth Battery Rings & Telemetry**
   - Shows circular gauges exclusively for actively connected Bluetooth headsets (`DEVPKEY_Device_IsConnected` + ContainerId matching on Windows; `org.bluez.Battery1` + UPower on Linux) alongside laptop battery, RAM, CPU, and clock.
 - **Persistent Top-Edge Capsule (`~0%` Idle CPU)**
@@ -41,8 +36,8 @@ WaveDock is a lightweight desktop utility for **Windows 10/11** and **Ubuntu / D
 
 | Path | Responsibility |
 | --- | --- |
-| [`src/AudioSwitch/`](src/AudioSwitch) | Windows WPF `.NET 8` desktop app (Core Audio COM, WASAPI loopback mirror, SMTC, PnP Bluetooth battery, DPAPI settings, Setup Wizard) |
-| [`src/AudioSwitch.Linux/`](src/AudioSwitch.Linux) | Linux `.NET 8` + Avalonia UI desktop app (PipeWire/PulseAudio `pactl`, `MPRIS2` via `gdbus`, `BlueZ Battery1`/UPower, AES-256-GCM settings, tray host) |
+| [`src/AudioSwitch/`](src/AudioSwitch) | Windows WPF `.NET 8` desktop app (Core Audio COM, WASAPI loopback mirror, SMTC, PnP Bluetooth battery, Setup Wizard) |
+| [`src/AudioSwitch.Linux/`](src/AudioSwitch.Linux) | Linux `.NET 8` + Avalonia UI desktop app (PipeWire/PulseAudio `pactl`, `MPRIS2` via `gdbus`, `BlueZ Battery1`/UPower, tray host) |
 | [`packaging/linux/`](packaging/linux) | `install.sh`, `uninstall.sh`, and `build_packages.py` generating `.deb` and `.tar.gz` archives |
 | [`web/`](web) | Next.js 15 landing page + interactive Dynamic Island browser simulator deployed on Vercel |
 
@@ -71,7 +66,6 @@ sudo apt install ./dist-linux/wavedock_1.3.0_amd64.deb
 
 ```text
 BBB03B3F9CA762FED5813D7B4EE2CBFDAD7D30DE215FBCB15358DE2AE53A0E75  WaveDock-Setup.exe (Windows v1.3.0)
-BBB03B3F9CA762FED5813D7B4EE2CBFDAD7D30DE215FBCB15358DE2AE53A0E75  WaveDock.exe (Windows Portable v1.3.0)
 855F4B3A580BB7227A93114128F225810DC5698E376F9887FFD1559A204D0A22  wavedock_1.3.0_amd64.deb (Linux v1.3.0)
 8CA2441031F20B5FD288BD56D6A588E9DF3917A675FEA0E448C7CED7EA28DE6E  WaveDock-linux-x64.tar.gz (Linux v1.3.0)
 ```
