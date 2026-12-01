@@ -1,71 +1,39 @@
-# WaveDock — Dynamic Island Audio & Media Control for Windows & Linux
+# WaveDock — Private Desktop Audio Suite
 
-**Live Website & Download:** https://audio-switch.vercel.app  
-**Windows Download (`v1.3.0`, 74.4 MB, Self-Contained):** https://audio-switch.vercel.app/download  
-**Ubuntu / Debian `.deb` (`v1.3.0`, 36.3 MB, Self-Contained):** https://audio-switch.vercel.app/download-deb  
-**Linux Generic `.tar.gz` (`v1.3.0`, 36.3 MB):** https://audio-switch.vercel.app/download-linux
-
-WaveDock is a lightweight desktop utility for **Windows 10/11** and **Ubuntu / Debian Linux (PipeWire & PulseAudio)** that eliminates having to manually unplug your 3.5mm AUX cable just to listen through an already-connected Bluetooth headset. It reveals an iOS-inspired **Dynamic Island** at the top center of your active monitor.
+**WaveDock** is a standalone native `.NET 8` desktop utility featuring a top-edge **Dynamic Island** for instant AUX / Bluetooth / Speaker & Mic switching, **Per-App Split Audio** (music on AUX while calls stay on Bluetooth), **Multi-Output Sync Mirroring** (`0–350 ms` FIFO compensator), **Spotify & YouTube Music** quick switcher with hidden tray support, and **connected-only Bluetooth headset battery rings**.
 
 ---
 
-## Features
+## Project Structure
 
-- **3-Stage Spring-Animated Dynamic Island**
-  - **Rest (`~0%` CPU):** Near-invisible top-edge glow bar (`120×14 px` hit target) that stops background timers on Windows.
-  - **Hover (`282×40 px` rounded capsule):** Live route indicator, equalizer bars, mini battery rings, or active track progress.
-  - **Click / Slide (`348 px` compact deck):** Click and drag horizontally anywhere inside the pill or deck to slide smoothly between **Audio**, **Media (Spotify / YT Music)**, and **Battery & System**.
-- **Instant Output & Microphone Routing**
-  - Sub-millisecond playback and capture switching between **3.5mm AUX Wired Headphones**, **Bluetooth Headsets**, and **Laptop Speakers** (`IPolicyConfig` Core Audio COM on Windows; PipeWire/PulseAudio `pactl` on Linux) — zero kernel drivers.
-  - Optional auto-mute for inactive devices and per-device volume/gain sliders.
-- **Per-App Split Audio (`Apps` tab)** — Play songs through wired AUX while Discord uses your Bluetooth headset and microphone simultaneously (`AudioPolicyConfig` on Windows; `sink-inputs` / `source-outputs` routing on Linux).
-- **Multi-Output Mirroring with Sync Delay (`0–350 ms`)**
-  - Play audio simultaneously on wired AUX headphones/speakers and Bluetooth headsets via user-mode WASAPI loopback + FIFO delay (`170 ms` default) on Windows or `module-loopback` (`latency_msec`) on Linux.
-- **Spotify & YouTube Music Switcher, Auto-Launch & Hidden Tray**
-  - Switch seamlessly between **Spotify** and **YouTube Music** with 1 tap (auto-pauses the other player), auto-launch on **Play (`▶`)** even when closed, and keep windows tucked off the taskbar on Windows (**Hidden Icons `^`**) with `MPRIS2` control on Linux.
-- **Clean Zero-Leftover Uninstaller**
-  - Uninstall cleanly anytime via Windows **Installed Apps**, `sudo apt purge wavedock`, or `WaveDock --uninstall`.
-- **Connected-Only Bluetooth Battery Rings & Telemetry**
-  - Shows circular gauges exclusively for actively connected Bluetooth headsets (`DEVPKEY_Device_IsConnected` + ContainerId matching on Windows; `org.bluez.Battery1` + UPower on Linux) alongside laptop battery, RAM, CPU, and clock.
-- **Persistent Top-Edge Capsule (`~0%` Idle CPU)**
-  - Windows: event-driven `HWND_TOPMOST` recovery (`SetWinEventHook`), `Win+D` minimize guard, display/DPI recentering. Linux: X11 dockable overlay + GNOME Wayland capsule and tray icon.
-
----
-
-## Architecture
-
-| Path | Responsibility |
+| Path | Purpose |
 | --- | --- |
-| [`src/AudioSwitch/`](src/AudioSwitch) | Windows WPF `.NET 8` desktop app (Core Audio COM, WASAPI loopback mirror, SMTC, PnP Bluetooth battery, Setup Wizard) |
-| [`src/AudioSwitch.Linux/`](src/AudioSwitch.Linux) | Linux `.NET 8` + Avalonia UI desktop app (PipeWire/PulseAudio `pactl`, `MPRIS2` via `gdbus`, `BlueZ Battery1`/UPower, tray host) |
-| [`packaging/linux/`](packaging/linux) | `install.sh`, `uninstall.sh`, and `build_packages.py` generating `.deb` and `.tar.gz` archives |
-| [`web/`](web) | Next.js 15 landing page + interactive Dynamic Island browser simulator deployed on Vercel |
+| [`src/AudioSwitch/`](src/AudioSwitch) | Windows 10/11 WPF `.NET 8` standalone desktop app (MSIX Store-aware) |
+| [`packaging/msstore/`](packaging/msstore) | Microsoft Store MSIX packaging scripts, manifest template, and generated PNG assets |
+| [`STORE_SUBMISSION.md`](STORE_SUBMISSION.md) | Step-by-step Microsoft Partner Center guide to publish **WaveDock** paid (`$2.99`) |
 
 ---
 
-## Build from Source
+## Build for Microsoft Store (MSIX)
 
-### Windows (`x64`)
+1. Reserve **WaveDock** in Microsoft Partner Center and copy `Package/Identity/Name` and `Publisher` into [`packaging/msstore/store-identity.json`](packaging/msstore/store-identity.json).
+2. Run:
+
+```powershell
+.\packaging\msstore\build_msix.ps1
+```
+
+Outputs `dist-msstore\WaveDock_1.3.0.0_x64.msix` ready for Partner Center upload.
+
+For local test sideloading before uploading, run:
+
+```powershell
+.\packaging\msstore\build_msix.ps1 -SelfSign
+```
+
+## Build Standalone Windows Executable
 
 ```powershell
 dotnet publish src/AudioSwitch/AudioSwitch.csproj -c Release -r win-x64 -o dist
 .\dist\WaveDock.exe --diag
-```
-
-### Ubuntu / Debian Linux (`linux-x64`)
-
-```bash
-dotnet publish src/AudioSwitch.Linux/AudioSwitch.Linux.csproj -c Release -r linux-x64 -o dist-linux
-python3 packaging/linux/build_packages.py
-
-# Install .deb or standalone tarball:
-sudo apt install ./dist-linux/wavedock_1.3.0_amd64.deb
-```
-
-### Artifact SHA-256 Checksums (`v1.3.0`)
-
-```text
-BBB03B3F9CA762FED5813D7B4EE2CBFDAD7D30DE215FBCB15358DE2AE53A0E75  WaveDock-Setup.exe (Windows v1.3.0)
-855F4B3A580BB7227A93114128F225810DC5698E376F9887FFD1559A204D0A22  wavedock_1.3.0_amd64.deb (Linux v1.3.0)
-8CA2441031F20B5FD288BD56D6A588E9DF3917A675FEA0E448C7CED7EA28DE6E  WaveDock-linux-x64.tar.gz (Linux v1.3.0)
 ```
