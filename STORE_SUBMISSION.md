@@ -26,7 +26,7 @@ Paste them into [`packaging/msstore/store-identity.json`](packaging/msstore/stor
   "PublisherDisplayName": "WaveDock Labs",
   "DisplayName": "WaveDock",
   "Description": "Top-edge Dynamic Island audio switcher, AUX + Bluetooth sync mirror, per-app split audio router, Spotify & YouTube Music controller, and connected headset battery monitor.",
-  "Version": "1.3.0.0"
+  "Version": "1.3.1.0"
 }
 ```
 
@@ -42,7 +42,7 @@ Run from the repo root in PowerShell:
 This script:
 1. Generates crisp PNG tiles in `packaging/msstore/Assets/`.
 2. Publishes self-contained `win-x64` (`-p:PublishSingleFile=false` for fast MSIX cold starts & delta Store updates).
-3. Packs **`dist-msstore\WaveDock_1.3.0.0_x64.msix`**.
+3. Packs **`dist-msstore\WaveDock_1.3.1.0_x64.msix`**.
 
 > Note: **Do NOT buy an EV code-signing certificate** for Microsoft Store submission. Microsoft signs the `.msix` automatically with its trusted Store certificate during certification. Use `-SelfSign` only when testing locally (`WaveDock_TestCert.cer` installed into *Local Machine → Trusted Root Certification Authorities*).
 
