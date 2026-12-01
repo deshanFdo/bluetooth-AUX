@@ -17,7 +17,7 @@ internal sealed record InstallOptions(
 internal static class InstallerService
 {
     public const string AppDisplayName = "WaveDock";
-    public const string AppVersion = "1.3.0";
+    public const string AppVersion = "1.3.1";
     public const string PublisherName = "WaveDock Labs";
     public const string RepoUrl = "https://github.com/deshanFdo/bluetooth-AUX";
 

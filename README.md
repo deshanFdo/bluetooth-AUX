@@ -23,7 +23,7 @@
 .\packaging\msstore\build_msix.ps1
 ```
 
-Outputs `dist-msstore\WaveDock_1.3.0.0_x64.msix` ready for Partner Center upload.
+Outputs `dist-msstore\WaveDock_1.3.1.0_x64.msix` ready for Partner Center upload.
 
 For local test sideloading before uploading, run:
 
@@ -35,5 +35,5 @@ For local test sideloading before uploading, run:
 
 ```powershell
 dotnet publish src/AudioSwitch/AudioSwitch.csproj -c Release -r win-x64 -o dist
-.\dist\WaveDock.exe --diag
+.\dist\WaveDock-1.3.1.exe --diag
 ```
