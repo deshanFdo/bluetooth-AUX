@@ -16,20 +16,19 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://audio-switch.vercel.app"),
-  title: "WaveDock — Top-Edge Dynamic Island Audio Switcher for Windows & Linux",
+  title: "WaveDock — Dynamic Island Audio & Media",
   description:
-    "Free lightweight top-edge Dynamic Island (formerly Audio Switch) for Windows 10/11 & Ubuntu/Debian Linux. Stop unplugging your 3.5mm AUX cable just to listen through an already-connected Bluetooth headset — switch outputs & mics, split apps onto AUX vs Discord, control Spotify & YouTube Music, and monitor headset battery at ~0% idle CPU.",
+    "Free lightweight top-edge Dynamic Island for Windows 10/11 & Ubuntu/Debian Linux. Stop unplugging your 3.5mm AUX cable just to listen through an already-connected Bluetooth headset — switch outputs & mics, split apps onto AUX vs Discord, control Spotify & YouTube Music, and monitor headset battery at ~0% idle CPU.",
   keywords: [
     "WaveDock",
-    "switch AUX and Bluetooth audio without unplugging Windows",
+    "switch AUX and Bluetooth audio without unplugging",
     "Ubuntu PipeWire Dynamic Island audio switcher",
     "Windows 11 Dynamic Island",
     "Ubuntu Bluetooth AUX audio switcher",
     "play audio on Bluetooth and wired headphones at same time",
-    "Bluetooth audio sync delay Windows 11 Linux",
+    "Bluetooth audio sync delay",
     "Spotify YouTube Music Dynamic Island",
     "Bluetooth headphone battery monitor",
-    "Audio Switch Windows Linux",
   ],
   authors: [{ name: "Deshan Fernando" }],
   creator: "Deshan Fernando",
@@ -40,13 +39,13 @@ export const metadata: Metadata = {
     type: "website",
     url: "https://audio-switch.vercel.app",
     siteName: "WaveDock",
-    title: "WaveDock — Dynamic Island for Windows & Linux Audio, Split Apps & Spotify",
+    title: "WaveDock — Dynamic Island Audio & Media",
     description:
       "Top-edge iOS-style Dynamic Island for Windows 10/11 & Ubuntu/Debian Linux. Instant AUX/Bluetooth routing, per-app split audio, Spotify/YT Music switcher, and headset battery rings.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "WaveDock — Dynamic Island for Windows & Ubuntu Linux Audio",
+    title: "WaveDock — Dynamic Island Audio & Media",
     description:
       "Switch AUX, Bluetooth & microphones from a top-edge Dynamic Island, split music onto AUX while Discord uses Bluetooth, and monitor headset battery rings.",
   },

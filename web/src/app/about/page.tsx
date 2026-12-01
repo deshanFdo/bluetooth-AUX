@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "About — WaveDock",
   description:
-    "Architecture, security design, and cross-platform implementation behind WaveDock (formerly Audio Switch) for Windows 10/11 (.NET 8 WPF + Core Audio COM) and Ubuntu/Debian Linux (.NET 8 Avalonia + PipeWire).",
+    "Architecture and design behind WaveDock for Windows 10/11 (.NET 8 WPF + Core Audio COM) and Ubuntu/Debian Linux (.NET 8 Avalonia + PipeWire).",
   alternates: { canonical: "/about" },
 };
 
@@ -17,10 +17,10 @@ export default function AboutPage() {
       </Link>
       <h1 className="mt-6 text-3xl font-semibold tracking-tight text-white">About WaveDock</h1>
       <p className="mt-4 text-sm leading-relaxed text-neutral-300">
-        WaveDock (formerly Audio Switch) was created by Deshan Fernando to solve a daily annoyance
-        across Windows and Linux laptops: switching rapidly between wired 3.5mm AUX headphones,
-        Bluetooth headsets, laptop speakers, and microphones — or splitting music onto AUX while
-        voice calls stay on Bluetooth — without digging through system settings.
+        WaveDock was created by Deshan Fernando to solve a daily annoyance across Windows and Linux
+        laptops: switching rapidly between wired 3.5mm AUX headphones, Bluetooth headsets, laptop
+        speakers, and microphones — or splitting music onto AUX while voice calls stay on
+        Bluetooth — without digging through system settings.
       </p>
       <p className="mt-4 text-sm leading-relaxed text-neutral-400">
         On <strong className="font-medium text-neutral-200">Windows 10 / 11</strong> (.NET 8 WPF),
@@ -39,11 +39,9 @@ export default function AboutPage() {
         and UPower.
       </p>
       <p className="mt-4 text-sm leading-relaxed text-neutral-400">
-        Settings (<code className="text-neutral-200">settings.dat</code>) and installed binary seals
-        (<code className="text-neutral-200">install.sig</code>) are protected with Windows DPAPI or
-        Linux AES-256-GCM + read-only permissions, and everything removes cleanly via Installed Apps,{" "}
-        <code className="text-neutral-200">sudo apt purge wavedock</code>, or{" "}
-        <code className="text-neutral-200">--uninstall</code>. Full source is published openly on{" "}
+        At rest, background peak meters, timers, and polling loops stop completely — staying unobtrusive
+        at ~0% idle CPU, with clean one-click uninstall anytime via Windows Installed Apps or{" "}
+        <code className="text-neutral-200">sudo apt purge wavedock</code>. Full source is published openly on{" "}
         <a
           href="https://github.com/deshanFdo/bluetooth-AUX"
           target="_blank"

@@ -71,7 +71,7 @@ export default function OpenGraphImage() {
             textAlign: "center",
           }}
         >
-          Split music onto AUX + Discord on Bluetooth · Encrypted config · Windows 10/11 &amp; Ubuntu
+          Split music onto AUX + Discord on Bluetooth · ~0% idle CPU · Windows 10/11 &amp; Ubuntu
         </div>
       </div>
     ),
