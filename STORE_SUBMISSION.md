@@ -23,7 +23,7 @@ Paste them into [`packaging/msstore/store-identity.json`](packaging/msstore/stor
 {
   "PackageName": "12345YourPublisher.WaveDock",
   "Publisher": "CN=XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX",
-  "PublisherDisplayName": "Deshan Fernando",
+  "PublisherDisplayName": "WaveDock Labs",
   "DisplayName": "WaveDock",
   "Description": "Top-edge Dynamic Island audio switcher, AUX + Bluetooth sync mirror, per-app split audio router, Spotify & YouTube Music controller, and connected headset battery monitor.",
   "Version": "1.3.0.0"
