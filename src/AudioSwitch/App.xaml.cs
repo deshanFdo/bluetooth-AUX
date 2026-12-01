@@ -200,6 +200,8 @@ public partial class App : System.Windows.Application
             Console.WriteLine($"  {b.DeviceName}: {b.Percent}%");
         }
 
+        Console.WriteLine($"Latest YTM History Watch URL: {(MusicAppControllerService.ReadLatestYtMusicHistoryUrl() != null ? "Found (sanitized)" : "None")}");
+
         using var appRouter = new AppAudioRouterService();
         bool appSupported = appRouter.IsSupported;
         Console.WriteLine($"AppAudioPolicy interface: {appRouter.ActiveInterfaceName} (Supported={appSupported})");

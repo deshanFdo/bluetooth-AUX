@@ -38,6 +38,7 @@ internal sealed class IslandSettings
     public bool ShowAuxJackMic { get; set; } = false;
     public bool HideSpotifyToTray { get; set; } = true;
     public bool UseYouTubeMusicDefault { get; set; } = false;
+    public string LastYtMusicWatchUrl { get; set; } = string.Empty;
 
     private static readonly JsonSerializerOptions SafeJsonOptions = new()
     {

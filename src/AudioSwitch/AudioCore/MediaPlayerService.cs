@@ -129,8 +129,14 @@ internal sealed class MediaPlayerService : IDisposable
             }
 
             bool ok = await matched.TryPlayAsync();
+            if (ok)
+            {
+                await Task.Delay(220);
+            }
             await RefreshFromSessionAsync(matched);
-            return ok || matched.GetPlaybackInfo().PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
+            var status = matched.GetPlaybackInfo().PlaybackStatus;
+            return status == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing
+                   || status == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Changing;
         }
         catch
         {

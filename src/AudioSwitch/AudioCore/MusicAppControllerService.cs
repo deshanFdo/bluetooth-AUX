@@ -2,6 +2,8 @@ using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
+using System.Windows.Automation;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using Drawing = System.Drawing;
@@ -32,6 +34,8 @@ internal sealed class MusicAppControllerService : IDisposable
     private const ushort VkMediaPlayPause = 0xB3;
     private const uint InputKeyboard = 1;
     private const uint KeyeventfKeyup = 0x0002;
+    private const int SqliteOpenReadOnly = 1;
+    private const int SqliteRow = 100;
 
     private static readonly string[] ChromiumBrowserProcesses =
     [
@@ -111,6 +115,36 @@ internal sealed class MusicAppControllerService : IDisposable
 
     [DllImport("user32.dll")]
     private static extern bool DestroyIcon(IntPtr hIcon);
+
+    [DllImport("winsqlite3.dll", CallingConvention = CallingConvention.Cdecl)]
+    private static extern int sqlite3_open_v2(
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string filename,
+        out IntPtr ppDb,
+        int flags,
+        IntPtr zVfs);
+
+    [DllImport("winsqlite3.dll", CallingConvention = CallingConvention.Cdecl)]
+    private static extern int sqlite3_prepare_v2(
+        IntPtr db,
+        [MarshalAs(UnmanagedType.LPUTF8Str)] string zSql,
+        int nByte,
+        out IntPtr ppStmt,
+        IntPtr pzTail);
+
+    [DllImport("winsqlite3.dll", CallingConvention = CallingConvention.Cdecl)]
+    private static extern int sqlite3_step(IntPtr stmt);
+
+    [DllImport("winsqlite3.dll", CallingConvention = CallingConvention.Cdecl)]
+    private static extern IntPtr sqlite3_column_text(IntPtr stmt, int iCol);
+
+    [DllImport("winsqlite3.dll", CallingConvention = CallingConvention.Cdecl)]
+    private static extern long sqlite3_column_int64(IntPtr stmt, int iCol);
+
+    [DllImport("winsqlite3.dll", CallingConvention = CallingConvention.Cdecl)]
+    private static extern int sqlite3_finalize(IntPtr stmt);
+
+    [DllImport("winsqlite3.dll", CallingConvention = CallingConvention.Cdecl)]
+    private static extern int sqlite3_close(IntPtr db);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct INPUT
@@ -236,7 +270,9 @@ internal sealed class MusicAppControllerService : IDisposable
         MusicAppKind kind,
         MediaPlayerService media,
         bool hideToTray,
-        Action<string>? progressStatus = null)
+        Action<string>? progressStatus = null,
+        string? savedYtMusicWatchUrl = null,
+        Action<string>? onResolvedYtWatchUrl = null)
     {
         if (_launchInFlight)
         {
@@ -259,12 +295,41 @@ internal sealed class MusicAppControllerService : IDisposable
                 return (true, $"Playing {slot.DisplayName}.");
             }
 
+            string? resolvedHistoryUrl = null;
+            if (preferYtMusic)
+            {
+                resolvedHistoryUrl = ReadLatestYtMusicHistoryUrl() ?? SanitizeYtMusicWatchUrl(savedYtMusicWatchUrl);
+                if (!string.IsNullOrWhiteSpace(resolvedHistoryUrl))
+                {
+                    onResolvedYtWatchUrl?.Invoke(resolvedHistoryUrl);
+                }
+            }
+
             bool wasRunning = IsAppRunning(kind);
+            var initialWindows = wasRunning ? FindMainWindows(kind) : new List<IntPtr>();
+
+            // If a YouTube Music browser window is sitting idle on the Home page (no SMTC track active),
+            // replace it cleanly with the user's latest YouTube Music watch URL from history so playback starts.
+            if (preferYtMusic && wasRunning && IsIdleYouTubeMusicHomeWindow(initialWindows))
+            {
+                progressStatus?.Invoke("Resuming YouTube Music from history...");
+                foreach (var hwnd in initialWindows)
+                {
+                    if (IsWindow(hwnd))
+                    {
+                        PostMessage(hwnd, WmClose, IntPtr.Zero, IntPtr.Zero);
+                    }
+                }
+                slot.KnownHwnds.Clear();
+                await Task.Delay(320);
+                wasRunning = false;
+            }
+
             if (!wasRunning)
             {
                 slot.UserRequestedVisible = false;
                 progressStatus?.Invoke($"Starting {slot.DisplayName}...");
-                if (!StartAppProcess(kind))
+                if (!StartAppProcess(kind, resolvedHistoryUrl))
                 {
                     return (false, $"{slot.DisplayName} launcher not found on this PC.");
                 }
@@ -273,10 +338,11 @@ internal sealed class MusicAppControllerService : IDisposable
             var sw = Stopwatch.StartNew();
             long firstWindowMs = -1;
             long lastNudgeMs = -2000;
+            bool triedUiAuto = false;
 
-            while (sw.ElapsedMilliseconds < 12000 && !_disposed)
+            while (sw.ElapsedMilliseconds < 14000 && !_disposed)
             {
-                await Task.Delay(260);
+                await Task.Delay(280);
 
                 var windows = FindMainWindows(kind);
                 if (windows.Count > 0 && firstWindowMs < 0)
@@ -284,9 +350,20 @@ internal sealed class MusicAppControllerService : IDisposable
                     firstWindowMs = sw.ElapsedMilliseconds;
                 }
 
+                // Keep Chromium off taskbar without minimizing/hiding until audio starts playing
+                // (immediate SW_HIDE / minimize marks document.hidden=true and throttles autoplay JS).
                 if (hideToTray && !slot.UserRequestedVisible && windows.Count > 0)
                 {
-                    HideWindows(slot, windows);
+                    foreach (var hwnd in windows)
+                    {
+                        if (!IsWindow(hwnd)) continue;
+                        try { _taskbarList?.DeleteTab(hwnd); } catch { }
+                        if (!preferYtMusic)
+                        {
+                            ShowWindow(hwnd, SwHide);
+                        }
+                    }
+                    EnsureTrayIconVisible(slot);
                 }
 
                 if (await media.TryPlayMatchingAsync(preferYtMusic))
@@ -294,18 +371,23 @@ internal sealed class MusicAppControllerService : IDisposable
                     if (hideToTray)
                     {
                         slot.UserRequestedVisible = false;
-                        await Task.Delay(220);
+                        await Task.Delay(250);
                         HideToTray(kind);
                     }
                     return (true, hideToTray ? $"Playing {slot.DisplayName} (hidden tray)." : $"Playing {slot.DisplayName}.");
                 }
 
-                bool readyToNudge = (windows.Count > 0 && sw.ElapsedMilliseconds - firstWindowMs >= 1000)
-                                    || (wasRunning && sw.ElapsedMilliseconds >= 400);
+                bool readyToNudge = (windows.Count > 0 && sw.ElapsedMilliseconds - firstWindowMs >= 1400)
+                                    || (wasRunning && sw.ElapsedMilliseconds >= 450);
 
                 if (readyToNudge && sw.ElapsedMilliseconds - lastNudgeMs >= 2000)
                 {
                     lastNudgeMs = sw.ElapsedMilliseconds;
+                    if (preferYtMusic && !triedUiAuto)
+                    {
+                        triedUiAuto = true;
+                        TryInvokePlayButtonViaAutomation(windows);
+                    }
                     TriggerPlay(windows, allowGlobalMediaKey: !media.HasAnySession);
                 }
             }
@@ -492,9 +574,9 @@ internal sealed class MusicAppControllerService : IDisposable
         SendInput(2, inputs, Marshal.SizeOf<INPUT>());
     }
 
-    private static bool StartAppProcess(MusicAppKind kind)
+    private static bool StartAppProcess(MusicAppKind kind, string? ytWatchUrl = null)
     {
-        return kind == MusicAppKind.Spotify ? StartSpotify() : StartYouTubeMusic();
+        return kind == MusicAppKind.Spotify ? StartSpotify() : StartYouTubeMusic(ytWatchUrl);
     }
 
     private static bool StartSpotify()
@@ -549,8 +631,11 @@ internal sealed class MusicAppControllerService : IDisposable
         }
     }
 
-    private static bool StartYouTubeMusic()
+    private static bool StartYouTubeMusic(string? ytWatchUrl = null)
     {
+        string targetUrl = SanitizeYtMusicWatchUrl(ytWatchUrl)
+                           ?? ReadLatestYtMusicHistoryUrl()
+                           ?? "https://music.youtube.com";
         string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
         string progFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
@@ -631,10 +716,14 @@ internal sealed class MusicAppControllerService : IDisposable
         {
             try
             {
-                Process.Start(new ProcessStartInfo(bestBrowserExe, "--app=https://music.youtube.com")
+                var psi = new ProcessStartInfo(bestBrowserExe)
                 {
                     UseShellExecute = false
-                });
+                };
+                psi.ArgumentList.Add($"--app={targetUrl}");
+                psi.ArgumentList.Add("--autoplay-policy=no-user-gesture-required");
+                psi.ArgumentList.Add("--force-renderer-accessibility");
+                Process.Start(psi);
                 return true;
             }
             catch { }
@@ -643,13 +732,179 @@ internal sealed class MusicAppControllerService : IDisposable
         // 4. Last fallback: default browser URL
         try
         {
-            Process.Start(new ProcessStartInfo("https://music.youtube.com") { UseShellExecute = true });
+            Process.Start(new ProcessStartInfo(targetUrl) { UseShellExecute = true });
             return true;
         }
         catch
         {
             return false;
         }
+    }
+
+    private static bool IsIdleYouTubeMusicHomeWindow(IReadOnlyCollection<IntPtr> windows)
+    {
+        if (windows.Count == 0) return false;
+        foreach (var hwnd in windows)
+        {
+            int len = GetWindowTextLength(hwnd);
+            if (len <= 0) continue;
+            var sb = new StringBuilder(len + 1);
+            GetWindowText(hwnd, sb, sb.Capacity);
+            string title = sb.ToString().Trim();
+            // When playing/paused on a track, title is "Track Name - YouTube Music"; Home screen is just "YouTube Music"
+            if (title.Equals("YouTube Music", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void TryInvokePlayButtonViaAutomation(IReadOnlyCollection<IntPtr> windows)
+    {
+        foreach (var hwnd in windows)
+        {
+            if (!IsWindow(hwnd)) continue;
+            try
+            {
+                var root = AutomationElement.FromHandle(hwnd);
+                if (root == null) continue;
+
+                var btnCond = new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button);
+                var buttons = root.FindAll(TreeScope.Descendants, btnCond);
+                foreach (AutomationElement btn in buttons)
+                {
+                    string name = btn.Current.Name ?? string.Empty;
+                    if (name.Equals("Play", StringComparison.OrdinalIgnoreCase)
+                        || name.Equals("Resume", StringComparison.OrdinalIgnoreCase)
+                        || name.Equals("Play all", StringComparison.OrdinalIgnoreCase)
+                        || name.StartsWith("Play ", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (btn.TryGetCurrentPattern(InvokePattern.Pattern, out object? pat) && pat is InvokePattern invoke)
+                        {
+                            invoke.Invoke();
+                            return;
+                        }
+                    }
+                }
+            }
+            catch { }
+        }
+    }
+
+    public static string? ReadLatestYtMusicHistoryUrl()
+    {
+        string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        string[] userDataRoots =
+        [
+            Path.Combine(localAppData, "BraveSoftware", "Brave-Browser", "User Data"),
+            Path.Combine(localAppData, "Google", "Chrome", "User Data"),
+            Path.Combine(localAppData, "Microsoft", "Edge", "User Data")
+        ];
+
+        string? bestUrl = null;
+        long bestTs = -1;
+
+        foreach (string root in userDataRoots)
+        {
+            if (!Directory.Exists(root)) continue;
+
+            var profileDirs = new List<string> { root };
+            try
+            {
+                profileDirs.AddRange(Directory.EnumerateDirectories(root, "Default"));
+                profileDirs.AddRange(Directory.EnumerateDirectories(root, "Profile *"));
+            }
+            catch { }
+
+            foreach (string dir in profileDirs)
+            {
+                string histPath = Path.Combine(dir, "History");
+                if (!File.Exists(histPath)) continue;
+
+                string tmpDb = Path.Combine(Path.GetTempPath(), $"wavedock_hist_{Guid.NewGuid():N}.db");
+                IntPtr db = IntPtr.Zero;
+                IntPtr stmt = IntPtr.Zero;
+                try
+                {
+                    using (var src = new FileStream(histPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                    using (var dst = new FileStream(tmpDb, FileMode.Create, FileAccess.Write, FileShare.None))
+                    {
+                        src.CopyTo(dst);
+                    }
+
+                    if (sqlite3_open_v2(tmpDb, out db, SqliteOpenReadOnly, IntPtr.Zero) != 0 || db == IntPtr.Zero)
+                    {
+                        continue;
+                    }
+
+                    const string sql =
+                        "SELECT url, last_visit_time FROM urls " +
+                        "WHERE url LIKE 'https://music.youtube.com/watch?v=%' " +
+                        "ORDER BY last_visit_time DESC LIMIT 8;";
+
+                    if (sqlite3_prepare_v2(db, sql, -1, out stmt, IntPtr.Zero) != 0 || stmt == IntPtr.Zero)
+                    {
+                        continue;
+                    }
+
+                    while (sqlite3_step(stmt) == SqliteRow)
+                    {
+                        IntPtr ptr = sqlite3_column_text(stmt, 0);
+                        long ts = sqlite3_column_int64(stmt, 1);
+                        string? rawUrl = ptr != IntPtr.Zero ? Marshal.PtrToStringUTF8(ptr) : null;
+                        string? clean = SanitizeYtMusicWatchUrl(rawUrl);
+                        if (clean != null && ts > bestTs)
+                        {
+                            bestTs = ts;
+                            bestUrl = clean;
+                            break;
+                        }
+                    }
+                }
+                catch { }
+                finally
+                {
+                    if (stmt != IntPtr.Zero) { try { sqlite3_finalize(stmt); } catch { } }
+                    if (db != IntPtr.Zero) { try { sqlite3_close(db); } catch { } }
+                    try { if (File.Exists(tmpDb)) File.Delete(tmpDb); } catch { }
+                }
+            }
+        }
+
+        return bestUrl;
+    }
+
+    private static string? SanitizeYtMusicWatchUrl(string? rawUrl)
+    {
+        if (string.IsNullOrWhiteSpace(rawUrl)) return null;
+        if (!Uri.TryCreate(rawUrl.Trim(), UriKind.Absolute, out var uri)) return null;
+        if (!uri.Scheme.Equals(Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)) return null;
+        if (!uri.Host.Equals("music.youtube.com", StringComparison.OrdinalIgnoreCase)) return null;
+        if (!uri.AbsolutePath.Equals("/watch", StringComparison.OrdinalIgnoreCase)) return null;
+
+        string? videoId = null;
+        string? listId = null;
+        foreach (string part in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+            int eq = part.IndexOf('=');
+            if (eq <= 0) continue;
+            string k = part[..eq];
+            string v = part[(eq + 1)..];
+            if (k == "v" && Regex.IsMatch(v, "^[A-Za-z0-9_-]{8,20}$"))
+            {
+                videoId = v;
+            }
+            else if (k == "list" && Regex.IsMatch(v, "^[A-Za-z0-9_-]{6,64}$"))
+            {
+                listId = v;
+            }
+        }
+
+        if (string.IsNullOrEmpty(videoId)) return null;
+        return string.IsNullOrEmpty(listId)
+            ? $"https://music.youtube.com/watch?v={videoId}"
+            : $"https://music.youtube.com/watch?v={videoId}&list={listId}";
     }
 
     private static string? ReadDefaultHttpsProgId()
