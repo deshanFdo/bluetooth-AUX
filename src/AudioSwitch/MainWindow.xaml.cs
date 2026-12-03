@@ -67,8 +67,8 @@ public partial class MainWindow : Window
 
     private MediaSessionSnapshot _lastMedia = new(false, string.Empty, string.Empty, string.Empty, false, null, TimeSpan.Zero, TimeSpan.Zero, DateTimeOffset.MinValue, 1.0);
     private bool _telemetryRefreshInFlight;
-    private Color _currentAudioAccent = Color.FromRgb(0x3B, 0x82, 0xF6);
-    private string _lastRouteIcon = "🎧";
+    private Color _currentAudioAccent = Color.FromRgb(0xFF, 0x4D, 0x29);
+    private string _lastRouteIcon = "AUX";
     private string _lastRouteLabel = "AUX";
 
     private const int GwlExStyle = -20;
@@ -652,16 +652,16 @@ public partial class MainWindow : Window
         }
 
         double corner = _state == IslandState.ExpandedDeck
-            ? Math.Clamp(h * 0.5, 20, 26)
-            : Math.Clamp(h * 0.5, 7, 20);
+            ? 12.0
+            : Math.Clamp(h * 0.28, 6.0, 10.0);
         IslandShell.CornerRadius = new CornerRadius(corner);
         IslandShell.Margin = new Thickness(0, Math.Max(0, _springMarginTop.Value), 0, 18);
         UpdateRoundedInnerClip(corner);
 
         double g = Math.Clamp(_springGlass.Value, 0, 1);
         GlassSurface.Opacity = g;
-        GlassSheen.Opacity = g * 0.65;
-        AmbientGlassGlow.Opacity = g * 0.24;
+        GlassSheen.Opacity = 0;
+        AmbientGlassGlow.Opacity = 0;
         TopSpecularSheen.Opacity = g;
 
         if (_state == IslandState.ThinLine)
@@ -706,7 +706,7 @@ public partial class MainWindow : Window
 
     private void IslandContentGrid_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        double radius = _state == IslandState.ExpandedDeck ? 26 : IslandShell.CornerRadius.TopLeft;
+        double radius = _state == IslandState.ExpandedDeck ? 12 : IslandShell.CornerRadius.TopLeft;
         UpdateRoundedInnerClip(radius);
     }
 
@@ -1102,8 +1102,8 @@ public partial class MainWindow : Window
                 IsChecked = ep.IsActive && _multiSelectedIds.Contains(ep.Id),
                 IsMuted = ep.IsMuted,
                 TextBrush = ep.IsActive
-                    ? new SolidColorBrush(Color.FromRgb(0xF1, 0xF5, 0xF9))
-                    : new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B))
+                    ? new SolidColorBrush(Color.FromRgb(0xF5, 0xF4, 0xF0))
+                    : new SolidColorBrush(Color.FromRgb(0x71, 0x71, 0x7A))
             };
         }).ToList();
 
@@ -1119,8 +1119,8 @@ public partial class MainWindow : Window
             SyncDelayLabel.Text = $"{_mirror.SyncDelayMs} ms";
         }
         MultiOutputCard.BorderBrush = mirroring
-            ? new SolidColorBrush(Color.FromRgb(0x06, 0xB6, 0xD4))
-            : new SolidColorBrush(Color.FromArgb(0x34, 0xFF, 0xFF, 0xFF));
+            ? new SolidColorBrush(Color.FromRgb(0xFF, 0x4D, 0x29))
+            : Brushes.Transparent;
     }
 
     private void LoadMicrophones(IReadOnlyList<AudioEndpointInfo> all)
@@ -1208,29 +1208,29 @@ public partial class MainWindow : Window
             ? $"Mirror ({_multiSelectedIds.Count})"
             : (outEp?.IsMuted == true ? $"{outLabel} (Muted)" : outLabel);
         _lastRouteIcon = _mirror.IsRunning
-            ? "🔀"
+            ? "MIX"
             : outEp?.Category switch
             {
-                AudioCategory.Bluetooth => "ᛒ",
-                AudioCategory.AuxWired => "🎧",
-                AudioCategory.BuiltInSpeakers => "🔈",
-                _ => "🔊"
+                AudioCategory.Bluetooth => "BT",
+                AudioCategory.AuxWired => "AUX",
+                AudioCategory.BuiltInSpeakers => "SPK",
+                _ => "OUT"
             };
-        PillMicBadge.Text = micEp?.IsMuted == true ? $"{micLabel} • Muted" : micLabel;
+        PillMicBadge.Text = micEp?.IsMuted == true ? $"{micLabel} · MUTED" : micLabel;
         MediaOutputRouteText.Text = _lastRouteLabel;
 
         Color dotColor = _mirror.IsRunning
-            ? Color.FromRgb(0x06, 0xB6, 0xD4)
+            ? Color.FromRgb(0xFF, 0x4D, 0x29)
             : outEp?.Category switch
             {
-                AudioCategory.Bluetooth => Color.FromRgb(0x3B, 0x82, 0xF6),
-                AudioCategory.AuxWired => Color.FromRgb(0x10, 0xB9, 0x81),
-                AudioCategory.BuiltInSpeakers => Color.FromRgb(0xF5, 0x9E, 0x0B),
-                _ => Color.FromRgb(0x64, 0x74, 0x8B)
+                AudioCategory.Bluetooth => Color.FromRgb(0xF5, 0xF4, 0xF0),
+                AudioCategory.AuxWired => Color.FromRgb(0x22, 0xC5, 0x5E),
+                AudioCategory.BuiltInSpeakers => Color.FromRgb(0xE4, 0xE3, 0xDF),
+                _ => Color.FromRgb(0x8E, 0x8D, 0x89)
             };
-        var brush = new SolidColorBrush(dotColor);
-        _currentAudioAccent = dotColor;
-        PillBeaconDot.Background = brush;
+        var ledColor = Color.FromRgb(0xFF, 0x4D, 0x29);
+        _currentAudioAccent = ledColor;
+        PillBeaconDot.Background = new SolidColorBrush(outEp != null && !outEp.IsMuted ? ledColor : Color.FromRgb(0x52, 0x52, 0x5B));
         SetThinLineRouteColor(dotColor);
 
         string iconKey = _mirror.IsRunning
@@ -1244,10 +1244,10 @@ public partial class MainWindow : Window
         if (System.Windows.Application.Current.TryFindResource(iconKey) is Geometry geo)
         {
             PillAudioIconPath.Data = geo;
-            PillAudioIconPath.Fill = brush;
+            PillAudioIconPath.Fill = new SolidColorBrush(Color.FromRgb(0xF5, 0xF4, 0xF0));
         }
-        PillAudioBadge.Background = new SolidColorBrush(Color.FromArgb(0x30, dotColor.R, dotColor.G, dotColor.B));
-        PillAudioBadge.BorderBrush = new SolidColorBrush(Color.FromArgb(0x66, dotColor.R, dotColor.G, dotColor.B));
+        PillAudioBadge.Background = new SolidColorBrush(Color.FromRgb(0x17, 0x17, 0x1A));
+        PillAudioBadge.BorderBrush = new SolidColorBrush(Color.FromRgb(0x2E, 0x2E, 0x33));
 
         UpdateCompactPillMediaAndRoute();
         UpdateHeaderForPage();
@@ -1274,7 +1274,7 @@ public partial class MainWindow : Window
             AuxBadge.Visibility = Visibility.Collapsed;
             AuxVolumeRow.Visibility = Visibility.Collapsed;
             AuxMeterTrack.Visibility = Visibility.Collapsed;
-            AuxCard.BorderBrush = new SolidColorBrush(Color.FromArgb(0x28, 0xFF, 0xFF, 0xFF));
+            AuxCard.BorderBrush = new SolidColorBrush(Color.FromRgb(0x24, 0x24, 0x27));
             return;
         }
 
@@ -1288,8 +1288,8 @@ public partial class MainWindow : Window
 
         AuxBadge.Visibility = isOn ? Visibility.Visible : Visibility.Collapsed;
         AuxCard.BorderBrush = isOn
-            ? new SolidColorBrush(Color.FromRgb(0x10, 0xB9, 0x81))
-            : new SolidColorBrush(Color.FromArgb(0x28, 0xFF, 0xFF, 0xFF));
+            ? new SolidColorBrush(Color.FromRgb(0xFF, 0x4D, 0x29))
+            : new SolidColorBrush(Color.FromRgb(0x24, 0x24, 0x27));
 
         AuxVolumeRow.Visibility = _auxEndpoint.IsActive && (_auxEndpoint.IsDefaultPlayback || _mirror.IsRunning)
             ? Visibility.Visible
@@ -1318,7 +1318,7 @@ public partial class MainWindow : Window
             BtVolumeRow.Visibility = Visibility.Collapsed;
             BtMeterTrack.Visibility = Visibility.Collapsed;
             BtConnectSettingsBtn.Visibility = Visibility.Visible;
-            BtCard.BorderBrush = new SolidColorBrush(Color.FromArgb(0x28, 0xFF, 0xFF, 0xFF));
+            BtCard.BorderBrush = new SolidColorBrush(Color.FromRgb(0x24, 0x24, 0x27));
             return;
         }
 
@@ -1327,7 +1327,7 @@ public partial class MainWindow : Window
             BtDeviceSelector.Visibility = Visibility.Visible;
             BtDeviceName.Visibility = Visibility.Collapsed;
             BtDeviceSelector.ItemsSource = _btEndpoints.Select(e =>
-                $"{e.FriendlyName}{(e.IsActive ? " • Connected" : " • Disconnected")}").ToList();
+                $"{e.FriendlyName}{(e.IsActive ? " · Connected" : " · Disconnected")}").ToList();
             int idx = _btEndpoints.FindIndex(e => e.Id == _selectedBtEndpoint.Id);
             BtDeviceSelector.SelectedIndex = Math.Max(0, idx);
         }
@@ -1347,8 +1347,8 @@ public partial class MainWindow : Window
 
         BtBadge.Visibility = isOn ? Visibility.Visible : Visibility.Collapsed;
         BtCard.BorderBrush = isOn
-            ? new SolidColorBrush(Color.FromRgb(0x3B, 0x82, 0xF6))
-            : new SolidColorBrush(Color.FromArgb(0x28, 0xFF, 0xFF, 0xFF));
+            ? new SolidColorBrush(Color.FromRgb(0xFF, 0x4D, 0x29))
+            : new SolidColorBrush(Color.FromRgb(0x24, 0x24, 0x27));
 
         BtVolumeRow.Visibility = _selectedBtEndpoint.IsActive && (_selectedBtEndpoint.IsDefaultPlayback || _mirror.IsRunning)
             ? Visibility.Visible
@@ -1381,8 +1381,8 @@ public partial class MainWindow : Window
         SpeakersName.Text = _speakersEndpoint.FriendlyName;
         SpeakersStatus.Text = _speakersEndpoint.StateLabel;
         SpeakersCard.BorderBrush = isOn
-            ? new SolidColorBrush(Color.FromRgb(0xF5, 0x9E, 0x0B))
-            : new SolidColorBrush(Color.FromArgb(0x28, 0xFF, 0xFF, 0xFF));
+            ? new SolidColorBrush(Color.FromRgb(0xFF, 0x4D, 0x29))
+            : new SolidColorBrush(Color.FromRgb(0x24, 0x24, 0x27));
 
         SpeakersVolumeRow.Visibility = _speakersEndpoint.IsActive && (_speakersEndpoint.IsDefaultPlayback || _mirror.IsRunning)
             ? Visibility.Visible
@@ -1415,8 +1415,8 @@ public partial class MainWindow : Window
         AuxMicStatus.Text = _auxMicEndpoint.StateLabel;
         AuxMicBadge.Visibility = isOn ? Visibility.Visible : Visibility.Collapsed;
         AuxMicCard.BorderBrush = isOn
-            ? new SolidColorBrush(Color.FromRgb(0xA8, 0x55, 0xF7))
-            : new SolidColorBrush(Color.FromArgb(0x28, 0xFF, 0xFF, 0xFF));
+            ? new SolidColorBrush(Color.FromRgb(0xFF, 0x4D, 0x29))
+            : new SolidColorBrush(Color.FromRgb(0x24, 0x24, 0x27));
 
         AuxMicVolumeRow.Visibility = _auxMicEndpoint.IsActive && _auxMicEndpoint.IsDefaultPlayback
             ? Visibility.Visible
@@ -1463,8 +1463,8 @@ public partial class MainWindow : Window
             : "Connect Bluetooth headset first";
         BtMicBadge.Visibility = isOn ? Visibility.Visible : Visibility.Collapsed;
         BtMicCard.BorderBrush = isOn
-            ? new SolidColorBrush(Color.FromRgb(0xC0, 0x84, 0xFC))
-            : new SolidColorBrush(Color.FromArgb(0x28, 0xFF, 0xFF, 0xFF));
+            ? new SolidColorBrush(Color.FromRgb(0xFF, 0x4D, 0x29))
+            : new SolidColorBrush(Color.FromRgb(0x24, 0x24, 0x27));
 
         BtMicVolumeRow.Visibility = _selectedBtMicEndpoint.IsActive && _selectedBtMicEndpoint.IsDefaultPlayback
             ? Visibility.Visible
@@ -1493,8 +1493,8 @@ public partial class MainWindow : Window
         BuiltInMicName.Text = _builtInMicEndpoint.FriendlyName;
         BuiltInMicStatus.Text = _builtInMicEndpoint.StateLabel;
         BuiltInMicCard.BorderBrush = isOn
-            ? new SolidColorBrush(Color.FromRgb(0xA8, 0x55, 0xF7))
-            : new SolidColorBrush(Color.FromArgb(0x28, 0xFF, 0xFF, 0xFF));
+            ? new SolidColorBrush(Color.FromRgb(0xFF, 0x4D, 0x29))
+            : new SolidColorBrush(Color.FromRgb(0x24, 0x24, 0x27));
 
         BuiltInMicVolumeRow.Visibility = _builtInMicEndpoint.IsActive && _builtInMicEndpoint.IsDefaultPlayback
             ? Visibility.Visible
@@ -1543,10 +1543,11 @@ public partial class MainWindow : Window
         var quart = new QuarticEase { EasingMode = EasingMode.EaseOut };
         TabIndicatorSlide.BeginAnimation(TranslateTransform.XProperty, SmoothAnim(targetX, 165, quart));
 
-        var mutedFg = Color.FromRgb(0x94, 0xA3, 0xB8);
-        OutputTabBtn.Foreground = new SolidColorBrush(targetTab == AudioSubTab.Outputs ? Colors.White : mutedFg);
-        MicTabBtn.Foreground = new SolidColorBrush(targetTab == AudioSubTab.Mics ? Colors.White : mutedFg);
-        AppsTabBtn.Foreground = new SolidColorBrush(targetTab == AudioSubTab.Apps ? Colors.White : mutedFg);
+        var mutedFg = Color.FromRgb(0x8E, 0x8D, 0x89);
+        var activeFg = Color.FromRgb(0xF5, 0xF4, 0xF0);
+        OutputTabBtn.Foreground = new SolidColorBrush(targetTab == AudioSubTab.Outputs ? activeFg : mutedFg);
+        MicTabBtn.Foreground = new SolidColorBrush(targetTab == AudioSubTab.Mics ? activeFg : mutedFg);
+        AppsTabBtn.Foreground = new SolidColorBrush(targetTab == AudioSubTab.Apps ? activeFg : mutedFg);
 
         OutputsPanel.Visibility = targetTab == AudioSubTab.Outputs ? Visibility.Visible : Visibility.Collapsed;
         MicsPanel.Visibility = targetTab == AudioSubTab.Mics ? Visibility.Visible : Visibility.Collapsed;
@@ -1982,15 +1983,15 @@ public partial class MainWindow : Window
     {
         _isPinnedOpen = !_isPinnedOpen;
         PinButton.Foreground = _isPinnedOpen
-            ? new SolidColorBrush(Color.FromRgb(0x60, 0xA5, 0xFA))
-            : new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
-        SetStatus(_isPinnedOpen ? "Big box locked open." : "Auto-collapse to top line enabled.");
+            ? new SolidColorBrush(Color.FromRgb(0xFF, 0x4D, 0x29))
+            : new SolidColorBrush(Color.FromRgb(0x8E, 0x8D, 0x89));
+        SetStatus(_isPinnedOpen ? "Dock locked open." : "Auto-collapse to top bar enabled.");
     }
 
     private void CollapseButton_Click(object sender, RoutedEventArgs e)
     {
         _isPinnedOpen = false;
-        PinButton.Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
+        PinButton.Foreground = new SolidColorBrush(Color.FromRgb(0x8E, 0x8D, 0x89));
         CollapseToThinLine();
     }
 
@@ -2106,8 +2107,8 @@ public partial class MainWindow : Window
 
     private void UpdatePageIndicatorVisuals()
     {
-        var activeFill = Brushes.White;
-        var idleFill = new SolidColorBrush(Color.FromArgb(0x45, 0xFF, 0xFF, 0xFF));
+        var activeFill = new SolidColorBrush(Color.FromRgb(0xF5, 0xF4, 0xF0));
+        var idleFill = new SolidColorBrush(Color.FromRgb(0x3A, 0x3A, 0x40));
         PillDot0.Fill = _activePage == IslandPage.Audio ? activeFill : idleFill;
         PillDot1.Fill = _activePage == IslandPage.Media ? activeFill : idleFill;
         PillDot2.Fill = _activePage == IslandPage.Battery ? activeFill : idleFill;
@@ -2134,8 +2135,8 @@ public partial class MainWindow : Window
             TranslateTransform.XProperty,
             SmoothAnim(visualSlot * cellW, 175, new QuarticEase { EasingMode = EasingMode.EaseOut }));
 
-        var activeTxt = Brushes.White;
-        var idleTxt = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
+        var activeTxt = new SolidColorBrush(Color.FromRgb(0xF5, 0xF4, 0xF0));
+        var idleTxt = new SolidColorBrush(Color.FromRgb(0x8E, 0x8D, 0x89));
         NavAudioBtn.Foreground = _activePage == IslandPage.Audio ? activeTxt : idleTxt;
         NavMediaBtn.Foreground = _activePage == IslandPage.Media ? activeTxt : idleTxt;
         NavBatteryBtn.Foreground = _activePage == IslandPage.Battery ? activeTxt : idleTxt;
@@ -2143,48 +2144,40 @@ public partial class MainWindow : Window
 
     private void UpdateHeaderForPage()
     {
+        var vermilion = Color.FromRgb(0xFF, 0x4D, 0x29);
+        var cream = Color.FromRgb(0xF5, 0xF4, 0xF0);
         if (_isCustomizing)
         {
-            IslandTitleText.Text = "Customize Island";
-            ApplyKeylineTint(Color.FromRgb(0x60, 0xA5, 0xFA));
+            IslandTitleText.Text = "Customize Dock";
+            SetHeaderBadge("IconSettings", vermilion);
+            ApplyKeylineTint(vermilion);
             return;
         }
 
         switch (_activePage)
         {
             case IslandPage.Audio:
-                IslandTitleText.Text = "Audio Island";
-                SetHeaderBadge("IconHeadphones", _currentAudioAccent);
-                ApplyKeylineTint(_currentAudioAccent);
+                IslandTitleText.Text = "Audio Dock";
+                SetHeaderBadge("IconHeadphones", cream);
+                ApplyKeylineTint(cream);
                 break;
             case IslandPage.Media:
-                bool isSpotify = !_lastMedia.HasSession || _lastMedia.SourceApp.Contains("Spotify", StringComparison.OrdinalIgnoreCase);
-                Color mediaAccent = isSpotify ? Color.FromRgb(0x22, 0xC5, 0x5E) : Color.FromRgb(0x3B, 0x82, 0xF6);
                 IslandTitleText.Text = _lastMedia.HasSession ? _lastMedia.SourceApp : "Media";
-                SetHeaderBadge("IconMusic", mediaAccent);
-                ApplyKeylineTint(mediaAccent);
+                SetHeaderBadge("IconMusic", cream);
+                ApplyKeylineTint(cream);
                 break;
             case IslandPage.Battery:
-                Color batAccent = Color.FromRgb(0x10, 0xB9, 0x81);
-                IslandTitleText.Text = "Battery & System";
-                SetHeaderBadge("IconBolt", batAccent);
-                ApplyKeylineTint(batAccent);
+                IslandTitleText.Text = "Power & System";
+                SetHeaderBadge("IconBolt", vermilion);
+                ApplyKeylineTint(vermilion);
                 break;
         }
     }
 
     private void ApplyKeylineTint(Color accent)
     {
-        AmbientGlowColorStop.Color = accent;
-        var brush = new LinearGradientBrush
-        {
-            StartPoint = new Point(0, 0),
-            EndPoint = new Point(0, 1)
-        };
-        brush.GradientStops.Add(new GradientStop(Color.FromArgb(0x68, 0xFF, 0xFF, 0xFF), 0));
-        brush.GradientStops.Add(new GradientStop(Color.FromArgb(0x46, accent.R, accent.G, accent.B), 0.45));
-        brush.GradientStops.Add(new GradientStop(Color.FromArgb(0x26, accent.R, accent.G, accent.B), 1));
-        IslandShell.BorderBrush = brush;
+        AmbientGlowColorStop.Color = Color.FromArgb(0x00, accent.R, accent.G, accent.B);
+        IslandShell.BorderBrush = new SolidColorBrush(Color.FromRgb(0x2C, 0x2C, 0x31));
     }
 
     private void SetHeaderBadge(string iconKey, Color accent)
@@ -2194,8 +2187,8 @@ public partial class MainWindow : Window
             HeaderIconPath.Data = geo;
             HeaderIconPath.Fill = new SolidColorBrush(accent);
         }
-        HeaderIconCircle.Background = new SolidColorBrush(Color.FromArgb(0x2E, accent.R, accent.G, accent.B));
-        HeaderIconCircle.BorderBrush = new SolidColorBrush(Color.FromArgb(0x60, accent.R, accent.G, accent.B));
+        HeaderIconCircle.Background = new SolidColorBrush(Color.FromRgb(0x18, 0x18, 0x1B));
+        HeaderIconCircle.BorderBrush = new SolidColorBrush(Color.FromRgb(0x2E, 0x2E, 0x34));
     }
 
     private void IslandShell_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -2572,23 +2565,23 @@ public partial class MainWindow : Window
             var snap = await Task.Run(() => _telemetry.CaptureSnapshot(includeBluetoothBattery: true));
             if (!IsLoaded) return;
 
-            var emerald = new SolidColorBrush(Color.FromRgb(0x34, 0xD3, 0x99));
-            var rose = new SolidColorBrush(Color.FromRgb(0xF8, 0x71, 0x71));
-            var blue = new SolidColorBrush(Color.FromRgb(0x60, 0xA5, 0xFA));
+            var cream = new SolidColorBrush(Color.FromRgb(0xF5, 0xF4, 0xF0));
+            var silver = new SolidColorBrush(Color.FromRgb(0xD4, 0xD3, 0xCE));
+            var vermilion = new SolidColorBrush(Color.FromRgb(0xFF, 0x4D, 0x29));
 
             if (_settings.ShowLaptopBattery && snap.HasLaptopBattery)
             {
                 LaptopRingCard.Visibility = Visibility.Visible;
-                var laptopBrush = (snap.LaptopBatteryPercent <= 20 && !snap.IsPluggedIn) ? rose : emerald;
+                var laptopBrush = (snap.LaptopBatteryPercent <= 20 && !snap.IsPluggedIn) ? vermilion : cream;
 
                 DeckLaptopRing.Percent = snap.LaptopBatteryPercent;
                 DeckLaptopRing.DisplayText = $"{snap.LaptopBatteryPercent}%";
                 DeckLaptopRing.RingBrush = laptopBrush;
-                DeckLaptopSubText.Text = snap.IsPluggedIn ? "Charging" : "On Battery";
+                DeckLaptopSubText.Text = snap.IsPluggedIn ? "Charging" : "Battery";
 
                 PillLaptopRing.Percent = snap.LaptopBatteryPercent;
                 PillLaptopRing.RingBrush = laptopBrush;
-                PillLaptopPctText.Text = snap.IsPluggedIn ? $"⚡{snap.LaptopBatteryPercent}%" : $"{snap.LaptopBatteryPercent}%";
+                PillLaptopPctText.Text = snap.IsPluggedIn ? $"+{snap.LaptopBatteryPercent}%" : $"{snap.LaptopBatteryPercent}%";
                 if (System.Windows.Application.Current.TryFindResource(snap.IsPluggedIn ? "IconBolt" : "IconLaptop") is Geometry lg)
                 {
                     DeckLaptopRing.GlyphData = lg;
@@ -2615,7 +2608,7 @@ public partial class MainWindow : Window
                 var firstBt = snap.BluetoothBatteries[0];
                 PillBtRingGroup.Visibility = _settings.ShowPillBattery ? Visibility.Visible : Visibility.Collapsed;
                 PillBtRing.Percent = firstBt.Percent;
-                PillBtRing.RingBrush = firstBt.Percent <= 20 ? rose : blue;
+                PillBtRing.RingBrush = firstBt.Percent <= 20 ? vermilion : silver;
                 PillBtPctText.Text = $"{firstBt.Percent}%";
             }
             else
@@ -2673,18 +2666,12 @@ public partial class MainWindow : Window
             MediaSourceText.Text = snap.SourceApp;
             bool isSpotify = snap.SourceApp.Contains("Spotify", StringComparison.OrdinalIgnoreCase);
             bool isYtMusic = IsYouTubeMusicSource(snap.SourceApp);
-            MediaSourceBadge.Background = new SolidColorBrush(isSpotify
-                ? Color.FromRgb(0x14, 0x53, 0x2D)
-                : isYtMusic
-                    ? Color.FromRgb(0x7F, 0x1D, 0x1D)
-                    : Color.FromRgb(0x1E, 0x3A, 0x8A));
-            MediaSourceText.Foreground = new SolidColorBrush(isSpotify
-                ? Color.FromRgb(0x4A, 0xDE, 0x80)
-                : isYtMusic
-                    ? Color.FromRgb(0xFC, 0xA5, 0xA5)
-                    : Color.FromRgb(0x93, 0xC5, 0xFD));
+            MediaSourceBadge.Background = new SolidColorBrush(Color.FromRgb(0x1D, 0x1D, 0x20));
+            MediaSourceText.Foreground = new SolidColorBrush(isYtMusic
+                ? Color.FromRgb(0xFF, 0x4D, 0x29)
+                : Color.FromRgb(0xF5, 0xF4, 0xF0));
 
-            MediaStatusTag.Text = snap.IsPlaying ? "Now Playing" : "Paused";
+            MediaStatusTag.Text = snap.IsPlaying ? "PLAYING" : "PAUSED";
             MediaTitleText.Text = snap.Title;
             MediaArtistText.Text = string.IsNullOrWhiteSpace(snap.Artist) ? snap.SourceApp : snap.Artist;
             MediaPrevBtn.IsEnabled = true;
@@ -2751,17 +2738,9 @@ public partial class MainWindow : Window
         bool isSpotify = (!_lastMedia.HasSession && !_settings.UseYouTubeMusicDefault)
                          || (_lastMedia.HasSession && _lastMedia.SourceApp.Contains("Spotify", StringComparison.OrdinalIgnoreCase));
 
-        MediaProgressStart.Color = isYtMusic
-            ? Color.FromRgb(0xEF, 0x44, 0x44)
-            : isSpotify
-                ? Color.FromRgb(0x22, 0xC5, 0x5E)
-                : Color.FromRgb(0x3B, 0x82, 0xF6);
-        MediaProgressEnd.Color = isYtMusic
-            ? Color.FromRgb(0xF8, 0x71, 0x71)
-            : isSpotify
-                ? Color.FromRgb(0x4A, 0xDE, 0x80)
-                : Color.FromRgb(0x60, 0xA5, 0xFA);
-        PillMediaProgressFill.Background = new SolidColorBrush(MediaProgressEnd.Color);
+        MediaProgressStart.Color = Color.FromRgb(0xFF, 0x4D, 0x29);
+        MediaProgressEnd.Color = Color.FromRgb(0xF5, 0xF4, 0xF0);
+        PillMediaProgressFill.Background = new SolidColorBrush(Color.FromRgb(0xFF, 0x4D, 0x29));
 
         if (!_lastMedia.HasSession || _lastMedia.Duration <= TimeSpan.Zero)
         {
@@ -2891,8 +2870,8 @@ public partial class MainWindow : Window
         _isCustomizing = show;
 
         CustomizeBtn.Foreground = show
-            ? new SolidColorBrush(Color.FromRgb(0x60, 0xA5, 0xFA))
-            : new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
+            ? new SolidColorBrush(Color.FromRgb(0xFF, 0x4D, 0x29))
+            : new SolidColorBrush(Color.FromRgb(0x8E, 0x8D, 0x89));
 
         var quart = new QuarticEase { EasingMode = EasingMode.EaseOut };
         if (show)
@@ -3052,22 +3031,22 @@ public partial class MainWindow : Window
 
         SpotifySelectBtn.Background = new SolidColorBrush(useYt
             ? Color.FromArgb(0x00, 0x00, 0x00, 0x00)
-            : Color.FromRgb(0x16, 0x65, 0x34));
+            : Color.FromRgb(0x27, 0x27, 0x2C));
         SpotifySelectBtn.Foreground = new SolidColorBrush(useYt
-            ? Color.FromRgb(0x94, 0xA3, 0xB8)
-            : Color.FromRgb(0xEC, 0xFD, 0xF5));
+            ? Color.FromRgb(0x8E, 0x8D, 0x89)
+            : Color.FromRgb(0xF5, 0xF4, 0xF0));
 
         YtMusicSelectBtn.Background = new SolidColorBrush(useYt
-            ? Color.FromRgb(0x99, 0x1B, 0x1B)
+            ? Color.FromRgb(0xFF, 0x4D, 0x29)
             : Color.FromArgb(0x00, 0x00, 0x00, 0x00));
         YtMusicSelectBtn.Foreground = new SolidColorBrush(useYt
-            ? Color.FromRgb(0xFE, 0xF2, 0xF2)
-            : Color.FromRgb(0x94, 0xA3, 0xB8));
+            ? Color.FromRgb(0x0D, 0x0D, 0x0E)
+            : Color.FromRgb(0x8E, 0x8D, 0x89));
 
         PillProviderBtn.Content = useYt ? "YT" : "SP";
         PillProviderBtn.Foreground = new SolidColorBrush(useYt
-            ? Color.FromRgb(0xFC, 0xA5, 0xA5)
-            : Color.FromRgb(0x4A, 0xDE, 0x80));
+            ? Color.FromRgb(0xFF, 0x4D, 0x29)
+            : Color.FromRgb(0xF5, 0xF4, 0xF0));
 
         var kind = _settings.UseYouTubeMusicDefault ? MusicAppKind.YouTubeMusic : MusicAppKind.Spotify;
         if (_musicApp == null || !_musicApp.IsAppRunning(kind))
@@ -3191,10 +3170,10 @@ internal sealed class DarkTrayMenuRenderer : Forms.ToolStripProfessionalRenderer
 
 internal sealed class DarkTrayColorTable : Forms.ProfessionalColorTable
 {
-    public override Drawing.Color ToolStripDropDownBackground => Drawing.Color.FromArgb(20, 26, 40);
-    public override Drawing.Color MenuBorder => Drawing.Color.FromArgb(51, 65, 92);
-    public override Drawing.Color MenuItemSelected => Drawing.Color.FromArgb(37, 99, 235);
-    public override Drawing.Color MenuItemBorder => Drawing.Color.FromArgb(59, 130, 246);
-    public override Drawing.Color SeparatorDark => Drawing.Color.FromArgb(45, 55, 78);
-    public override Drawing.Color SeparatorLight => Drawing.Color.FromArgb(45, 55, 78);
+    public override Drawing.Color ToolStripDropDownBackground => Drawing.Color.FromArgb(13, 13, 14);
+    public override Drawing.Color MenuBorder => Drawing.Color.FromArgb(42, 42, 46);
+    public override Drawing.Color MenuItemSelected => Drawing.Color.FromArgb(36, 36, 40);
+    public override Drawing.Color MenuItemBorder => Drawing.Color.FromArgb(255, 77, 41);
+    public override Drawing.Color SeparatorDark => Drawing.Color.FromArgb(36, 36, 40);
+    public override Drawing.Color SeparatorLight => Drawing.Color.FromArgb(36, 36, 40);
 }

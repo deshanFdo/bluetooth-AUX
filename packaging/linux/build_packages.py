@@ -11,7 +11,7 @@ import tarfile
 import time
 from pathlib import Path
 
-VERSION = "1.3.3"
+VERSION = "1.4.0"
 PACKAGE_NAME = "wavedock"
 ARCH = "amd64"
 

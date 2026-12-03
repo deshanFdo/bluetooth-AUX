@@ -12,7 +12,7 @@ public partial class CircularGauge : UserControl
 
     public static readonly DependencyProperty RingBrushProperty =
         DependencyProperty.Register(nameof(RingBrush), typeof(System.Windows.Media.Brush), typeof(CircularGauge),
-            new PropertyMetadata(new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x34, 0xD3, 0x99))));
+            new PropertyMetadata(new SolidColorBrush(System.Windows.Media.Color.FromRgb(0xF5, 0xF4, 0xF0))));
 
     public static readonly DependencyProperty RingThicknessProperty =
         DependencyProperty.Register(nameof(RingThickness), typeof(double), typeof(CircularGauge),

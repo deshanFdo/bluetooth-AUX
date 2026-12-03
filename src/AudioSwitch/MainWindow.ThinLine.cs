@@ -12,10 +12,10 @@ namespace AudioSwitch;
 /// </summary>
 public partial class MainWindow
 {
-    private static readonly Color ThinLineEdgeDefault = Color.FromArgb(0x48, 0xFF, 0xFF, 0xFF);
-    private static readonly Color ThinLineHaloDefault = Color.FromArgb(0x66, 0x00, 0x00, 0x00);
+    private static readonly Color ThinLineEdgeDefault = Color.FromArgb(0x33, 0xE4, 0xE3, 0xDF);
+    private static readonly Color ThinLineHaloDefault = Color.FromArgb(0x66, 0x26, 0x26, 0x29);
 
-    private Color _thinLineRouteColor = Color.FromRgb(0x3B, 0x82, 0xF6);
+    private Color _thinLineRouteColor = Color.FromRgb(0xFF, 0x4D, 0x29);
     private Color _thinLineSongColor;
     private string _thinLineColorKey = string.Empty;
     private bool _thinLineSongActive;
