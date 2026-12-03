@@ -5,7 +5,7 @@ using AudioSwitch.AudioCore;
 
 namespace AudioSwitch;
 
-/// <summary>One-click in-app updater UI (Audio / home page pill). No timers: checks are event-driven and throttled.</summary>
+/// <summary>One-click in-app updater UI (Audio home pill + manual Check card in Customize). No polling timers.</summary>
 public partial class MainWindow
 {
     private static readonly TimeSpan UpdateCheckInterval = TimeSpan.FromHours(6);
@@ -14,20 +14,36 @@ public partial class MainWindow
     private UpdateInfo? _pendingUpdate;
     private bool _updateCheckInFlight;
     private bool _updateInstalling;
+    private string? _lastCheckSummary;
 
-    private async Task MaybeCheckForUpdateAsync(int startDelayMs = 0)
+    private async Task MaybeCheckForUpdateAsync(int startDelayMs = 0, bool force = false)
     {
-        if (!UpdateService.IsUpdateSupported || _updateCheckInFlight || _updateInstalling) return;
+        if (!UpdateService.IsUpdateSupported)
+        {
+            SyncCustomizeUpdateCard();
+            return;
+        }
+        if (_updateCheckInFlight || _updateInstalling) return;
 
-        if (_pendingUpdate != null)
+        if (!force && _pendingUpdate != null)
         {
             ShowUpdatePill();
             return;
         }
 
-        if (DateTime.UtcNow - _settings.LastUpdateCheckUtc < UpdateCheckInterval) return;
+        if (!force && DateTime.UtcNow - _settings.LastUpdateCheckUtc < UpdateCheckInterval)
+        {
+            SyncCustomizeUpdateCard();
+            return;
+        }
 
         _updateCheckInFlight = true;
+        if (force)
+        {
+            CheckUpdatesBtn.IsEnabled = false;
+            CustomizeUpdateStatus.Text = "Checking GitHub Releases\u2026";
+        }
+
         try
         {
             if (startDelayMs > 0) await Task.Delay(startDelayMs);
@@ -37,6 +53,13 @@ public partial class MainWindow
             {
                 _settings.LastUpdateCheckUtc = DateTime.UtcNow;
                 _settings.Save();
+                _lastCheckSummary = update == null
+                    ? $"Up to date (v{UpdateService.CurrentVersion})"
+                    : $"New release ready: v{update.Version}";
+            }
+            else if (force)
+            {
+                _lastCheckSummary = "Couldn't reach GitHub Releases. Try again.";
             }
 
             _pendingUpdate = update;
@@ -45,11 +68,41 @@ public partial class MainWindow
         finally
         {
             _updateCheckInFlight = false;
+            SyncCustomizeUpdateCard();
         }
+    }
+
+    private void SyncCustomizeUpdateCard()
+    {
+        CustomizeUpdateTitle.Text = $"WaveDock v{UpdateService.CurrentVersion}";
+
+        if (!UpdateService.IsUpdateSupported)
+        {
+            CustomizeUpdateStatus.Text = "Updates are managed by Microsoft Store.";
+            CheckUpdatesBtn.Content = "Store";
+            CheckUpdatesBtn.IsEnabled = false;
+            return;
+        }
+
+        if (_updateInstalling) return;
+
+        if (_pendingUpdate != null)
+        {
+            CustomizeUpdateStatus.Text = $"Update available: v{_pendingUpdate.Version}";
+            CheckUpdatesBtn.Content = "Update";
+            CheckUpdatesBtn.IsEnabled = true;
+            return;
+        }
+
+        CustomizeUpdateStatus.Text = _lastCheckSummary ?? "Checks automatically every 6h";
+        CheckUpdatesBtn.Content = "Check";
+        CheckUpdatesBtn.IsEnabled = !_updateCheckInFlight;
     }
 
     private void ShowUpdatePill()
     {
+        SyncCustomizeUpdateCard();
+
         if (_pendingUpdate == null)
         {
             UpdatePill.Visibility = Visibility.Collapsed;
@@ -57,24 +110,45 @@ public partial class MainWindow
         }
 
         UpdatePillTitle.Text = $"Update available \u00B7 v{_pendingUpdate.Version}";
-        UpdatePillSub.Text = $"You have v{UpdateService.CurrentVersion}. Updates in one click and restarts.";
+        UpdatePillSub.Text = InstallerService.IsAlreadyInstalled()
+            ? $"You have v{UpdateService.CurrentVersion}. Updates in one click and restarts."
+            : $"You have v{UpdateService.CurrentVersion}. Downloads v{_pendingUpdate.Version} automatically.";
         UpdateNowBtn.Content = "Update";
         UpdateNowBtn.IsEnabled = true;
         UpdatePill.Visibility = Visibility.Visible;
         SpringExpandedHeightToFit();
     }
 
+    private async void CheckUpdatesBtn_Click(object sender, RoutedEventArgs e)
+    {
+        if (_pendingUpdate != null)
+        {
+            await InstallPendingUpdateAsync();
+        }
+        else
+        {
+            await MaybeCheckForUpdateAsync(force: true);
+        }
+    }
+
     private async void UpdateNowBtn_Click(object sender, RoutedEventArgs e)
+        => await InstallPendingUpdateAsync();
+
+    private async Task InstallPendingUpdateAsync()
     {
         if (_pendingUpdate == null || _updateInstalling) return;
 
         var info = _pendingUpdate;
         _updateInstalling = true;
         UpdateNowBtn.IsEnabled = false;
+        CheckUpdatesBtn.IsEnabled = false;
         UpdatePillTitle.Text = $"Updating to v{info.Version}";
         UpdatePillSub.Text = "Downloading\u2026 0%";
+        CustomizeUpdateStatus.Text = $"Downloading v{info.Version}\u2026 0%";
         UpdateProgressFill.Width = 0;
+        CustomizeUpdateProgressFill.Width = 0;
         UpdateProgressTrack.Visibility = Visibility.Visible;
+        CustomizeUpdateProgressTrack.Visibility = Visibility.Visible;
         SpringExpandedHeightToFit();
 
         try
@@ -82,23 +156,44 @@ public partial class MainWindow
             var progress = new Progress<int>(pct =>
             {
                 UpdatePillSub.Text = $"Downloading\u2026 {pct}%";
+                CustomizeUpdateStatus.Text = $"Downloading v{info.Version}\u2026 {pct}%";
                 UpdateProgressFill.Width = Math.Max(0, UpdateProgressTrack.ActualWidth * pct / 100.0);
+                CustomizeUpdateProgressFill.Width = Math.Max(0, CustomizeUpdateProgressTrack.ActualWidth * pct / 100.0);
             });
 
             string staged = await _updater.DownloadAsync(info, progress, CancellationToken.None);
 
             UpdatePillSub.Text = "Verified. Installing and restarting\u2026";
+            CustomizeUpdateStatus.Text = "Verified. Restarting\u2026";
             UpdateProgressFill.Width = UpdateProgressTrack.ActualWidth;
+            CustomizeUpdateProgressFill.Width = CustomizeUpdateProgressTrack.ActualWidth;
+
+            bool upgradeInstalled = InstallerService.IsAlreadyInstalled();
+            string launchTarget = staged;
+            if (!upgradeInstalled)
+            {
+                // Standalone run outside LocalAppData: save verified newer binary beside current exe if writable.
+                string? curDir = Path.GetDirectoryName(Environment.ProcessPath);
+                if (!string.IsNullOrWhiteSpace(curDir))
+                {
+                    try
+                    {
+                        string sibling = Path.Combine(curDir, info.FileName);
+                        File.Copy(staged, sibling, overwrite: true);
+                        launchTarget = sibling;
+                    }
+                    catch { }
+                }
+            }
 
             Process.Start(new ProcessStartInfo
             {
-                FileName = staged,
-                Arguments = "--apply-update",
-                UseShellExecute = false,
-                WorkingDirectory = System.IO.Path.GetDirectoryName(staged) ?? string.Empty
+                FileName = launchTarget,
+                Arguments = upgradeInstalled ? "--apply-update" : string.Empty,
+                UseShellExecute = !upgradeInstalled,
+                WorkingDirectory = Path.GetDirectoryName(launchTarget) ?? string.Empty
             });
 
-            // Let the helper take over; it replaces this exe and relaunches the new version.
             await Task.Delay(500);
             System.Windows.Application.Current.Shutdown();
         }
@@ -106,12 +201,17 @@ public partial class MainWindow
         {
             _updateInstalling = false;
             UpdateProgressTrack.Visibility = Visibility.Collapsed;
+            CustomizeUpdateProgressTrack.Visibility = Visibility.Collapsed;
             UpdatePillTitle.Text = "Update failed";
-            UpdatePillSub.Text = ex is InvalidDataException
-                ? "Download didn't pass verification. Nothing was changed."
-                : "Couldn't download the update. Check your connection and retry.";
+            string msg = ex is InvalidDataException
+                ? "Download didn't pass SHA-256 verification."
+                : "Couldn't download update. Check connection and retry.";
+            UpdatePillSub.Text = msg;
+            CustomizeUpdateStatus.Text = msg;
             UpdateNowBtn.Content = "Retry";
             UpdateNowBtn.IsEnabled = true;
+            CheckUpdatesBtn.Content = "Retry";
+            CheckUpdatesBtn.IsEnabled = true;
             SpringExpandedHeightToFit();
         }
     }

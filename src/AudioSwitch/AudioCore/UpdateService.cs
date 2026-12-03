@@ -40,9 +40,8 @@ internal sealed class UpdateService : IDisposable
         _http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
     }
 
-    /// <summary>Updating in place only makes sense for the per-user installed build (not Store/MSIX or a loose copy).</summary>
-    public static bool IsUpdateSupported =>
-        !InstallerService.IsPackagedMsix() && InstallerService.IsRunningFromInstallDir();
+    /// <summary>Allow update checks &amp; downloads for both installed and standalone non-Store builds.</summary>
+    public static bool IsUpdateSupported => !InstallerService.IsPackagedMsix();
 
     public static Version CurrentVersion =>
         Version.TryParse(InstallerService.AppVersion, out var v) ? v : new Version(0, 0, 0);
