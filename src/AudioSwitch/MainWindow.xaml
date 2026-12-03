@@ -137,27 +137,44 @@
 
                 <!-- STATE 0: THIN GLOWING TOP-EDGE LINE (Visible on both light and dark titlebars) -->
                 <Grid x:Name="ThinLineView" VerticalAlignment="Top" Height="14" Cursor="Hand" Visibility="Visible">
-                    <Border CornerRadius="3"
+                    <Border x:Name="ThinLineHalo"
+                            CornerRadius="3"
                             Padding="1"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Top"
                             Margin="0,1,0,0"
-                            Background="#B8070B14"
+                            Background="#C8070B14"
                             BorderBrush="#66000000"
                             BorderThickness="0.75">
-                        <Border x:Name="ThinLineBar"
-                                Width="96"
-                                Height="4"
-                                CornerRadius="2"
-                                Opacity="0.94">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop x:Name="ThinLineEdgeStopL" Color="#48FFFFFF" Offset="0"/>
-                                    <GradientStop x:Name="ThinLineAccentStop" Color="#3B82F6" Offset="0.5"/>
-                                    <GradientStop x:Name="ThinLineEdgeStopR" Color="#48FFFFFF" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.Background>
-                        </Border>
+                        <Grid Width="96" Height="4" ClipToBounds="True">
+                            <Border x:Name="ThinLineBar"
+                                    CornerRadius="2"
+                                    Opacity="0.94">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop x:Name="ThinLineEdgeStopL" Color="#48FFFFFF" Offset="0"/>
+                                        <GradientStop x:Name="ThinLineAccentStop" Color="#3B82F6" Offset="0.5"/>
+                                        <GradientStop x:Name="ThinLineEdgeStopR" Color="#48FFFFFF" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            <Border x:Name="ThinLineReactiveBeam"
+                                    CornerRadius="2"
+                                    RenderTransformOrigin="0.5,0.5"
+                                    Visibility="Collapsed"
+                                    Opacity="0.92">
+                                <Border.RenderTransform>
+                                    <ScaleTransform x:Name="ThinLineReactiveScale" ScaleX="0.18" ScaleY="1"/>
+                                </Border.RenderTransform>
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop x:Name="ThinLineBeamEdgeL" Color="#331DB954" Offset="0"/>
+                                        <GradientStop x:Name="ThinLineBeamCore" Color="#FF1DB954" Offset="0.5"/>
+                                        <GradientStop x:Name="ThinLineBeamEdgeR" Color="#331DB954" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                        </Grid>
                     </Border>
                 </Grid>
 
