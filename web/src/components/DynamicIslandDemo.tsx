@@ -30,8 +30,25 @@ export default function DynamicIslandDemo() {
   const [vol, setVol] = useState(68);
   const [delayMs, setDelayMs] = useState(170);
   const [playing, setPlaying] = useState(true);
+  const [showLyrics, setShowLyrics] = useState(false);
   const [sec, setSec] = useState(84);
   const totalSec = 214;
+
+  const songColor = musicProvider === "spotify" ? "#22c55e" : "#ef4444";
+  const lyricsLines =
+    musicProvider === "spotify"
+      ? [
+          { t: 74, text: "Love, love is a verb" },
+          { t: 82, text: "Love is a doing word" },
+          { t: 90, text: "Fearless on my breath" },
+          { t: 98, text: "Gentle impulsion shakes me" },
+        ]
+      : [
+          { t: 74, text: "Waiting in a car" },
+          { t: 82, text: "Waiting for a ride in the dark" },
+          { t: 90, text: "The night city grows" },
+          { t: 98, text: "Look at the horizon glow" },
+        ];
 
   const dragStart = useRef<number | null>(null);
   const [dragX, setDragX] = useState(0);
@@ -100,6 +117,8 @@ export default function DynamicIslandDemo() {
       ? "#60a5fa"
       : "#fbbf24";
 
+  const restColor = playing ? songColor : accentColor;
+
   return (
     <div className="w-full">
       {/* Desktop Display Frame */}
@@ -139,14 +158,25 @@ export default function DynamicIslandDemo() {
                     : "1px solid rgba(255,255,255,0.14)",
                 boxShadow:
                   stage === "rest"
-                    ? `0 0 10px ${accentColor}99`
+                    ? `0 0 10px ${restColor}88`
                     : "inset 0 1px 0 rgba(255,255,255,0.18), 0 24px 48px -12px rgba(0,0,0,0.85)",
                 background:
                   stage === "rest"
-                    ? `linear-gradient(90deg, rgba(255,255,255,0.18), ${accentColor}, rgba(255,255,255,0.18))`
+                    ? "#070b14"
                     : undefined,
               }}
             >
+              {stage === "rest" && (
+                <div className="relative h-1 w-full overflow-hidden rounded-full bg-white/10">
+                  <div
+                    className={`h-full w-full rounded-full ${playing ? "sound-beam" : ""}`}
+                    style={{
+                      transform: playing ? undefined : "scaleX(0.38)",
+                      background: `linear-gradient(90deg, ${restColor}33, ${restColor}, ${restColor}33)`,
+                    }}
+                  />
+                </div>
+              )}
               {/* COMPACT HOVER PILL */}
               {stage === "pill" && (
                 <div
@@ -650,7 +680,7 @@ export default function DynamicIslandDemo() {
                             <span>{fmt(sec)}</span>
                             <span>{fmt(totalSec)}</span>
                           </div>
-                          <div className="mt-2 flex items-center justify-center gap-3">
+                          <div className="relative mt-2 flex items-center justify-center gap-3">
                             <button
                               onClick={() => setSec(0)}
                               className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white hover:bg-white/15"
@@ -673,7 +703,36 @@ export default function DynamicIslandDemo() {
                             >
                               <SkipForward className="h-3.5 w-3.5" />
                             </button>
+                            <button
+                              onClick={() => setShowLyrics((v) => !v)}
+                              className={`absolute right-0 rounded-full border px-2.5 py-1 text-[9.5px] font-medium transition ${
+                                showLyrics
+                                  ? "border-emerald-400/50 bg-emerald-500/15 text-emerald-300"
+                                  : "border-white/15 bg-white/5 text-neutral-300 hover:bg-white/10"
+                              }`}
+                            >
+                              Lyrics
+                            </button>
                           </div>
+
+                          {showLyrics && (
+                            <div className="mt-2.5 space-y-1 rounded-[8px] border border-white/10 bg-black/40 px-2.5 py-2 text-center">
+                              {lyricsLines.map((line, idx) => {
+                                const nextT = lyricsLines[idx + 1]?.t ?? 9999;
+                                const active = sec >= line.t && sec < nextT;
+                                return (
+                                  <p
+                                    key={line.t}
+                                    className={`text-[10.5px] transition ${
+                                      active ? "font-semibold text-white" : "text-neutral-500"
+                                    }`}
+                                  >
+                                    {line.text}
+                                  </p>
+                                );
+                              })}
+                            </div>
+                          )}
                         </div>
                       </div>
                     )}
@@ -711,7 +770,9 @@ export default function DynamicIslandDemo() {
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-2.5 text-[11px] text-neutral-400">
             <span>
               {stage === "rest"
-                ? "Resting at 0% idle CPU — hover top edge"
+                ? playing
+                  ? "Reactive top line (song color, center → sides) — hover to reveal"
+                  : "Resting at 0% idle CPU — hover top edge"
                 : stage === "pill"
                 ? "Drag left/right to slide · Click to open"
                 : "Drag any card left/right to slide islands"}

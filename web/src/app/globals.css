@@ -49,3 +49,28 @@ pre,
 .eq-3 {
   animation: eqBar 0.92s ease-in-out 0.32s infinite;
 }
+
+@keyframes soundBeam {
+  0%,
+  100% {
+    transform: scaleX(0.22);
+    opacity: 0.72;
+  }
+  28% {
+    transform: scaleX(0.88);
+    opacity: 0.98;
+  }
+  52% {
+    transform: scaleX(0.44);
+    opacity: 0.8;
+  }
+  76% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+.sound-beam {
+  transform-origin: center;
+  animation: soundBeam 1.25s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
