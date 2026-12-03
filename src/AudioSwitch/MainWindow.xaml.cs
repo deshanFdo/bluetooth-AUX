@@ -252,8 +252,9 @@ public partial class MainWindow : Window
         _musicApp = new MusicAppControllerService(
             Dispatcher,
             () => HandlePlayPauseOrLaunchAsync(),
-            () => _media.NextAsync(),
-            () => _media.PreviousAsync());
+            () => _media.NextPreferredAsync(_settings.UseYouTubeMusicDefault),
+            () => _media.PreviousPreferredAsync(_settings.UseYouTubeMusicDefault));
+        _media.IsYouTubeMusicRunningCheck = () => _musicApp?.IsAppRunning(MusicAppKind.YouTubeMusic) == true;
 
         _media.MediaUpdated += snap => Dispatcher.BeginInvoke(() => UpdateMediaUi(snap));
 
@@ -271,6 +272,7 @@ public partial class MainWindow : Window
             await _media.InitializeAsync();
             _media.SetPreferredProvider(_settings.UseYouTubeMusicDefault);
             _musicApp?.SyncAllStates(_settings.HideSpotifyToTray);
+            _ = MaybeCheckForUpdateAsync(startDelayMs: 4000);
         };
 
         Deactivated += (_, _) =>
@@ -320,6 +322,9 @@ public partial class MainWindow : Window
             _trayIconHandle?.Dispose();
             _trayIconHandle = null;
             _musicApp?.Dispose();
+            _lyricsCts?.Cancel();
+            _lyrics.Dispose();
+            _updater.Dispose();
             _media.Dispose();
             _peakSampler.Dispose();
             _mirror.Dispose();
@@ -691,9 +696,10 @@ public partial class MainWindow : Window
                 CompactPillView.Visibility = Visibility.Collapsed;
                 ThinLineView.Visibility = Visibility.Visible;
                 ThinLineView.Opacity = 1.0;
-                ThinLineBar.Opacity = 0.94;
+                if (!_thinLineShimmerRunning) ThinLineBar.Opacity = 0.94;
                 IslandShell.BorderThickness = new Thickness(0);
                 EnsureTopmostNoActivate();
+                UpdateThinLineSongVisuals();
             }
         }
     }
@@ -808,6 +814,7 @@ public partial class MainWindow : Window
         ThinLineView.Visibility = Visibility.Collapsed;
         CompactPillView.Visibility = Visibility.Collapsed;
         ExpandedDeckView.Visibility = Visibility.Visible;
+        _ = MaybeCheckForUpdateAsync();
         if (_activeAudioSubTab == AudioSubTab.Apps) RefreshAppRoutesPanel(reapplyPins: true);
 
         ExpandedDeckView.Measure(new Size(ExpandedWidth - 2, double.PositiveInfinity));
@@ -861,6 +868,7 @@ public partial class MainWindow : Window
 
     private void UpdatePeakSamplerTargets()
     {
+        UpdateThinLineSongVisuals();
         if (_state == IslandState.ThinLine)
         {
             _meterTimer.Stop();
@@ -1207,7 +1215,7 @@ public partial class MainWindow : Window
         var brush = new SolidColorBrush(dotColor);
         _currentAudioAccent = dotColor;
         PillBeaconDot.Background = brush;
-        ThinLineAccentStop.Color = dotColor;
+        SetThinLineRouteColor(dotColor);
 
         string iconKey = _mirror.IsRunning
             ? "IconMirror"
@@ -2620,6 +2628,7 @@ public partial class MainWindow : Window
     private void UpdateMediaUi(MediaSessionSnapshot snap)
     {
         _lastMedia = snap;
+        OnLyricsMediaChanged(snap);
 
         var activeKind = GetActiveOrPreferredMusicKind();
         string providerLabel = activeKind == MusicAppKind.YouTubeMusic ? "YouTube Music" : "Spotify";
@@ -2691,6 +2700,7 @@ public partial class MainWindow : Window
         UpdateCompactPillMediaAndRoute();
         UpdateMediaProgressVisuals();
         UpdateMediaProgressState();
+        UpdateThinLineSongVisuals();
         if (_activePage == IslandPage.Media)
         {
             UpdateHeaderForPage();
@@ -2765,6 +2775,7 @@ public partial class MainWindow : Window
         PillMediaProgressScale.ScaleX = ratio;
         MediaElapsedText.Text = FormatMediaTime(pos);
         MediaDurationText.Text = FormatMediaTime(_lastMedia.Duration);
+        UpdateLyricsHighlight(pos);
     }
 
     private static string FormatMediaTime(TimeSpan ts)
@@ -2921,9 +2932,9 @@ public partial class MainWindow : Window
         SetStatus("Restored default Dynamic Island widgets.");
     }
 
-    private async void MediaPrevBtn_Click(object sender, RoutedEventArgs e) => await _media.PreviousAsync();
+    private async void MediaPrevBtn_Click(object sender, RoutedEventArgs e) => await _media.PreviousPreferredAsync(_settings.UseYouTubeMusicDefault);
     private async void MediaPlayPauseBtn_Click(object sender, RoutedEventArgs e) => await HandlePlayPauseOrLaunchAsync();
-    private async void MediaNextBtn_Click(object sender, RoutedEventArgs e) => await _media.NextAsync();
+    private async void MediaNextBtn_Click(object sender, RoutedEventArgs e) => await _media.NextPreferredAsync(_settings.UseYouTubeMusicDefault);
 
     private static bool IsYouTubeMusicSource(string? source)
     {
@@ -3057,23 +3068,11 @@ public partial class MainWindow : Window
         bool targetIsYt = _settings.UseYouTubeMusicDefault;
         var kind = targetIsYt ? MusicAppKind.YouTubeMusic : MusicAppKind.Spotify;
 
-        // If the currently bound SMTC session belongs to the selected service (or another active media app), toggle it cleanly
-        bool boundMatchesTarget = _lastMedia.HasSession &&
-            (targetIsYt
-                ? (IsYouTubeMusicSource(_lastMedia.SourceApp) || _lastMedia.SourceApp.Equals("Brave", StringComparison.OrdinalIgnoreCase) || _lastMedia.SourceApp.Equals("Chrome", StringComparison.OrdinalIgnoreCase) || _lastMedia.SourceApp.Equals("Edge", StringComparison.OrdinalIgnoreCase))
-                : _lastMedia.SourceApp.Contains("Spotify", StringComparison.OrdinalIgnoreCase));
+        await _media.PauseCompetingSessionsAsync(targetIsYt);
 
-        if (boundMatchesTarget || _media.HasSessionForProvider(targetIsYt))
+        if (_media.HasSessionForProvider(targetIsYt))
         {
-            await _media.PauseCompetingSessionsAsync(targetIsYt);
-            if (_media.HasSessionForProvider(targetIsYt) && !boundMatchesTarget)
-            {
-                await _media.TryPlayMatchingAsync(targetIsYt);
-            }
-            else
-            {
-                await _media.TogglePlayPauseAsync();
-            }
+            await _media.ToggleOrPlayPreferredAsync(targetIsYt);
             _musicApp?.SyncAllStates(_settings.HideSpotifyToTray);
             return;
         }

@@ -152,9 +152,9 @@
                                 Opacity="0.94">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Color="#48FFFFFF" Offset="0"/>
+                                    <GradientStop x:Name="ThinLineEdgeStopL" Color="#48FFFFFF" Offset="0"/>
                                     <GradientStop x:Name="ThinLineAccentStop" Color="#3B82F6" Offset="0.5"/>
-                                    <GradientStop Color="#48FFFFFF" Offset="1"/>
+                                    <GradientStop x:Name="ThinLineEdgeStopR" Color="#48FFFFFF" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                         </Border>
@@ -454,6 +454,26 @@
 
                         <!-- ISLAND PAGE 0: AUDIO SWITCHER -->
                         <StackPanel x:Name="AudioIslandPage" Visibility="Visible">
+                            <!-- One-click update pill (shown only when a newer release exists) -->
+                            <Border x:Name="UpdatePill" Visibility="Collapsed" CornerRadius="9" Margin="0,0,0,6" Padding="9,6"
+                                    Background="#3322C55E" BorderBrush="#664ADE80" BorderThickness="1">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock x:Name="UpdatePillTitle" Text="Update available" FontSize="11.2" FontWeight="SemiBold" Foreground="#DCFCE7" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock x:Name="UpdatePillSub" Text="" FontSize="9.4" Foreground="#86EFAC" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                        <Button x:Name="UpdateNowBtn" Grid.Column="1" Content="Update" FontSize="10" FontWeight="SemiBold" Padding="11,3" Style="{StaticResource GlassActionButtonStyle}" Click="UpdateNowBtn_Click"/>
+                                    </Grid>
+                                    <Border x:Name="UpdateProgressTrack" Visibility="Collapsed" Height="3" CornerRadius="1.5" Background="#22FFFFFF" Margin="0,6,0,0" ClipToBounds="True">
+                                        <Border x:Name="UpdateProgressFill" CornerRadius="1.5" Background="#4ADE80" HorizontalAlignment="Left" Width="0"/>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
                             <!-- Outputs | Microphones | Apps Sub-Tabs -->
                             <Border CornerRadius="9"
                                     Background="#40090D16"
@@ -1020,18 +1040,40 @@
                                         </Grid>
                                     </StackPanel>
 
-                                    <!-- iOS Circular Transport Bar -->
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                        <Button x:Name="MediaPrevBtn" Style="{StaticResource GlassActionButtonStyle}" Width="34" Height="34" Padding="0" Margin="0,0,12,0" ToolTip="Previous" Click="MediaPrevBtn_Click">
-                                            <Path Data="{StaticResource IconPrev}" Fill="#E2E8F0" Width="13" Height="13" Stretch="Uniform"/>
-                                        </Button>
-                                        <Button x:Name="MediaPlayPauseBtn" Style="{StaticResource GlassActionButtonStyle}" Width="40" Height="40" Padding="0" Background="#E6FFFFFF" BorderBrush="#FFFFFF" ToolTip="Play / Pause" Click="MediaPlayPauseBtn_Click">
-                                            <Path x:Name="MediaPlayPauseIcon" Data="{StaticResource IconPlay}" Fill="#0F172A" Width="14" Height="14" Stretch="Uniform"/>
-                                        </Button>
-                                        <Button x:Name="MediaNextBtn" Style="{StaticResource GlassActionButtonStyle}" Width="34" Height="34" Padding="0" Margin="12,0,0,0" ToolTip="Next" Click="MediaNextBtn_Click">
-                                            <Path Data="{StaticResource IconNext}" Fill="#E2E8F0" Width="13" Height="13" Stretch="Uniform"/>
-                                        </Button>
-                                    </StackPanel>
+                                    <!-- iOS Circular Transport Bar + Inline Lyrics Toggle -->
+                                    <Grid>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <Button x:Name="MediaPrevBtn" Style="{StaticResource GlassActionButtonStyle}" Width="34" Height="34" Padding="0" Margin="0,0,12,0" ToolTip="Previous" Click="MediaPrevBtn_Click">
+                                                <Path Data="{StaticResource IconPrev}" Fill="#E2E8F0" Width="13" Height="13" Stretch="Uniform"/>
+                                            </Button>
+                                            <Button x:Name="MediaPlayPauseBtn" Style="{StaticResource GlassActionButtonStyle}" Width="40" Height="40" Padding="0" Background="#E6FFFFFF" BorderBrush="#FFFFFF" ToolTip="Play / Pause" Click="MediaPlayPauseBtn_Click">
+                                                <Path x:Name="MediaPlayPauseIcon" Data="{StaticResource IconPlay}" Fill="#0F172A" Width="14" Height="14" Stretch="Uniform"/>
+                                            </Button>
+                                            <Button x:Name="MediaNextBtn" Style="{StaticResource GlassActionButtonStyle}" Width="34" Height="34" Padding="0" Margin="12,0,0,0" ToolTip="Next" Click="MediaNextBtn_Click">
+                                                <Path Data="{StaticResource IconNext}" Fill="#E2E8F0" Width="13" Height="13" Stretch="Uniform"/>
+                                            </Button>
+                                        </StackPanel>
+                                        <Button x:Name="MediaLyricsBtn"
+                                                Content="Lyrics"
+                                                ToolTip="Show / hide synced lyrics"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                FontSize="9.5"
+                                                FontWeight="SemiBold"
+                                                Padding="9,4"
+                                                Style="{StaticResource GlassActionButtonStyle}"
+                                                Click="MediaLyricsBtn_Click"/>
+                                    </Grid>
+
+                                    <!-- Inline lyrics (on demand, LRCLIB) -->
+                                    <Border x:Name="MediaLyricsPanel" Visibility="Collapsed" Margin="0,9,0,0" CornerRadius="8" Background="#36090D16" BorderBrush="#26FFFFFF" BorderThickness="1" Padding="8,6">
+                                        <Grid>
+                                            <ScrollViewer x:Name="MediaLyricsScroll" MaxHeight="118" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">
+                                                <StackPanel x:Name="MediaLyricsLines"/>
+                                            </ScrollViewer>
+                                            <TextBlock x:Name="MediaLyricsMessage" Text="" FontSize="10.5" Foreground="#94A3B8" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,14"/>
+                                        </Grid>
+                                    </Border>
                                 </StackPanel>
                             </Border>
 

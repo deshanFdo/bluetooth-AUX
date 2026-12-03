@@ -17,7 +17,7 @@ internal sealed record InstallOptions(
 internal static class InstallerService
 {
     public const string AppDisplayName = "WaveDock";
-    public const string AppVersion = "1.3.1";
+    public const string AppVersion = "1.3.2";
     public const string PublisherName = "WaveDock Labs";
     public const string RepoUrl = "https://github.com/deshanFdo/bluetooth-AUX";
 
@@ -470,6 +470,53 @@ internal static class InstallerService
             WorkingDirectory = DefaultInstallDir,
             UseShellExecute = true
         });
+    }
+
+    /// <summary>
+    /// Silent in-place upgrade used by the in-app updater: keeps the user's existing shortcut/startup choices and
+    /// settings, replaces the installed binary with the (already SHA-256 verified) running exe, then relaunches.
+    /// </summary>
+    public static async Task ApplyUpdateAsync()
+    {
+        bool startMenu = File.Exists(StartMenuShortcutPath);
+        bool desktop = File.Exists(DesktopShortcutPath);
+        bool startup;
+        try
+        {
+            using var runKey = Registry.CurrentUser.OpenSubKey(RunRegKey);
+            startup = runKey?.GetValue(RunValueName) != null;
+        }
+        catch
+        {
+            startup = false;
+        }
+
+        await InstallAsync(new InstallOptions(startMenu, desktop, startup, LaunchAfterInstall: true));
+        LaunchInstalledApp();
+        ScheduleStagedUpdateCleanup();
+    }
+
+    private static void ScheduleStagedUpdateCleanup()
+    {
+        try
+        {
+            string? self = Environment.ProcessPath;
+            if (string.IsNullOrWhiteSpace(self) || IsRunningFromInstallDir()) return;
+            string full = Path.GetFullPath(self);
+            string stagingRoot = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "WaveDock-Update")).TrimEnd('\\') + Path.DirectorySeparatorChar;
+            if (!full.StartsWith(stagingRoot, StringComparison.OrdinalIgnoreCase)
+                || full.IndexOfAny(['"', '&', '|', '>', '<', '^', '%', '\r', '\n']) >= 0) return;
+
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = "cmd.exe",
+                Arguments = $"/c ping 127.0.0.1 -n 5 >nul & del /f /q \"{full}\"",
+                CreateNoWindow = true,
+                UseShellExecute = false,
+                WindowStyle = ProcessWindowStyle.Hidden
+            });
+        }
+        catch { }
     }
 
     private static async Task StopOtherAudioSwitchInstancesAsync()
