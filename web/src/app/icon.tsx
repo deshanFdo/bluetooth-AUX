@@ -14,26 +14,26 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          borderRadius: 9,
-          backgroundColor: "#070a12",
-          border: "1px solid rgba(96, 165, 250, 0.45)",
+          borderRadius: 6,
+          backgroundColor: "#0d0d0e",
+          border: "1px solid #2c2c31",
         }}
       >
         <div
           style={{
-            width: 18,
+            width: 20,
             height: 10,
-            borderRadius: 5,
-            backgroundColor: "#111827",
-            border: "1px solid rgba(255,255,255,0.22)",
+            borderRadius: 3,
+            backgroundColor: "#141416",
+            border: "1px solid #3a3a40",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
             padding: "0 3px",
           }}
         >
-          <div style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: "#34d399" }} />
-          <div style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: "#60a5fa" }} />
+          <div style={{ width: 4, height: 4, borderRadius: 1, backgroundColor: "#ff4d29" }} />
+          <div style={{ width: 6, height: 2, borderRadius: 1, backgroundColor: "#f5f4f0" }} />
         </div>
       </div>
     ),

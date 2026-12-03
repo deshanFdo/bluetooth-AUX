@@ -14,26 +14,26 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          borderRadius: 42,
-          backgroundColor: "#05070d",
-          border: "4px solid rgba(96, 165, 250, 0.35)",
+          borderRadius: 36,
+          backgroundColor: "#0d0d0e",
+          border: "4px solid #2c2c31",
         }}
       >
         <div
           style={{
             width: 120,
-            height: 56,
-            borderRadius: 28,
-            backgroundColor: "#0f172a",
-            border: "2px solid rgba(255,255,255,0.24)",
+            height: 52,
+            borderRadius: 16,
+            backgroundColor: "#141416",
+            border: "2px solid #3a3a40",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
             padding: "0 18px",
           }}
         >
-          <div style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: "#34d399" }} />
-          <div style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: "#60a5fa" }} />
+          <div style={{ width: 20, height: 20, borderRadius: 4, backgroundColor: "#ff4d29" }} />
+          <div style={{ width: 32, height: 8, borderRadius: 2, backgroundColor: "#f5f4f0" }} />
         </div>
       </div>
     ),

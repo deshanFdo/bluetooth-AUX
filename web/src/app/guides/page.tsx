@@ -22,50 +22,57 @@ const BREADCRUMB_LD = {
 
 export default function GuidesIndexPage() {
   return (
-    <main className="mx-auto min-h-screen max-w-4xl bg-[#050507] px-6 py-16 text-[#f4f4f6]">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(BREADCRUMB_LD).replace(/</g, "\\u003c"),
-        }}
-      />
+    <div className="min-h-screen bg-[#f3f2ee] text-[#141416]">
+      <main className="mx-auto max-w-4xl px-6 py-16">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(BREADCRUMB_LD).replace(/</g, "\\u003c"),
+          }}
+        />
 
-      <Link href="/" className="font-mono text-xs text-neutral-400 hover:text-white">
-        ← WaveDock Home
-      </Link>
+        <Link href="/" className="font-mono text-xs uppercase tracking-wider text-[#66645e] hover:text-[#141416]">
+          ← WAVEDOCK / HOME
+        </Link>
 
-      <h1 className="mt-6 text-3xl font-semibold tracking-tight text-white">
-        Troubleshooting &amp; Audio Routing Guides
-      </h1>
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-400">
-        Free fixes for everyday Windows 10/11 and Ubuntu/Debian PipeWire audio annoyances using
-        WaveDock (open source, self-contained, ~0% idle CPU).
-      </p>
+        <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.16em] text-[#ff4d29]">
+          INDEX · ROUTING &amp; TROUBLESHOOTING NOTES
+        </p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#141416]">
+          Audio Routing Guides
+        </h1>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#4f4d47]">
+          Free hardware-level fixes for everyday Windows 10/11 and Ubuntu/Debian PipeWire audio
+          annoyances using WaveDock (open source, self-contained, ~0% idle CPU).
+        </p>
 
-      <div className="mt-10 grid gap-5 sm:grid-cols-2">
-        {GUIDES.map((guide) => (
-          <Link
-            key={guide.slug}
-            href={`/guides/${guide.slug}`}
-            className="group flex flex-col justify-between rounded-2xl border border-white/[0.09] bg-[#0a0c10] p-6 transition hover:border-white/25"
-          >
-            <div>
-              <p className="font-mono text-[11px] text-emerald-400">{guide.eyebrow}</p>
-              <h2 className="mt-2.5 text-base font-semibold leading-snug text-white group-hover:text-emerald-300">
-                {guide.title}
-              </h2>
-              <p className="mt-2.5 text-xs leading-relaxed text-neutral-400">
-                {guide.description}
-              </p>
-            </div>
-            <span className="mt-5 inline-flex items-center gap-1.5 font-mono text-xs text-neutral-300 group-hover:text-white">
-              <Headphones className="h-3.5 w-3.5 text-emerald-400" />
-              Read fix &amp; download
-              <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
-            </span>
-          </Link>
-        ))}
-      </div>
-    </main>
+        <div className="mt-10 grid border-l border-t border-[#d5d2ca] bg-[#eae8e2] sm:grid-cols-2">
+          {GUIDES.map((guide) => (
+            <Link
+              key={guide.slug}
+              href={`/guides/${guide.slug}`}
+              className="group flex flex-col justify-between border-b border-r border-[#d5d2ca] p-6 transition hover:bg-[#e2dfd7]"
+            >
+              <div>
+                <p className="font-mono text-[10.5px] uppercase tracking-wider text-[#ff4d29]">
+                  {guide.eyebrow}
+                </p>
+                <h2 className="mt-2.5 text-base font-semibold leading-snug text-[#141416]">
+                  {guide.title}
+                </h2>
+                <p className="mt-2.5 text-xs leading-relaxed text-[#4f4d47]">
+                  {guide.description}
+                </p>
+              </div>
+              <span className="mt-5 inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[#141416]">
+                <Headphones className="h-3.5 w-3.5 text-[#ff4d29]" />
+                READ SPEC &amp; DOWNLOAD
+                <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </main>
+    </div>
   );
 }

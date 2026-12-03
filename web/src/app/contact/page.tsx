@@ -11,48 +11,59 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <main className="mx-auto min-h-screen max-w-3xl bg-[#050507] px-6 py-16 text-[#f4f4f6]">
-      <Link href="/" className="font-mono text-xs text-neutral-400 hover:text-white">
-        ← WaveDock
-      </Link>
-      <h1 className="mt-6 text-3xl font-semibold tracking-tight text-white">Contact &amp; Support</h1>
-      <p className="mt-4 text-sm leading-relaxed text-neutral-300">
-        WaveDock is maintained by Deshan Fernando. For bug reports, Bluetooth headset battery
-        compatibility logs, multi-output sync delay feedback, or feature requests, reach out using
-        any of the channels below.
-      </p>
-      <div className="mt-6 space-y-4 rounded-xl border border-white/10 bg-[#0a0c10] p-5 text-sm">
-        <div>
-          <p className="font-mono text-xs text-neutral-500">GitHub Issues &amp; Source</p>
-          <a
-            href="https://github.com/deshanFdo/bluetooth-AUX/issues"
-            target="_blank"
-            rel="noreferrer"
-            className="text-white underline decoration-white/30 underline-offset-4"
-          >
-            github.com/deshanFdo/bluetooth-AUX/issues
-          </a>
+    <div className="min-h-screen bg-[#f3f2ee] text-[#141416]">
+      <main className="mx-auto max-w-3xl px-6 py-16">
+        <Link href="/" className="font-mono text-xs uppercase tracking-wider text-[#66645e] hover:text-[#141416]">
+          ← WAVEDOCK / HOME
+        </Link>
+        <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.16em] text-[#ff4d29]">
+          MAINTAINER · ISSUE TRACKER
+        </p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#141416]">Contact &amp; Support</h1>
+        <p className="mt-4 text-sm leading-relaxed text-[#4f4d47]">
+          WaveDock is maintained by Deshan Fernando. For bug reports, Bluetooth headset battery
+          compatibility logs, multi-output sync delay feedback, or feature requests, reach out using
+          any of the channels below.
+        </p>
+        <div className="mt-6 border border-[#d5d2ca] bg-[#eae8e2] text-sm">
+          <div className="border-b border-[#d5d2ca] p-5">
+            <p className="font-mono text-[10.5px] uppercase tracking-wider text-[#66645e]">
+              GitHub Issues &amp; Source
+            </p>
+            <a
+              href="https://github.com/deshanFdo/bluetooth-AUX/issues"
+              target="_blank"
+              rel="noreferrer"
+              className="mt-1 inline-block font-medium text-[#141416] underline decoration-[#9e9b93] underline-offset-4 hover:decoration-[#ff4d29]"
+            >
+              github.com/deshanFdo/bluetooth-AUX/issues
+            </a>
+          </div>
+          <div className="border-b border-[#d5d2ca] p-5">
+            <p className="font-mono text-[10.5px] uppercase tracking-wider text-[#66645e]">
+              Maintainer Email
+            </p>
+            <a
+              href="mailto:deshanfernando67@gmail.com"
+              className="mt-1 inline-block font-medium text-[#141416] underline decoration-[#9e9b93] underline-offset-4 hover:decoration-[#ff4d29]"
+            >
+              deshanfernando67@gmail.com
+            </a>
+          </div>
+          <div className="p-5">
+            <p className="font-mono text-[10.5px] uppercase tracking-wider text-[#66645e]">
+              Diagnostic Output Commands
+            </p>
+            <p className="mt-1.5 font-mono text-xs text-[#141416]">
+              Windows: WaveDock-1.4.0.exe --diag · Linux: WaveDock --diag
+            </p>
+            <p className="mt-1.5 text-xs text-[#595650]">
+              Include output from <code className="font-mono text-[#141416]">--diag</code> when reporting
+              device detection or Bluetooth battery read issues.
+            </p>
+          </div>
         </div>
-        <div>
-          <p className="font-mono text-xs text-neutral-500">Maintainer Email</p>
-          <a
-            href="mailto:deshanfernando67@gmail.com"
-            className="text-white underline decoration-white/30 underline-offset-4"
-          >
-            deshanfernando67@gmail.com
-          </a>
-        </div>
-        <div>
-          <p className="font-mono text-xs text-neutral-500">Diagnostic Output Commands</p>
-          <p className="mt-1 font-mono text-xs text-neutral-300">
-            Windows: WaveDock-1.3.3.exe --diag · Linux: WaveDock --diag
-          </p>
-          <p className="mt-1 text-xs text-neutral-400">
-            Include output from <code className="text-neutral-200">--diag</code> when reporting
-            device detection or Bluetooth battery read issues.
-          </p>
-        </div>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }
