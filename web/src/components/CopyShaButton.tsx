@@ -19,17 +19,17 @@ export default function CopyShaButton({ value }: { value: string }) {
   return (
     <button
       onClick={handleCopy}
-      className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-neutral-300 transition hover:bg-white/10 hover:text-white"
+      className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#c7c3b9] bg-[#f3f2ee] px-2.5 py-1 font-mono text-[11px] font-medium text-[#141416] transition hover:border-[#141416] hover:bg-white"
     >
       {copied ? (
         <>
-          <Check className="h-3 w-3 text-emerald-400" />
-          Copied
+          <Check className="h-3 w-3 text-[#ff4d29]" />
+          COPIED
         </>
       ) : (
         <>
           <Copy className="h-3 w-3" />
-          Copy SHA-256
+          COPY SHA
         </>
       )}
     </button>

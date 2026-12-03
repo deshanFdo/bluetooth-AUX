@@ -27,11 +27,12 @@ export default function DownloadButton({
       href={href}
       download={filename}
       onClick={handleClick}
-      className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-black transition hover:bg-neutral-200"
+      className="inline-flex items-center justify-center gap-2.5 rounded-[5px] border border-[#141416] bg-[#141416] px-5 py-3 text-sm font-semibold text-[#f3f2ee] transition hover:bg-[#27272a]"
     >
-      {state === "idle" && <ArrowDownToLine className="h-4 w-4" />}
-      {state === "starting" && <Loader2 className="h-4 w-4 animate-spin text-blue-600" />}
-      {state === "started" && <Check className="h-4 w-4 text-emerald-600" />}
+      <span className="h-2 w-2 rounded-[1.5px] bg-[#ff4d29]" aria-hidden="true" />
+      {state === "idle" && <ArrowDownToLine className="h-4 w-4 text-[#f3f2ee]" />}
+      {state === "starting" && <Loader2 className="h-4 w-4 animate-spin text-[#ff4d29]" />}
+      {state === "started" && <Check className="h-4 w-4 text-[#ff4d29]" />}
       <span>
         {state === "starting"
           ? "Starting download..."
@@ -39,7 +40,9 @@ export default function DownloadButton({
           ? "Downloading..."
           : label}
       </span>
-      <span className="font-mono text-xs font-normal text-neutral-600">{sizeBadge}</span>
+      <span className="border-l border-white/20 pl-2.5 font-mono text-xs font-normal text-[#b5b4af]">
+        {sizeBadge}
+      </span>
     </a>
   );
 }

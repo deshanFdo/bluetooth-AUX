@@ -71,7 +71,7 @@ export default async function GuideDetailPage({
         "@type": "HowTo",
         name: guide.title,
         description: guide.description,
-        tool: [{ "@type": "HowToTool", name: "WaveDock v1.3.3 (Free, Windows & Linux)" }],
+        tool: [{ "@type": "HowToTool", name: "WaveDock v1.4.0 (Free, Windows & Linux)" }],
         step: guide.steps.map((s, idx) => ({
           "@type": "HowToStep",
           position: idx + 1,
@@ -93,122 +93,134 @@ export default async function GuideDetailPage({
   const related = GUIDES.filter((g) => g.slug !== guide.slug);
 
   return (
-    <main className="mx-auto min-h-screen max-w-3xl bg-[#050507] px-6 py-16 text-[#f4f4f6]">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-        }}
-      />
+    <div className="min-h-screen bg-[#f3f2ee] text-[#141416]">
+      <main className="mx-auto max-w-3xl px-6 py-16">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
 
-      <div className="flex items-center gap-3 font-mono text-xs text-neutral-400">
-        <Link href="/" className="hover:text-white">
-          ← WaveDock
-        </Link>
-        <span>/</span>
-        <Link href="/guides" className="hover:text-white">
-          Guides
-        </Link>
-      </div>
-
-      <p className="mt-7 font-mono text-xs text-emerald-400">{guide.eyebrow}</p>
-      <h1 className="mt-2.5 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-        {guide.title}
-      </h1>
-
-      <section className="mt-8 space-y-4 rounded-2xl border border-white/[0.09] bg-[#0a0c10] p-6">
-        <div>
-          <h2 className="text-sm font-semibold text-white">Why this happens</h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-neutral-400">{guide.problemSummary}</p>
+        <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#66645e]">
+          <Link href="/" className="hover:text-[#141416]">
+            ← WAVEDOCK
+          </Link>
+          <span>/</span>
+          <Link href="/guides" className="hover:text-[#141416]">
+            GUIDES
+          </Link>
         </div>
-        <div className="border-t border-white/[0.07] pt-4">
-          <h2 className="text-sm font-semibold text-white">How WaveDock fixes it for free</h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-neutral-300">{guide.howItWorks}</p>
-        </div>
-      </section>
 
-      <section className="mt-10">
-        <h2 className="text-lg font-semibold text-white">Step-by-step setup</h2>
-        <ol className="mt-4 space-y-3.5">
-          {guide.steps.map((step, i) => (
-            <li
-              key={step.name}
-              className="flex items-start gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-4"
+        <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.14em] text-[#ff4d29]">
+          {guide.eyebrow}
+        </p>
+        <h1 className="mt-2.5 text-3xl font-semibold tracking-tight text-[#141416] sm:text-4xl">
+          {guide.title}
+        </h1>
+
+        <section className="mt-8 border border-[#d5d2ca] bg-[#eae8e2]">
+          <div className="border-b border-[#d5d2ca] p-6">
+            <h2 className="font-mono text-xs uppercase tracking-wider text-[#141416]">
+              01 · Why this happens
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#4f4d47]">{guide.problemSummary}</p>
+          </div>
+          <div className="p-6">
+            <h2 className="font-mono text-xs uppercase tracking-wider text-[#141416]">
+              02 · How WaveDock fixes it for free
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#2d2c29]">{guide.howItWorks}</p>
+          </div>
+        </section>
+
+        <section className="mt-10">
+          <h2 className="font-mono text-xs uppercase tracking-[0.14em] text-[#66645e]">
+            STEP-BY-STEP SETUP
+          </h2>
+          <ol className="mt-3 border border-[#d5d2ca] bg-[#eae8e2]">
+            {guide.steps.map((step, i) => (
+              <li
+                key={step.name}
+                className="flex items-start gap-3.5 border-b border-[#d5d2ca] p-4 last:border-b-0"
+              >
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[3px] border border-[#141416] bg-[#141416] font-mono text-xs font-semibold text-[#f3f2ee]">
+                  {i + 1}
+                </span>
+                <div>
+                  <h3 className="text-sm font-semibold text-[#141416]">{step.name}</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-[#4f4d47]">{step.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="mt-10 border border-[#141416] bg-[#e6e3db] p-6">
+          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#141416]">
+            <CheckCircle2 className="h-4 w-4 text-[#ff4d29]" />
+            FREE &amp; OPEN SOURCE · NO VIRTUAL DRIVERS · ~0% IDLE CPU
+          </div>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <a
+              href={WIN_DOWNLOAD_URL}
+              download="WaveDock-1.4.0.exe"
+              className="inline-flex items-center gap-2 rounded-[4px] bg-[#141416] px-4 py-2.5 text-xs font-semibold text-[#f3f2ee] transition hover:bg-[#27272a]"
             >
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/15 font-mono text-xs font-semibold text-emerald-300">
-                {i + 1}
-              </span>
-              <div>
-                <h3 className="text-sm font-medium text-white">{step.name}</h3>
-                <p className="mt-1 text-xs leading-relaxed text-neutral-400">{step.text}</p>
+              <ArrowDownToLine className="h-3.5 w-3.5 text-[#ff4d29]" />
+              Download for Windows (74.5 MB)
+            </a>
+            <a
+              href={DEB_DOWNLOAD_URL}
+              download="wavedock_1.4.0_amd64.deb"
+              className="inline-flex items-center gap-2 rounded-[4px] border border-[#141416] bg-[#f3f2ee] px-4 py-2.5 text-xs font-medium text-[#141416] transition hover:bg-white"
+            >
+              <Terminal className="h-3.5 w-3.5" />
+              Ubuntu / Debian .deb
+            </a>
+            <a
+              href={REPO_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-[4px] border border-[#c7c3b9] px-4 py-2.5 text-xs font-medium text-[#3f3e3a] transition hover:border-[#141416] hover:text-[#141416]"
+            >
+              <Github className="h-3.5 w-3.5" />
+              Source Code
+            </a>
+          </div>
+        </section>
+
+        <section className="mt-10 border-t border-[#d5d2ca] pt-8">
+          <h2 className="font-mono text-xs uppercase tracking-[0.14em] text-[#66645e]">
+            FREQUENTLY ASKED QUESTIONS
+          </h2>
+          <div className="mt-4 space-y-4">
+            {guide.faqs.map((faq) => (
+              <div key={faq.q} className="border-b border-[#d5d2ca] pb-4 last:border-b-0">
+                <h3 className="text-sm font-semibold text-[#141416]">{faq.q}</h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#4f4d47]">{faq.a}</p>
               </div>
-            </li>
-          ))}
-        </ol>
-      </section>
+            ))}
+          </div>
+        </section>
 
-      <section className="mt-10 rounded-2xl border border-emerald-400/25 bg-emerald-500/[0.06] p-6">
-        <div className="flex items-center gap-2 text-xs font-mono text-emerald-300">
-          <CheckCircle2 className="h-4 w-4" />
-          FREE &amp; OPEN SOURCE · NO VIRTUAL DRIVERS · ~0% IDLE CPU
-        </div>
-        <div className="mt-4 flex flex-wrap gap-3">
-          <a
-            href={WIN_DOWNLOAD_URL}
-            download="WaveDock-1.3.3.exe"
-            className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-black hover:bg-neutral-200"
-          >
-            <ArrowDownToLine className="h-3.5 w-3.5" />
-            Download for Windows (74.5 MB)
-          </a>
-          <a
-            href={DEB_DOWNLOAD_URL}
-            download="wavedock_1.3.3_amd64.deb"
-            className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-4 py-2.5 text-xs font-medium text-emerald-200 hover:bg-emerald-500/25"
-          >
-            <Terminal className="h-3.5 w-3.5" />
-            Ubuntu / Debian .deb
-          </a>
-          <a
-            href={REPO_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2.5 text-xs text-neutral-300 hover:text-white"
-          >
-            <Github className="h-3.5 w-3.5" />
-            Source Code
-          </a>
-        </div>
-      </section>
-
-      <section className="mt-10 border-t border-white/[0.08] pt-8">
-        <h2 className="text-base font-semibold text-white">Frequently asked questions</h2>
-        <div className="mt-4 space-y-4">
-          {guide.faqs.map((faq) => (
-            <div key={faq.q}>
-              <h3 className="text-sm font-medium text-neutral-100">{faq.q}</h3>
-              <p className="mt-1 text-xs leading-relaxed text-neutral-400">{faq.a}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="mt-12 border-t border-white/[0.08] pt-8">
-        <h2 className="font-mono text-xs uppercase tracking-wider text-neutral-500">
-          More Audio Fixes
-        </h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          {related.map((r) => (
-            <Link
-              key={r.slug}
-              href={`/guides/${r.slug}`}
-              className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-3.5 text-xs text-neutral-300 hover:border-white/25 hover:text-white"
-            >
-              {r.title}
-            </Link>
-          ))}
-        </div>
-      </section>
-    </main>
+        <section className="mt-10 border-t border-[#d5d2ca] pt-8">
+          <h2 className="font-mono text-xs uppercase tracking-[0.14em] text-[#66645e]">
+            RELATED HARDWARE NOTES
+          </h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            {related.map((r) => (
+              <Link
+                key={r.slug}
+                href={`/guides/${r.slug}`}
+                className="border border-[#d5d2ca] bg-[#eae8e2] p-3.5 text-xs font-medium text-[#141416] transition hover:border-[#141416] hover:bg-[#e2dfd7]"
+              >
+                {r.title}
+              </Link>
+            ))}
+          </div>
+        </section>
+      </main>
+    </div>
   );
 }
