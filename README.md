@@ -1,57 +1,62 @@
 # WaveDock — Dynamic Island Audio & Media Control for Windows & Linux
 
-**Live Website & Download:** https://audio-switch.vercel.app  
-**Windows Download (`v1.3.2`, 74.5 MB, Self-Contained):** https://audio-switch.vercel.app/download  
-**Ubuntu / Debian `.deb` (`v1.3.2`, 36.3 MB, Self-Contained):** https://audio-switch.vercel.app/download-deb  
-**Linux Generic `.tar.gz` (`v1.3.2`, 36.3 MB):** https://audio-switch.vercel.app/download-linux
+[![CI](https://github.com/deshanFdo/bluetooth-AUX/actions/workflows/ci.yml/badge.svg)](https://github.com/deshanFdo/bluetooth-AUX/actions/workflows/ci.yml)
 
-WaveDock is a free desktop utility for **Windows 10/11** and **Ubuntu / Debian Linux (PipeWire & PulseAudio)** that eliminates having to manually unplug your 3.5mm AUX cable just to listen through an already-connected Bluetooth headset. It reveals an iOS-inspired **Dynamic Island** at the top center of your active monitor.
+> **Still unplugging your 3.5mm AUX cable just to hear an already-connected Bluetooth headset?**  
+> Don't. WaveDock docks an iOS-inspired Dynamic Island at the top edge of your screen so you can switch AUX, Bluetooth headsets, speakers, and microphones in a single click — without touching a cable.
+
+- **Live Website & Download:** https://audio-switch.vercel.app
+- **Windows Download (`v1.3.3`, 74.5 MB, Self-Contained):** https://audio-switch.vercel.app/download
+- **Ubuntu / Debian `.deb` (`v1.3.3`, 36.3 MB, Self-Contained):** https://audio-switch.vercel.app/download-deb
+- **Linux Generic `.tar.gz` (`v1.3.3`, 36.3 MB):** https://audio-switch.vercel.app/download-linux
+- **Architecture Deep Dive:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ---
 
 ## Features
 
-- **3-Stage Spring-Animated Dynamic Island**
-  - **Rest (`~0%` CPU):** Near-invisible top-edge glow bar (`120×14 px` hit target) that stops background timers on Windows.
-  - **Hover (`282×40 px` rounded capsule):** Live route indicator, equalizer bars, mini battery rings, or active track progress.
+- **3-Stage Dynamic Island + Audio-Reactive Resting Line**
+  - **Rest (`~0%` idle CPU when paused):** Top-edge bar adopts your active song's album-art dominant color and expands outward from center toward both sides in sync with live audio peaks (`IAudioMeterInformation`), parking at `~0%` CPU the instant playback pauses.
+  - **Hover (`282×40 px` capsule):** Live route badge, equalizer bars, mini battery gauges, or active track progress.
   - **Click / Slide (`348 px` compact deck):** Click and drag horizontally anywhere inside the pill or deck to slide smoothly between **Audio**, **Media (Spotify / YT Music)**, and **Battery & System**.
-- **Instant Output & Microphone Routing**
-  - Sub-millisecond playback and capture switching between **3.5mm AUX Wired Headphones**, **Bluetooth Headsets**, and **Laptop Speakers** (`IPolicyConfig` Core Audio COM on Windows; PipeWire/PulseAudio `pactl` on Linux) — zero kernel drivers.
-  - Optional auto-mute for inactive devices and per-device volume/gain sliders.
-- **Per-App Split Audio (`Apps` tab)** — Play songs through wired AUX while Discord uses your Bluetooth headset and microphone simultaneously (`AudioPolicyConfig` on Windows; `sink-inputs` / `source-outputs` routing on Linux).
-- **Multi-Output Mirroring with Sync Delay (`0–350 ms`)**
-  - Play audio simultaneously on wired AUX headphones/speakers and Bluetooth headsets via user-mode WASAPI loopback + FIFO delay (`170 ms` default) on Windows or `module-loopback` (`latency_msec`) on Linux.
-- **Spotify & YouTube Music Switcher, Synced Lyrics, Auto-Resume & One-Click Updates**
-  - Switch cleanly between **Spotify** and **YouTube Music** with 1 tap (enforces single active player so both never play together, resumes recent YouTube Music playback from browser history, hides windows off your Windows taskbar into **Hidden Icons `^`**, and uses `MPRIS2` on Linux).
-  - Toggle **Lyrics** right inside the Media card for time-synced scrolling lyrics via LRCLIB, watch the resting top-edge line shimmer in your song's album-art dominant color, and update Windows builds in one click via SHA-256 verified GitHub Releases.
-- **Clean Zero-Leftover Uninstaller**
-  - Uninstall cleanly anytime via Windows **Installed Apps**, `sudo apt purge wavedock`, or `--uninstall`.
-- **Connected-Only Bluetooth Battery Rings & Telemetry**
-  - Shows circular gauges exclusively for actively connected Bluetooth headsets (`DEVPKEY_Device_IsConnected` + ContainerId matching on Windows; `org.bluez.Battery1` + UPower on Linux) alongside laptop battery, RAM, CPU, and clock.
-- **Persistent Top-Edge Capsule (`~0%` Idle CPU)**
-  - Windows: event-driven `HWND_TOPMOST` recovery (`SetWinEventHook`), `Win+D` minimize guard, display/DPI recentering. Linux: X11 dockable overlay + GNOME Wayland capsule and tray icon.
+- **Zero-Unplug Output & Microphone Switching**
+  - Sub-millisecond playback and capture switching between **3.5mm AUX Wired Headphones**, **Bluetooth Headsets**, and **Laptop Speakers** (`IPolicyConfig` Core Audio COM on Windows; PipeWire/PulseAudio `pactl` on Linux) with optional idle-device auto-mute and per-device gain sliders.
+- **Per-App Split Audio (`Apps` tab)** — Play songs through wired AUX while Discord calls stay on your Bluetooth headset and microphone simultaneously (`AudioPolicyConfig` across child PIDs on Windows; `sink-inputs` / `source-outputs` routing on Linux).
+- **Multi-Output Mirroring with Sync Delay (`0–350 ms`)** — Mirror primary playback simultaneously to AUX and Bluetooth via user-mode WASAPI loopback FIFO or PipeWire `module-loopback` (`170 ms` default delay compensation).
+- **Single-Player Media Switcher, Synced Lyrics & Hidden Tray**
+  - Switch cleanly between **Spotify** and **YouTube Music** with strict single-player exclusivity (never plays both together), Chromium watch-history auto-resume, auto-launch on Play, Windows **Hidden Icons `^`** / Linux `MPRIS2`, and **inline synced lyrics** (`Lyrics` button via LRCLIB).
+- **One-Click Self-Updater & Zero-Leftover Uninstall**
+  - Checks GitHub Releases automatically (every 6h) or manually from **Customize (`⚙`) → Check**, verifies `SHA-256` before updating in-place, and uninstalls cleanly anytime via Windows **Installed Apps**, `sudo apt purge wavedock`, or `--uninstall`.
+- **Connected-Only Bluetooth Battery Rings & System Stats**
+  - Shows circular gauges strictly for actively connected Bluetooth headsets (`DEVPKEY_Device_IsConnected` + ContainerId matching on Windows; `org.bluez.Battery1` + UPower on Linux) alongside laptop battery, RAM, CPU, and clock.
 
 ---
 
-## Architecture
+## Project Layout
 
 | Path | Responsibility |
 | --- | --- |
-| [`src/AudioSwitch/`](src/AudioSwitch) | Windows WPF `.NET 8` desktop app (Core Audio COM, WASAPI loopback mirror, SMTC, PnP Bluetooth battery, Setup Wizard) |
+| [`src/AudioSwitch/`](src/AudioSwitch) | Windows WPF `.NET 8` desktop app (Core Audio COM, WASAPI loopback, SMTC + LRCLIB lyrics, PnP Bluetooth battery, updater & Setup UI) |
 | [`src/AudioSwitch.Linux/`](src/AudioSwitch.Linux) | Linux `.NET 8` + Avalonia UI desktop app (PipeWire/PulseAudio `pactl`, `MPRIS2` via `gdbus`, `BlueZ Battery1`/UPower, tray host) |
+| [`tests/WaveDock.Tests/`](tests/WaveDock.Tests) | xUnit test suite covering LRC parsing/sync, SHA-256 update verification, HSV color extraction, and URL sanitization |
 | [`packaging/linux/`](packaging/linux) | `install.sh`, `uninstall.sh`, and `build_packages.py` generating `.deb` and `.tar.gz` archives |
-| [`packaging/msstore/`](packaging/msstore) | Optional Microsoft Store MSIX packaging scripts and generated assets |
-| [`web/`](web) | Next.js 15 landing page + interactive Dynamic Island browser simulator deployed on Vercel |
+| [`web/`](web) | Next.js 15 editorial site + interactive Dynamic Island simulator deployed on Vercel |
 
 ---
 
-## Build from Source
+## Build & Test from Source
+
+### Run Unit Tests (`WaveDock.Tests`)
+
+```powershell
+dotnet test WaveDock.sln -c Release
+```
 
 ### Windows (`x64`)
 
 ```powershell
 dotnet publish src/AudioSwitch/AudioSwitch.csproj -c Release -r win-x64 -o dist
-.\dist\WaveDock-1.3.2.exe --diag
+.\dist\WaveDock-1.3.3.exe --diag
 ```
 
 ### Ubuntu / Debian Linux (`linux-x64`)
@@ -61,13 +66,13 @@ dotnet publish src/AudioSwitch.Linux/AudioSwitch.Linux.csproj -c Release -r linu
 python3 packaging/linux/build_packages.py
 
 # Install .deb or standalone tarball:
-sudo apt install ./dist-linux/wavedock_1.3.2_amd64.deb
+sudo apt install ./dist-linux/wavedock_1.3.3_amd64.deb
 ```
 
-### Artifact SHA-256 Checksums (`v1.3.2`)
+### Artifact SHA-256 Checksums (`v1.3.3`)
 
 ```text
-3D4E037FB559044106343F35CFF53CF58CCFAC02091BE387FA47A84ED15FF49A  WaveDock-1.3.2.exe (Windows v1.3.2)
-494D45988715C652F494DB4D2AC2DB96BB23353CD80BC4B53B818F0570D436FA  wavedock_1.3.2_amd64.deb (Linux v1.3.2)
-5BD257003072258FE2155F38596B20831C596D8D1002612C7AC483CD4C010577  WaveDock-linux-x64.tar.gz (Linux v1.3.2)
+1B6C498C51E57120BEC5C983E44AD77CEA3107B413F7790110A05E9169DA7EB0  WaveDock-1.3.3.exe (Windows v1.3.3)
+B7E495AE053F2F9B8541A131B9D7782D9B8387F6DFF16CD7CBDD0E7D27CC48C0  wavedock_1.3.3_amd64.deb (Linux v1.3.3)
+5F5C7C0AC05D8369CCCAD5817A9F349FE47727991F6E2E6F96D9D1B8B50622C2  WaveDock-linux-x64.tar.gz (Linux v1.3.3)
 ```
