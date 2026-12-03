@@ -1,6 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const KNOWN_HTML_PATHS = new Set(["/", "/about", "/contact", "/privacy"]);
+const KNOWN_HTML_PATHS = new Set([
+  "/",
+  "/guides",
+  "/guides/switch-aux-bluetooth-without-unplugging",
+  "/guides/play-music-on-speakers-discord-on-headset",
+  "/guides/play-bluetooth-and-wired-headphones-together",
+  "/guides/spotify-youtube-music-switcher-synced-lyrics",
+  "/about",
+  "/contact",
+  "/privacy",
+]);
 const PUBLIC_PASSTHROUGH_PATHS = new Set([
   "/robots.txt",
   "/sitemap.xml",
@@ -32,6 +42,9 @@ Still unplugging your 3.5mm AUX cable just to hear an already-connected Bluetoot
 `;
 
 function markdownForPath(pathname: string): string {
+  if (pathname.startsWith("/guides")) {
+    return `# WaveDock Troubleshooting Guides\n\n- Switch AUX & Bluetooth without unplugging: https://audio-switch.vercel.app/guides/switch-aux-bluetooth-without-unplugging\n- Play Spotify on speakers & Discord on headset: https://audio-switch.vercel.app/guides/play-music-on-speakers-discord-on-headset\n- Play Bluetooth & wired headphones simultaneously without echo: https://audio-switch.vercel.app/guides/play-bluetooth-and-wired-headphones-together\n- Spotify & YT Music switcher + synced lyrics: https://audio-switch.vercel.app/guides/spotify-youtube-music-switcher-synced-lyrics\n\nDownload free: https://audio-switch.vercel.app/download\n`;
+  }
   if (pathname === "/about") {
     return `# About WaveDock\n\nWaveDock is a free, open-source Windows 10/11 (.NET 8 WPF) & Ubuntu/Debian Linux (.NET 8 Avalonia + PipeWire) Dynamic Island desktop utility built by Deshan Fernando.\n\n- Source: https://github.com/deshanFdo/bluetooth-AUX\n- Windows: https://audio-switch.vercel.app/download\n- Ubuntu / Debian: https://audio-switch.vercel.app/download-deb\n- Technical reference: https://audio-switch.vercel.app/llms-full.txt\n`;
   }
