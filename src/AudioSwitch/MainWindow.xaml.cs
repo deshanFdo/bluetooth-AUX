@@ -2897,6 +2897,7 @@ public partial class MainWindow : Window
         var quart = new QuarticEase { EasingMode = EasingMode.EaseOut };
         if (show)
         {
+            SyncCustomizeUpdateCard();
             IslandSwitcherStrip.Visibility = Visibility.Collapsed;
             MainDeckHost.Visibility = Visibility.Collapsed;
             CustomizePanel.Visibility = Visibility.Visible;

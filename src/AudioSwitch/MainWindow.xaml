@@ -1212,6 +1212,25 @@
                             </StackPanel>
                         </Border>
 
+                        <Border x:Name="CustomizeUpdateCard" Style="{StaticResource GlassCardStyle}" Padding="9,7" Margin="0,0,0,6">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock x:Name="CustomizeUpdateTitle" Text="App Updates" FontSize="11.2" FontWeight="SemiBold" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock x:Name="CustomizeUpdateStatus" Text="Check GitHub Releases" FontSize="9.4" Foreground="#94A3B8" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                    <Button x:Name="CheckUpdatesBtn" Grid.Column="1" Content="Check" FontSize="9.8" FontWeight="SemiBold" Padding="10,3.5" Style="{StaticResource GlassActionButtonStyle}" Click="CheckUpdatesBtn_Click"/>
+                                </Grid>
+                                <Border x:Name="CustomizeUpdateProgressTrack" Visibility="Collapsed" Height="3" CornerRadius="1.5" Background="#22FFFFFF" Margin="0,6,0,0" ClipToBounds="True">
+                                    <Border x:Name="CustomizeUpdateProgressFill" CornerRadius="1.5" Background="#4ADE80" HorizontalAlignment="Left" Width="0"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
