@@ -1,0 +1,51 @@
+# WaveDock Architecture
+
+WaveDock solves desktop audio switching without kernel drivers or virtual audio cables across **Windows 10/11 (`.NET 8 / WPF`)** and **Ubuntu / Debian Linux (`.NET 8 / Avalonia UI`)**.
+
+---
+
+## High-Level Components
+
+```text
++-------------------------------------------------------------------+
+| Top-Edge Dynamic Island Shell (MainWindow)                        |
+|  - ThinLine  -> 120x14 px target; audio-reactive center->sides    |
+|  - Pill      -> 282x40 px swipeable route / active track / power  |
+|  - Expanded  -> 348 px 3-page deck (Audio | Media | Battery)      |
++-----------+---------------------------+---------------------------+
+            |                           |
+            v                           v
++-------------------------+   +-------------------------------------+
+| Audio Routing Core      |   | Media, Lyrics & Telemetry Core      |
+| - IPolicyConfig COM     |   | - Windows SMTC / Linux MPRIS2       |
+| - AudioPolicyConfig PID |   | - Chromium History auto-resume      |
+| - WASAPI Loopback FIFO  |   | - LRCLIB on-demand synced lyrics    |
+| - PipeWire pactl (Linux)|   | - PnP / BlueZ Battery1 gauges       |
++-------------------------+   +-------------------------------------+
+```
+
+---
+
+## Core Subsystems
+
+1. **Zero-Driver Endpoint Switching (`AudioRouterService` / `LinuxAudioService`)**:
+   - Windows uses undocumented Core Audio `IPolicyConfig` (`eConsole`, `eMultimedia`, `eCommunications`) via COM interop, subscribing to `IMMNotificationClient` device events rather than polling.
+   - Linux drives PipeWire / PulseAudio asynchronously through `pactl set-default-sink` and `pactl set-default-source`.
+
+2. **Per-App Split Audio (`AppAudioRouterService`)**:
+   - Routes specific apps (Spotify, Chrome, Brave, Edge) onto 3.5mm AUX while pinning communication apps (Discord, Teams, Zoom) and headset mics to Bluetooth using `Windows.Media.Internal.AudioPolicyConfig` propagated across child PID trees on Windows, or `pactl move-sink-input` / `move-source-output` on Linux.
+
+3. **Multi-Output Mirroring (`AudioMirrorService`)**:
+   - Captures primary playback via user-mode `WASAPI` loopback (`AUDCLNT_STREAMFLAGS_LOOPBACK`) and pushes samples through a `0–350 ms` ring-buffered FIFO delay compensator (`170 ms` default) so wired AUX speakers wait to align with Bluetooth A2DP latency. Linux creates `module-loopback` instances with matching `latency_msec`.
+
+4. **Single-Player Media Handoff, Lyrics & Hidden Tray (`MusicAppControllerService`, `MediaPlayerService`, `LyricsService`)**:
+   - Provider switching enforces mutual exclusivity using targeted SMTC session commands + a 9-second post-switch pause guard (eliminating `WM_APPCOMMAND` shell broadcasting that wakes idle players).
+   - YouTube Music auto-resumes from recent Chromium SQLite `History` (`winsqlite3.dll`) via `--app=https://music.youtube.com/watch?v=...` and UI Automation fallback, tucking windows cleanly off the taskbar via `ITaskbarList.DeleteTab`.
+   - Clicking `Lyrics` fetches `[mm:ss.xx]` synced LRC lines on demand from keyless `lrclib.net` and highlights lines against estimated SMTC timeline position.
+
+5. **Audio-Reactive Resting Glow & ~0% Idle CPU (`MainWindow.ThinLine.cs`)**:
+   - When resting in `ThinLine` while music plays, `AlbumColorExtractor` extracts the dominant saturated hue from the active album artwork (`24`-bucket weighted HSV histogram) and `BackgroundPeakSampler` (`IAudioMeterInformation.GetPeakValue`) scales the center-origin beam outward toward both left and right sides in sync with live sound.
+   - The moment audio pauses, playback stops, or reduced motion is active, `_peakSampler` parks on a `ManualResetEventSlim`, all timers stop, and CPU returns to ~0%.
+
+6. **In-App Updater (`UpdateService` / `InstallerService`)**:
+   - Checks `api.github.com/repos/deshanFdo/bluetooth-AUX/releases/latest` once at startup (throttled every 6 hours) or manually from **Customize (`⚙`) -> Check**. Downloads over pinned HTTPS GitHub hosts, verifies exact byte length + `SHA-256`, upgrades in-place via `--apply-update`, and restarts cleanly.
