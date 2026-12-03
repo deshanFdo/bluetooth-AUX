@@ -1,9 +1,9 @@
 # WaveDock — Dynamic Island Audio & Media Control for Windows & Linux
 
 **Live Website & Download:** https://audio-switch.vercel.app  
-**Windows Download (`v1.3.1`, 74.4 MB, Self-Contained):** https://audio-switch.vercel.app/download  
-**Ubuntu / Debian `.deb` (`v1.3.1`, 36.3 MB, Self-Contained):** https://audio-switch.vercel.app/download-deb  
-**Linux Generic `.tar.gz` (`v1.3.1`, 36.3 MB):** https://audio-switch.vercel.app/download-linux
+**Windows Download (`v1.3.2`, 74.5 MB, Self-Contained):** https://audio-switch.vercel.app/download  
+**Ubuntu / Debian `.deb` (`v1.3.2`, 36.3 MB, Self-Contained):** https://audio-switch.vercel.app/download-deb  
+**Linux Generic `.tar.gz` (`v1.3.2`, 36.3 MB):** https://audio-switch.vercel.app/download-linux
 
 WaveDock is a free desktop utility for **Windows 10/11** and **Ubuntu / Debian Linux (PipeWire & PulseAudio)** that eliminates having to manually unplug your 3.5mm AUX cable just to listen through an already-connected Bluetooth headset. It reveals an iOS-inspired **Dynamic Island** at the top center of your active monitor.
 
@@ -21,8 +21,9 @@ WaveDock is a free desktop utility for **Windows 10/11** and **Ubuntu / Debian L
 - **Per-App Split Audio (`Apps` tab)** — Play songs through wired AUX while Discord uses your Bluetooth headset and microphone simultaneously (`AudioPolicyConfig` on Windows; `sink-inputs` / `source-outputs` routing on Linux).
 - **Multi-Output Mirroring with Sync Delay (`0–350 ms`)**
   - Play audio simultaneously on wired AUX headphones/speakers and Bluetooth headsets via user-mode WASAPI loopback + FIFO delay (`170 ms` default) on Windows or `module-loopback` (`latency_msec`) on Linux.
-- **Spotify & YouTube Music Switcher, Auto-Resume & Hidden Tray**
-  - Switch seamlessly between **Spotify** and **YouTube Music** with 1 tap (auto-pauses the other player and automatically resumes recent YouTube Music playback from browser history when switching from Spotify), auto-launches either app when closed, and keeps windows tucked off the taskbar on Windows (**Hidden Icons `^`**) with `MPRIS2` control on Linux.
+- **Spotify & YouTube Music Switcher, Synced Lyrics, Auto-Resume & One-Click Updates**
+  - Switch cleanly between **Spotify** and **YouTube Music** with 1 tap (enforces single active player so both never play together, resumes recent YouTube Music playback from browser history, hides windows off your Windows taskbar into **Hidden Icons `^`**, and uses `MPRIS2` on Linux).
+  - Toggle **Lyrics** right inside the Media card for time-synced scrolling lyrics via LRCLIB, watch the resting top-edge line shimmer in your song's album-art dominant color, and update Windows builds in one click via SHA-256 verified GitHub Releases.
 - **Clean Zero-Leftover Uninstaller**
   - Uninstall cleanly anytime via Windows **Installed Apps**, `sudo apt purge wavedock`, or `--uninstall`.
 - **Connected-Only Bluetooth Battery Rings & Telemetry**
@@ -50,7 +51,7 @@ WaveDock is a free desktop utility for **Windows 10/11** and **Ubuntu / Debian L
 
 ```powershell
 dotnet publish src/AudioSwitch/AudioSwitch.csproj -c Release -r win-x64 -o dist
-.\dist\WaveDock-1.3.1.exe --diag
+.\dist\WaveDock-1.3.2.exe --diag
 ```
 
 ### Ubuntu / Debian Linux (`linux-x64`)
@@ -60,13 +61,13 @@ dotnet publish src/AudioSwitch.Linux/AudioSwitch.Linux.csproj -c Release -r linu
 python3 packaging/linux/build_packages.py
 
 # Install .deb or standalone tarball:
-sudo apt install ./dist-linux/wavedock_1.3.1_amd64.deb
+sudo apt install ./dist-linux/wavedock_1.3.2_amd64.deb
 ```
 
-### Artifact SHA-256 Checksums (`v1.3.1`)
+### Artifact SHA-256 Checksums (`v1.3.2`)
 
 ```text
-96D369D612D7AE503B98808E3E1E95EE085D8CC21D76F7AA1FFEF2E3B4CC3F86  WaveDock-1.3.1.exe (Windows v1.3.1)
-63BA855CF83C8DD3900087E9CA141E99B1B5A2ADC284475066912E7500F915A9  wavedock_1.3.1_amd64.deb (Linux v1.3.1)
-96E158C29FE86296CD3C65BC881FCAEB595C6BC7F4070D622ED3642A62873E4F  WaveDock-linux-x64.tar.gz (Linux v1.3.1)
+3D4E037FB559044106343F35CFF53CF58CCFAC02091BE387FA47A84ED15FF49A  WaveDock-1.3.2.exe (Windows v1.3.2)
+494D45988715C652F494DB4D2AC2DB96BB23353CD80BC4B53B818F0570D436FA  wavedock_1.3.2_amd64.deb (Linux v1.3.2)
+5BD257003072258FE2155F38596B20831C596D8D1002612C7AC483CD4C010577  WaveDock-linux-x64.tar.gz (Linux v1.3.2)
 ```

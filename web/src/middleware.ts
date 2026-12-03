@@ -14,14 +14,14 @@ const PUBLIC_PASSTHROUGH_PATHS = new Set([
   "/a8f4d9c2e1b7403892c5f1a6e3d8b402.txt",
 ]);
 
-const HOME_MARKDOWN = `# WaveDock — Dynamic Island Audio & Media (v1.3.1)
+const HOME_MARKDOWN = `# WaveDock — Dynamic Island Audio & Media (v1.3.2)
 
-WaveDock lets you switch between wired AUX, Bluetooth headsets, speakers, and mics from a top-edge Dynamic Island without unplugging cables — plus per-app Dual Split audio, Spotify/YT Music switching, and connected battery rings.
+WaveDock lets you switch between wired AUX, Bluetooth headsets, speakers, and mics from a top-edge Dynamic Island without unplugging cables — plus per-app Dual Split audio, Spotify/YT Music switching, inline synced lyrics, song-colored ambient glow, and one-click Windows auto-updates.
 
 - **Homepage:** https://audio-switch.vercel.app
-- **Windows Download (\`v1.3.1\`, 74.4 MB, Self-Contained):** https://audio-switch.vercel.app/download
-- **Ubuntu / Debian \`.deb\` (\`v1.3.1\`, 36.3 MB):** https://audio-switch.vercel.app/download-deb
-- **Linux \`.tar.gz\` (\`v1.3.1\`, 36.3 MB):** https://audio-switch.vercel.app/download-linux
+- **Windows Download (\`v1.3.2\`, 74.5 MB, Self-Contained):** https://audio-switch.vercel.app/download
+- **Ubuntu / Debian \`.deb\` (\`v1.3.2\`, 36.3 MB):** https://audio-switch.vercel.app/download-deb
+- **Linux \`.tar.gz\` (\`v1.3.2\`, 36.3 MB):** https://audio-switch.vercel.app/download-linux
 - **Source Code (GitHub):** https://github.com/deshanFdo/bluetooth-AUX
 - **Machine-Readable Summary:** https://audio-switch.vercel.app/llms.txt
 
