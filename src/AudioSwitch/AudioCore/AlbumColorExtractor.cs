@@ -9,6 +9,13 @@ internal static class AlbumColorExtractor
 {
     private const int HueBuckets = 24;
 
+    /// <summary>Maps an output peak level [0..1] to center-outward horizontal beam scale [0.18..1.0].</summary>
+    public static double ComputeReactiveScale(double level)
+    {
+        double clamped = Math.Clamp(level, 0.0, 1.0);
+        return Math.Clamp(0.18 + 0.82 * Math.Pow(clamped, 0.58), 0.18, 1.0);
+    }
+
     public static Color? Extract(BitmapSource? source)
     {
         if (source == null) return null;

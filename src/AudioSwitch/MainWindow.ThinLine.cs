@@ -6,19 +6,19 @@ using AudioSwitch.AudioCore;
 namespace AudioSwitch;
 
 /// <summary>
-/// Resting top-edge line that takes the album-art color of the playing song and gently shimmers/breathes.
-/// Runs only while a song is playing and the island is resting as the thin line (no timers, GPU-composited),
-/// and is fully stopped otherwise so idle CPU stays ~0%.
+/// Audio-reactive resting top-edge line: adopts the active song's album-art dominant color and expands
+/// outward from the center toward both left &amp; right sides with live Windows output peaks while music plays.
+/// Parks completely (0% CPU) whenever music is paused or stopped.
 /// </summary>
 public partial class MainWindow
 {
     private static readonly Color ThinLineEdgeDefault = Color.FromArgb(0x48, 0xFF, 0xFF, 0xFF);
+    private static readonly Color ThinLineHaloDefault = Color.FromArgb(0x66, 0x00, 0x00, 0x00);
 
     private Color _thinLineRouteColor = Color.FromRgb(0x3B, 0x82, 0xF6);
     private Color _thinLineSongColor;
     private string _thinLineColorKey = string.Empty;
     private bool _thinLineSongActive;
-    private bool _thinLineShimmerRunning;
 
     private void SetThinLineRouteColor(Color color)
     {
@@ -55,10 +55,17 @@ public partial class MainWindow
             ApplyThinLineSongColor(_thinLineSongColor, animateColor: colorChanged && _thinLineSongActive);
         }
 
-        if (!_thinLineShimmerRunning && SystemParameters.ClientAreaAnimation)
-        {
-            StartThinLineShimmer();
-        }
+        bool animatePeak = SystemParameters.ClientAreaAnimation;
+        ThinLineReactiveBeam.Visibility = animatePeak ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void UpdateThinLineReactivePeak(double smoothedLevel)
+    {
+        if (!_thinLineSongActive || ThinLineReactiveBeam.Visibility != Visibility.Visible) return;
+
+        double clamped = Math.Clamp(smoothedLevel, 0.0, 1.0);
+        ThinLineReactiveScale.ScaleX = AlbumColorExtractor.ComputeReactiveScale(clamped);
+        ThinLineReactiveBeam.Opacity = 0.65 + 0.35 * clamped;
     }
 
     private Color ResolveSongColor()
@@ -76,81 +83,60 @@ public partial class MainWindow
     private void ApplyThinLineSongColor(Color song, bool animateColor)
     {
         _thinLineSongActive = true;
-        var edge = Color.FromArgb(0x88, song.R, song.G, song.B);
-        var halo = Color.FromArgb(0x55, song.R, song.G, song.B);
-        if (ThinLineBar.Parent is System.Windows.Controls.Border haloWrap)
-        {
-            haloWrap.BorderBrush = new SolidColorBrush(halo);
-        }
+
+        var dimTrack = Color.FromArgb(0x45, song.R, song.G, song.B);
+        var dimEdge = Color.FromArgb(0x28, song.R, song.G, song.B);
+        var beamEdge = Color.FromArgb(0x40, song.R, song.G, song.B);
+        var halo = Color.FromArgb(0x5A, song.R, song.G, song.B);
+        ThinLineHalo.BorderBrush = new SolidColorBrush(halo);
 
         if (animateColor && SystemParameters.ClientAreaAnimation)
         {
             var ease = new SineEase { EasingMode = EasingMode.EaseInOut };
-            var dur = TimeSpan.FromMilliseconds(450);
-            ThinLineAccentStop.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(song, dur) { EasingFunction = ease });
-            ThinLineEdgeStopL.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(edge, dur) { EasingFunction = ease });
-            ThinLineEdgeStopR.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(edge, dur) { EasingFunction = ease });
+            var dur = TimeSpan.FromMilliseconds(420);
+            ThinLineAccentStop.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(dimTrack, dur) { EasingFunction = ease });
+            ThinLineEdgeStopL.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(dimEdge, dur) { EasingFunction = ease });
+            ThinLineEdgeStopR.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(dimEdge, dur) { EasingFunction = ease });
+            ThinLineBeamCore.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(song, dur) { EasingFunction = ease });
+            ThinLineBeamEdgeL.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(beamEdge, dur) { EasingFunction = ease });
+            ThinLineBeamEdgeR.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(beamEdge, dur) { EasingFunction = ease });
         }
         else
         {
-            ThinLineAccentStop.BeginAnimation(GradientStop.ColorProperty, null);
-            ThinLineEdgeStopL.BeginAnimation(GradientStop.ColorProperty, null);
-            ThinLineEdgeStopR.BeginAnimation(GradientStop.ColorProperty, null);
-            ThinLineAccentStop.Color = song;
-            ThinLineEdgeStopL.Color = edge;
-            ThinLineEdgeStopR.Color = edge;
+            ClearThinLineColorAnimations();
+            ThinLineAccentStop.Color = SystemParameters.ClientAreaAnimation ? dimTrack : song;
+            ThinLineEdgeStopL.Color = dimEdge;
+            ThinLineEdgeStopR.Color = dimEdge;
+            ThinLineBeamCore.Color = song;
+            ThinLineBeamEdgeL.Color = beamEdge;
+            ThinLineBeamEdgeR.Color = beamEdge;
         }
-        // Avoid DropShadowEffect on a WS_EX_LAYERED window so GPU/CPU layered blits stay minimal while playing.
-    }
-
-    private void StartThinLineShimmer()
-    {
-        _thinLineShimmerRunning = true;
-        var ease = new SineEase { EasingMode = EasingMode.EaseInOut };
-
-        // Highlight sweeps slowly across the bar (15 fps keeps layered window blits light).
-        var sweep = new DoubleAnimation(0.2, 0.8, TimeSpan.FromMilliseconds(2400))
-        {
-            AutoReverse = true,
-            RepeatBehavior = RepeatBehavior.Forever,
-            EasingFunction = ease
-        };
-        Timeline.SetDesiredFrameRate(sweep, 15);
-        ThinLineAccentStop.BeginAnimation(GradientStop.OffsetProperty, sweep);
-
-        // Soft breathing glow.
-        var breathe = new DoubleAnimation(0.66, 1.0, TimeSpan.FromMilliseconds(1700))
-        {
-            AutoReverse = true,
-            RepeatBehavior = RepeatBehavior.Forever,
-            EasingFunction = ease
-        };
-        Timeline.SetDesiredFrameRate(breathe, 15);
-        ThinLineBar.BeginAnimation(OpacityProperty, breathe);
     }
 
     private void StopThinLineSong()
     {
-        if (!_thinLineSongActive && !_thinLineShimmerRunning) return;
+        if (!_thinLineSongActive) return;
 
         _thinLineSongActive = false;
-        _thinLineShimmerRunning = false;
         _thinLineColorKey = string.Empty;
 
-        ThinLineAccentStop.BeginAnimation(GradientStop.OffsetProperty, null);
-        ThinLineAccentStop.BeginAnimation(GradientStop.ColorProperty, null);
-        ThinLineEdgeStopL.BeginAnimation(GradientStop.ColorProperty, null);
-        ThinLineEdgeStopR.BeginAnimation(GradientStop.ColorProperty, null);
-        ThinLineBar.BeginAnimation(OpacityProperty, null);
-
-        ThinLineAccentStop.Offset = 0.5;
+        ClearThinLineColorAnimations();
         ThinLineAccentStop.Color = _thinLineRouteColor;
         ThinLineEdgeStopL.Color = ThinLineEdgeDefault;
         ThinLineEdgeStopR.Color = ThinLineEdgeDefault;
-        if (ThinLineBar.Parent is System.Windows.Controls.Border haloWrap)
-        {
-            haloWrap.BorderBrush = new SolidColorBrush(Color.FromArgb(0x66, 0x00, 0x00, 0x00));
-        }
+        ThinLineHalo.BorderBrush = new SolidColorBrush(ThinLineHaloDefault);
+        ThinLineReactiveBeam.Visibility = Visibility.Collapsed;
+        ThinLineReactiveScale.ScaleX = 0.18;
         ThinLineBar.Opacity = 0.94;
+    }
+
+    private void ClearThinLineColorAnimations()
+    {
+        ThinLineAccentStop.BeginAnimation(GradientStop.ColorProperty, null);
+        ThinLineEdgeStopL.BeginAnimation(GradientStop.ColorProperty, null);
+        ThinLineEdgeStopR.BeginAnimation(GradientStop.ColorProperty, null);
+        ThinLineBeamCore.BeginAnimation(GradientStop.ColorProperty, null);
+        ThinLineBeamEdgeL.BeginAnimation(GradientStop.ColorProperty, null);
+        ThinLineBeamEdgeR.BeginAnimation(GradientStop.ColorProperty, null);
     }
 }
