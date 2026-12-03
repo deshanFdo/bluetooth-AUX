@@ -63,6 +63,22 @@ public partial class App : System.Windows.Application
             return;
         }
 
+        if (e.Args.Contains("--apply-update", StringComparer.OrdinalIgnoreCase)
+            && !InstallerService.IsPackagedMsix())
+        {
+            try
+            {
+                await InstallerService.ApplyUpdateAsync();
+            }
+            catch
+            {
+                // Never leave the user without a running app if the swap failed.
+                try { InstallerService.LaunchInstalledApp(); } catch { }
+            }
+            Shutdown(0);
+            return;
+        }
+
         if (InstallerService.IsLaunchedAsSetup(e.Args))
         {
             base.OnStartup(e);

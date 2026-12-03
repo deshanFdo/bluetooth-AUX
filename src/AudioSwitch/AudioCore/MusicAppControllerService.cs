@@ -310,7 +310,7 @@ internal sealed class MusicAppControllerService : IDisposable
 
             // If a YouTube Music browser window is sitting idle on the Home page (no SMTC track active),
             // replace it cleanly with the user's latest YouTube Music watch URL from history so playback starts.
-            if (preferYtMusic && wasRunning && IsIdleYouTubeMusicHomeWindow(initialWindows))
+            if (preferYtMusic && wasRunning && (IsIdleYouTubeMusicHomeWindow(initialWindows) || !media.HasSessionForProvider(true)))
             {
                 progressStatus?.Invoke("Resuming YouTube Music from history...");
                 foreach (var hwnd in initialWindows)
@@ -338,7 +338,6 @@ internal sealed class MusicAppControllerService : IDisposable
             var sw = Stopwatch.StartNew();
             long firstWindowMs = -1;
             long lastNudgeMs = -2000;
-            bool triedUiAuto = false;
 
             while (sw.ElapsedMilliseconds < 14000 && !_disposed)
             {
@@ -383,12 +382,11 @@ internal sealed class MusicAppControllerService : IDisposable
                 if (readyToNudge && sw.ElapsedMilliseconds - lastNudgeMs >= 2000)
                 {
                     lastNudgeMs = sw.ElapsedMilliseconds;
-                    if (preferYtMusic && !triedUiAuto)
+                    if (preferYtMusic)
                     {
-                        triedUiAuto = true;
                         TryInvokePlayButtonViaAutomation(windows);
                     }
-                    TriggerPlay(windows, allowGlobalMediaKey: !media.HasAnySession);
+                    TriggerPlay(kind, windows);
                 }
             }
 
@@ -542,36 +540,19 @@ internal sealed class MusicAppControllerService : IDisposable
         EnsureTrayIconVisible(slot);
     }
 
-    private static void TriggerPlay(IReadOnlyCollection<IntPtr> windows, bool allowGlobalMediaKey)
+    private static void TriggerPlay(MusicAppKind kind, IReadOnlyCollection<IntPtr> windows)
     {
+        // Never broadcast global media keys or toggle commands: an unhandled WM_APPCOMMAND bubbles to the
+        // Windows shell, which forwards it to whichever player was last active and wakes the OTHER service.
+        // Spotify handles APPCOMMAND_MEDIA_PLAY itself (play-only, never a toggle); YouTube Music is driven
+        // exclusively through its own SMTC session or UI Automation.
+        if (kind != MusicAppKind.Spotify) return;
+
         foreach (var hwnd in windows)
         {
             if (!IsWindow(hwnd)) continue;
             PostMessage(hwnd, WmAppCommand, hwnd, (IntPtr)(AppCommandMediaPlay << 16));
-            PostMessage(hwnd, WmAppCommand, hwnd, (IntPtr)(AppCommandMediaPlayPause << 16));
-
-            IntPtr child = FindWindowEx(hwnd, IntPtr.Zero, "Chrome_RenderWidgetHostHWND", null);
-            if (child != IntPtr.Zero)
-            {
-                PostMessage(child, WmAppCommand, child, (IntPtr)(AppCommandMediaPlay << 16));
-                PostMessage(child, WmAppCommand, child, (IntPtr)(AppCommandMediaPlayPause << 16));
-            }
         }
-
-        if (allowGlobalMediaKey)
-        {
-            SendMediaPlayPauseKey();
-        }
-    }
-
-    private static void SendMediaPlayPauseKey()
-    {
-        var inputs = new INPUT[2];
-        inputs[0].type = InputKeyboard;
-        inputs[0].u.ki = new KEYBDINPUT { wVk = VkMediaPlayPause };
-        inputs[1].type = InputKeyboard;
-        inputs[1].u.ki = new KEYBDINPUT { wVk = VkMediaPlayPause, dwFlags = KeyeventfKeyup };
-        SendInput(2, inputs, Marshal.SizeOf<INPUT>());
     }
 
     private static bool StartAppProcess(MusicAppKind kind, string? ytWatchUrl = null)
@@ -640,6 +621,8 @@ internal sealed class MusicAppControllerService : IDisposable
         string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
         string progFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
         string progFilesX86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+        // A resolved watch URL means we can resume the last song directly; Home-only shortcuts would just open an idle page.
+        bool hasWatchUrl = targetUrl.Contains("/watch?v=", StringComparison.OrdinalIgnoreCase);
 
         // 1. Standalone YouTube Music desktop apps (th-ch / YouTube Music Desktop App)
         string[] desktopApps =
@@ -649,7 +632,7 @@ internal sealed class MusicAppControllerService : IDisposable
             Path.Combine(localAppData, "Programs", "pear-desktop", "Pear Desktop.exe"),
             Path.Combine(appData, "YouTube Music Desktop App", "YouTube Music Desktop App.exe")
         ];
-        foreach (string exe in desktopApps)
+        foreach (string exe in hasWatchUrl ? Array.Empty<string>() : desktopApps)
         {
             if (File.Exists(exe))
             {
@@ -672,7 +655,7 @@ internal sealed class MusicAppControllerService : IDisposable
             Path.Combine(appData, "Microsoft", "Windows", "Start Menu", "Programs"),
             Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)
         ];
-        foreach (string root in shortcutRoots)
+        foreach (string root in hasWatchUrl ? Array.Empty<string>() : shortcutRoots)
         {
             if (!Directory.Exists(root)) continue;
             try

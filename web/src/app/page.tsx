@@ -33,18 +33,18 @@ import CopyShaButton from "@/components/CopyShaButton";
 import DownloadButton from "@/components/DownloadButton";
 
 const INSTALLER_URL =
-  "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.3.1/WaveDock-1.3.1.exe";
+  "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.3.2/WaveDock-1.3.2.exe";
 const DEB_URL =
-  "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.3.1/wavedock_1.3.1_amd64.deb";
+  "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.3.2/wavedock_1.3.2_amd64.deb";
 const TAR_LINUX_URL =
-  "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.3.1/WaveDock-linux-x64.tar.gz";
+  "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.3.2/WaveDock-linux-x64.tar.gz";
 const GITHUB_URL = "https://github.com/deshanFdo/bluetooth-AUX";
 const SHA256_SETUP =
-  "96D369D612D7AE503B98808E3E1E95EE085D8CC21D76F7AA1FFEF2E3B4CC3F86";
+  "3D4E037FB559044106343F35CFF53CF58CCFAC02091BE387FA47A84ED15FF49A";
 const SHA256_DEB =
-  "63BA855CF83C8DD3900087E9CA141E99B1B5A2ADC284475066912E7500F915A9";
+  "494D45988715C652F494DB4D2AC2DB96BB23353CD80BC4B53B818F0570D436FA";
 const SHA256_TAR_LINUX =
-  "96E158C29FE86296CD3C65BC881FCAEB595C6BC7F4070D622ED3642A62873E4F";
+  "5BD257003072258FE2155F38596B20831C596D8D1002612C7AC483CD4C010577";
 
 const FAQS = [
   {
@@ -57,15 +57,15 @@ const FAQS = [
   },
   {
     q: "What happens if I click Play or switch between Spotify and YouTube Music?",
-    a: "Pick Spotify or YT Music in the Media card to auto-pause the other player, resume playback immediately (even restoring your latest YouTube Music track from browser history if needed), launch either app when closed, and keep Windows windows hidden off your taskbar (^).",
+    a: "Pick Spotify or YT Music in the Media card to pause the other player automatically (never starting both together), resume recent YouTube Music tracks from browser history, launch either app when closed, click Lyrics to follow live synced lines inside the island, and watch the resting top bar glow in your song's album-art color.",
   },
   {
     q: "Does WaveDock require installing .NET Runtime or virtual cables, and how do I uninstall?",
-    a: "No runtime or virtual audio cable is needed — both Windows (74.4 MB) and Linux (.deb / .tar.gz, 36.3 MB) are self-contained. Uninstall cleanly anytime via Windows Installed Apps, sudo apt purge wavedock, or --uninstall with zero leftover files.",
+    a: "No runtime or virtual audio cable is needed — both Windows (74.5 MB, with one-click in-app updates on newer releases) and Linux (.deb / .tar.gz, 36.3 MB) are self-contained. Uninstall cleanly anytime via Windows Installed Apps, sudo apt purge wavedock, or --uninstall with zero leftover files.",
   },
   {
     q: "How does Ubuntu / Debian Linux support work, and what desktop sessions are supported?",
-    a: "WaveDock Linux v1.3.1 uses Avalonia (.NET 8 self-contained linux-x64), PipeWire/PulseAudio (pactl + module-loopback), MPRIS2 over D-Bus (gdbus), and BlueZ org.bluez.Battery1 / UPower. X11 docks cleanly at the top edge; GNOME Wayland shows the top-center capsule and full tray icon.",
+    a: "WaveDock Linux v1.3.2 uses Avalonia (.NET 8 self-contained linux-x64), PipeWire/PulseAudio (pactl + module-loopback), MPRIS2 over D-Bus (gdbus), and BlueZ org.bluez.Battery1 / UPower. X11 docks cleanly at the top edge; GNOME Wayland shows the top-center capsule and full tray icon.",
   },
   {
     q: "How do I play the same audio on Bluetooth headphones and wired AUX together without echo?",
@@ -81,7 +81,7 @@ const JSON_LD = {
       name: "WaveDock",
       applicationCategory: "UtilitiesApplication",
       operatingSystem: "Windows 10, Windows 11, Ubuntu / Debian Linux (x64)",
-      softwareVersion: "1.3.1",
+      softwareVersion: "1.3.2",
       fileSize: "36.3MB (Linux) / 74.4MB (Windows)",
       downloadUrl: INSTALLER_URL,
       url: "https://audio-switch.vercel.app",
@@ -138,7 +138,7 @@ export default function HomePage() {
             </span>
             <span className="text-sm font-semibold tracking-tight text-white">WaveDock</span>
             <span className="rounded border border-white/10 bg-white/[0.03] px-1.5 py-0.5 font-mono text-[10.5px] text-neutral-400">
-              v1.3.1
+              v1.3.2
             </span>
           </div>
 
@@ -168,7 +168,7 @@ export default function HomePage() {
             </a>
             <a
               href={INSTALLER_URL}
-              download="WaveDock-1.3.1.exe"
+              download="WaveDock-1.3.2.exe"
               className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-black transition hover:bg-neutral-200"
             >
               <ArrowDownToLine className="h-3.5 w-3.5" />
@@ -200,14 +200,14 @@ export default function HomePage() {
           <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <DownloadButton
               href={INSTALLER_URL}
-              filename="WaveDock-1.3.1.exe"
+              filename="WaveDock-1.3.2.exe"
               label="Download for Windows"
-              sizeBadge="74.4 MB"
+              sizeBadge="74.5 MB"
             />
 
             <a
               href={DEB_URL}
-              download="wavedock_1.3.1_amd64.deb"
+              download="wavedock_1.3.2_amd64.deb"
               className="inline-flex items-center justify-center gap-2 rounded-full border border-emerald-400/35 bg-emerald-400/10 px-5 py-3 text-sm font-medium text-emerald-200 transition hover:border-emerald-400/60 hover:bg-emerald-400/20 hover:text-white"
             >
               <Terminal className="h-4 w-4 text-emerald-400" />
@@ -349,13 +349,13 @@ export default function HomePage() {
                 <li className="flex items-start gap-2.5">
                   <ArrowDownToLine className="mt-0.5 h-4 w-4 shrink-0 text-blue-400" />
                   <span>
-                    <strong className="font-medium text-white">Windows (v1.3.1):</strong> Download{" "}
+                    <strong className="font-medium text-white">Windows (v1.3.2):</strong> Download{" "}
                     <a
                       href={INSTALLER_URL}
-                      download="WaveDock-1.3.1.exe"
+                      download="WaveDock-1.3.2.exe"
                       className="break-words underline decoration-white/30 underline-offset-4 hover:text-white"
                     >
-                      WaveDock-1.3.1.exe
+                      WaveDock-1.3.2.exe
                     </a>
                     , choose <strong className="font-medium text-white">More info → Run anyway</strong>{" "}
                     if SmartScreen prompts, and click Install.
@@ -364,18 +364,18 @@ export default function HomePage() {
                 <li className="flex items-start gap-2.5">
                   <Terminal className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
                   <span>
-                    <strong className="font-medium text-white">Ubuntu / Debian Linux (v1.3.1):</strong>{" "}
+                    <strong className="font-medium text-white">Ubuntu / Debian Linux (v1.3.2):</strong>{" "}
                     Download{" "}
                     <a
                       href={DEB_URL}
-                      download="wavedock_1.3.1_amd64.deb"
+                      download="wavedock_1.3.2_amd64.deb"
                       className="break-words underline decoration-white/30 underline-offset-4 hover:text-white"
                     >
-                      wavedock_1.3.1_amd64.deb
+                      wavedock_1.3.2_amd64.deb
                     </a>{" "}
                     and run{" "}
                     <code className="break-all rounded bg-white/[0.06] px-1.5 py-0.5 text-xs text-emerald-300">
-                      sudo apt install ./wavedock_1.3.1_amd64.deb
+                      sudo apt install ./wavedock_1.3.2_amd64.deb
                     </code>
                     .
                   </span>
@@ -432,7 +432,7 @@ export default function HomePage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
                       <Terminal className="h-3 w-3" />
-                      SHA-256 (Windows v1.3.1 EXE)
+                      SHA-256 (Windows v1.3.2 EXE)
                     </span>
                     <CopyShaButton value={SHA256_SETUP} />
                   </div>
@@ -445,7 +445,7 @@ export default function HomePage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
                       <Terminal className="h-3 w-3 text-emerald-400" />
-                      SHA-256 (Ubuntu / Debian v1.3.1 .deb)
+                      SHA-256 (Ubuntu / Debian v1.3.2 .deb)
                     </span>
                     <CopyShaButton value={SHA256_DEB} />
                   </div>
@@ -458,7 +458,7 @@ export default function HomePage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
                       <Terminal className="h-3 w-3 text-cyan-400" />
-                      SHA-256 (Linux v1.3.1 .tar.gz)
+                      SHA-256 (Linux v1.3.2 .tar.gz)
                     </span>
                     <CopyShaButton value={SHA256_TAR_LINUX} />
                   </div>
@@ -490,7 +490,7 @@ export default function HomePage() {
 
       <footer className="border-t border-white/[0.07] py-6 text-center text-xs text-neutral-500">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-5 gap-y-2 px-6">
-          <span>WaveDock v1.3.1 · Windows &amp; Ubuntu/Debian Linux · Deshan Fernando</span>
+          <span>WaveDock v1.3.2 · Windows &amp; Ubuntu/Debian Linux · Deshan Fernando</span>
           <Link href="/about" className="inline-flex items-center gap-1 hover:text-neutral-300">
             <Info className="h-3 w-3" />
             About

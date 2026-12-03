@@ -39,6 +39,7 @@ internal sealed class IslandSettings
     public bool HideSpotifyToTray { get; set; } = true;
     public bool UseYouTubeMusicDefault { get; set; } = false;
     public string LastYtMusicWatchUrl { get; set; } = string.Empty;
+    public DateTime LastUpdateCheckUtc { get; set; } = DateTime.MinValue;
 
     private static readonly JsonSerializerOptions SafeJsonOptions = new()
     {
