@@ -10,4 +10,5 @@ dist-release/
 dist-test/
 msix-staging/
 packages-tools/
+TestResults/
 
