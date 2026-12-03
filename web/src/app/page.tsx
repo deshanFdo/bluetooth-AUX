@@ -33,18 +33,18 @@ import CopyShaButton from "@/components/CopyShaButton";
 import DownloadButton from "@/components/DownloadButton";
 
 const INSTALLER_URL =
-  "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.3.2/WaveDock-1.3.2.exe";
+  "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.3.3/WaveDock-1.3.3.exe";
 const DEB_URL =
-  "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.3.2/wavedock_1.3.2_amd64.deb";
+  "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.3.3/wavedock_1.3.3_amd64.deb";
 const TAR_LINUX_URL =
-  "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.3.2/WaveDock-linux-x64.tar.gz";
+  "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.3.3/WaveDock-linux-x64.tar.gz";
 const GITHUB_URL = "https://github.com/deshanFdo/bluetooth-AUX";
 const SHA256_SETUP =
-  "3D4E037FB559044106343F35CFF53CF58CCFAC02091BE387FA47A84ED15FF49A";
+  "1B6C498C51E57120BEC5C983E44AD77CEA3107B413F7790110A05E9169DA7EB0";
 const SHA256_DEB =
-  "494D45988715C652F494DB4D2AC2DB96BB23353CD80BC4B53B818F0570D436FA";
+  "B7E495AE053F2F9B8541A131B9D7782D9B8387F6DFF16CD7CBDD0E7D27CC48C0";
 const SHA256_TAR_LINUX =
-  "5BD257003072258FE2155F38596B20831C596D8D1002612C7AC483CD4C010577";
+  "5F5C7C0AC05D8369CCCAD5817A9F349FE47727991F6E2E6F96D9D1B8B50622C2";
 
 const FAQS = [
   {
@@ -57,15 +57,15 @@ const FAQS = [
   },
   {
     q: "What happens if I click Play or switch between Spotify and YouTube Music?",
-    a: "Pick Spotify or YT Music in the Media card to pause the other player automatically (never starting both together), resume recent YouTube Music tracks from browser history, launch either app when closed, click Lyrics to follow live synced lines inside the island, and watch the resting top bar glow in your song's album-art color.",
+    a: "Pick Spotify or YT Music in the Media card to pause the other player automatically (never starting both together), resume recent YouTube Music tracks from browser history, launch either app when closed, click Lyrics for live synced lines, and watch the resting top line move outward to your song's sound.",
   },
   {
     q: "Does WaveDock require installing .NET Runtime or virtual cables, and how do I uninstall?",
-    a: "No runtime or virtual audio cable is needed — both Windows (74.5 MB, with one-click in-app updates on newer releases) and Linux (.deb / .tar.gz, 36.3 MB) are self-contained. Uninstall cleanly anytime via Windows Installed Apps, sudo apt purge wavedock, or --uninstall with zero leftover files.",
+    a: "No runtime or virtual audio cable is needed — both Windows (74.5 MB, with one-click in-app updates plus manual Check in Settings) and Linux (.deb / .tar.gz, 36.3 MB) are self-contained. Uninstall cleanly anytime via Windows Installed Apps, sudo apt purge wavedock, or --uninstall with zero leftover files.",
   },
   {
     q: "How does Ubuntu / Debian Linux support work, and what desktop sessions are supported?",
-    a: "WaveDock Linux v1.3.2 uses Avalonia (.NET 8 self-contained linux-x64), PipeWire/PulseAudio (pactl + module-loopback), MPRIS2 over D-Bus (gdbus), and BlueZ org.bluez.Battery1 / UPower. X11 docks cleanly at the top edge; GNOME Wayland shows the top-center capsule and full tray icon.",
+    a: "WaveDock Linux v1.3.3 uses Avalonia (.NET 8 self-contained linux-x64), PipeWire/PulseAudio (pactl + module-loopback), MPRIS2 over D-Bus (gdbus), and BlueZ org.bluez.Battery1 / UPower. X11 docks cleanly at the top edge; GNOME Wayland shows the top-center capsule and full tray icon.",
   },
   {
     q: "How do I play the same audio on Bluetooth headphones and wired AUX together without echo?",
@@ -81,7 +81,7 @@ const JSON_LD = {
       name: "WaveDock",
       applicationCategory: "UtilitiesApplication",
       operatingSystem: "Windows 10, Windows 11, Ubuntu / Debian Linux (x64)",
-      softwareVersion: "1.3.2",
+      softwareVersion: "1.3.3",
       fileSize: "36.3MB (Linux) / 74.4MB (Windows)",
       downloadUrl: INSTALLER_URL,
       url: "https://audio-switch.vercel.app",
@@ -138,7 +138,7 @@ export default function HomePage() {
             </span>
             <span className="text-sm font-semibold tracking-tight text-white">WaveDock</span>
             <span className="rounded border border-white/10 bg-white/[0.03] px-1.5 py-0.5 font-mono text-[10.5px] text-neutral-400">
-              v1.3.2
+              v1.3.3
             </span>
           </div>
 
@@ -168,7 +168,7 @@ export default function HomePage() {
             </a>
             <a
               href={INSTALLER_URL}
-              download="WaveDock-1.3.2.exe"
+              download="WaveDock-1.3.3.exe"
               className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-black transition hover:bg-neutral-200"
             >
               <ArrowDownToLine className="h-3.5 w-3.5" />
@@ -186,28 +186,27 @@ export default function HomePage() {
             WINDOWS 10/11 &amp; UBUNTU / DEBIAN LINUX (x64) · SELF-CONTAINED
           </p>
 
-          <h1 className="mt-4 text-4xl font-semibold tracking-[-0.035em] text-white sm:text-5xl md:text-[3.5rem] md:leading-[1.06]">
-            The top-edge Dynamic Island for Windows &amp; Linux audio.
+          <h1 className="mt-4 text-4xl font-semibold tracking-[-0.035em] text-white sm:text-5xl md:text-[3.1rem] md:leading-[1.08]">
+            Still unplugging your 3.5mm AUX cable just to hear an already-connected Bluetooth headset?
           </h1>
 
           <p className="mx-auto mt-5 max-w-xl text-[15.5px] leading-relaxed text-neutral-400">
-            No longer need to unplug your 3.5mm AUX cable just to listen through a Bluetooth
-            headset that&apos;s already connected — switch outputs &amp; mics instantly, split
-            music onto AUX while Discord uses your headset, or click Play to launch Spotify or
-            YouTube Music on Windows and Ubuntu/Debian Linux.
+            Don&apos;t. Switch outputs &amp; mics from the top edge in one click, split music onto
+            AUX while Discord stays on Bluetooth, follow live synced lyrics, and watch the top line
+            react outward to your song&apos;s sound on Windows and Ubuntu/Debian Linux.
           </p>
 
           <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <DownloadButton
               href={INSTALLER_URL}
-              filename="WaveDock-1.3.2.exe"
+              filename="WaveDock-1.3.3.exe"
               label="Download for Windows"
               sizeBadge="74.5 MB"
             />
 
             <a
               href={DEB_URL}
-              download="wavedock_1.3.2_amd64.deb"
+              download="wavedock_1.3.3_amd64.deb"
               className="inline-flex items-center justify-center gap-2 rounded-full border border-emerald-400/35 bg-emerald-400/10 px-5 py-3 text-sm font-medium text-emerald-200 transition hover:border-emerald-400/60 hover:bg-emerald-400/20 hover:text-white"
             >
               <Terminal className="h-4 w-4 text-emerald-400" />
@@ -294,11 +293,12 @@ export default function HomePage() {
                 <span>04 / SPOTIFY &amp; YT MUSIC TRAY</span>
               </div>
               <h2 className="mt-2.5 text-base font-semibold text-white">
-                Auto-launch, play &amp; switch cleanly
+                Spotify, YT Music &amp; Synced Lyrics
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-neutral-400">
-                Switch seamlessly between Spotify and YouTube Music with automatic pause handoff,
-                click Play to launch even when closed, and use Windows Hidden Icons or Linux MPRIS2.
+                Switch players with single-player lock (never playing both together), resume
+                YouTube Music from history, tuck windows into Hidden Icons, and open live synced
+                LRCLIB lyrics inside the card.
               </p>
             </div>
 
@@ -323,12 +323,12 @@ export default function HomePage() {
                 <span>06 / PERSISTENT &amp; ~0% IDLE</span>
               </div>
               <h2 className="mt-2.5 text-base font-semibold text-white">
-                Always on top, clean removal
+                Audio-reactive glow &amp; auto-update
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-neutral-400">
-                Always-on-top capsule persistence across virtual desktops, zero background polling at
-                rest, and clean zero-leftover uninstall (<code className="text-neutral-300">Installed Apps</code> /{" "}
-                <code className="text-neutral-300">apt purge</code>).
+                Expands from center to both sides with live audio in your album art&apos;s color
+                while playing, parks at ~0% CPU when paused, and checks/installs signed GitHub
+                releases in one click.
               </p>
             </div>
           </div>
@@ -349,13 +349,13 @@ export default function HomePage() {
                 <li className="flex items-start gap-2.5">
                   <ArrowDownToLine className="mt-0.5 h-4 w-4 shrink-0 text-blue-400" />
                   <span>
-                    <strong className="font-medium text-white">Windows (v1.3.2):</strong> Download{" "}
+                    <strong className="font-medium text-white">Windows (v1.3.3):</strong> Download{" "}
                     <a
                       href={INSTALLER_URL}
-                      download="WaveDock-1.3.2.exe"
+                      download="WaveDock-1.3.3.exe"
                       className="break-words underline decoration-white/30 underline-offset-4 hover:text-white"
                     >
-                      WaveDock-1.3.2.exe
+                      WaveDock-1.3.3.exe
                     </a>
                     , choose <strong className="font-medium text-white">More info → Run anyway</strong>{" "}
                     if SmartScreen prompts, and click Install.
@@ -364,18 +364,18 @@ export default function HomePage() {
                 <li className="flex items-start gap-2.5">
                   <Terminal className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
                   <span>
-                    <strong className="font-medium text-white">Ubuntu / Debian Linux (v1.3.2):</strong>{" "}
+                    <strong className="font-medium text-white">Ubuntu / Debian Linux (v1.3.3):</strong>{" "}
                     Download{" "}
                     <a
                       href={DEB_URL}
-                      download="wavedock_1.3.2_amd64.deb"
+                      download="wavedock_1.3.3_amd64.deb"
                       className="break-words underline decoration-white/30 underline-offset-4 hover:text-white"
                     >
-                      wavedock_1.3.2_amd64.deb
+                      wavedock_1.3.3_amd64.deb
                     </a>{" "}
                     and run{" "}
                     <code className="break-all rounded bg-white/[0.06] px-1.5 py-0.5 text-xs text-emerald-300">
-                      sudo apt install ./wavedock_1.3.2_amd64.deb
+                      sudo apt install ./wavedock_1.3.3_amd64.deb
                     </code>
                     .
                   </span>
@@ -432,7 +432,7 @@ export default function HomePage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
                       <Terminal className="h-3 w-3" />
-                      SHA-256 (Windows v1.3.2 EXE)
+                      SHA-256 (Windows v1.3.3 EXE)
                     </span>
                     <CopyShaButton value={SHA256_SETUP} />
                   </div>
@@ -445,7 +445,7 @@ export default function HomePage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
                       <Terminal className="h-3 w-3 text-emerald-400" />
-                      SHA-256 (Ubuntu / Debian v1.3.2 .deb)
+                      SHA-256 (Ubuntu / Debian v1.3.3 .deb)
                     </span>
                     <CopyShaButton value={SHA256_DEB} />
                   </div>
@@ -458,7 +458,7 @@ export default function HomePage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
                       <Terminal className="h-3 w-3 text-cyan-400" />
-                      SHA-256 (Linux v1.3.2 .tar.gz)
+                      SHA-256 (Linux v1.3.3 .tar.gz)
                     </span>
                     <CopyShaButton value={SHA256_TAR_LINUX} />
                   </div>
@@ -490,7 +490,7 @@ export default function HomePage() {
 
       <footer className="border-t border-white/[0.07] py-6 text-center text-xs text-neutral-500">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-5 gap-y-2 px-6">
-          <span>WaveDock v1.3.2 · Windows &amp; Ubuntu/Debian Linux · Deshan Fernando</span>
+          <span>WaveDock v1.3.3 · Windows &amp; Ubuntu/Debian Linux · Deshan Fernando</span>
           <Link href="/about" className="inline-flex items-center gap-1 hover:text-neutral-300">
             <Info className="h-3 w-3" />
             About

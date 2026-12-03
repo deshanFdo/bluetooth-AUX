@@ -1,12 +1,12 @@
-# WaveDock — Complete Technical Reference (v1.3.2)
+# WaveDock — Complete Technical Reference (v1.3.3)
 
 URL: https://audio-switch.vercel.app
-Direct Windows Download (`v1.3.2`, `WaveDock-1.3.2.exe`): https://audio-switch.vercel.app/download
-Ubuntu / Debian `.deb` (`v1.3.2`, `wavedock_1.3.2_amd64.deb`): https://audio-switch.vercel.app/download-deb
-Linux `.tar.gz` (`v1.3.2`, `WaveDock-linux-x64.tar.gz`): https://audio-switch.vercel.app/download-linux
-SHA-256 (`WaveDock-1.3.2.exe`): 3D4E037FB559044106343F35CFF53CF58CCFAC02091BE387FA47A84ED15FF49A
-SHA-256 (`wavedock_1.3.2_amd64.deb`): 494D45988715C652F494DB4D2AC2DB96BB23353CD80BC4B53B818F0570D436FA
-SHA-256 (`WaveDock-linux-x64.tar.gz`): 5BD257003072258FE2155F38596B20831C596D8D1002612C7AC483CD4C010577
+Direct Windows Download (`v1.3.3`, `WaveDock-1.3.3.exe`): https://audio-switch.vercel.app/download
+Ubuntu / Debian `.deb` (`v1.3.3`, `wavedock_1.3.3_amd64.deb`): https://audio-switch.vercel.app/download-deb
+Linux `.tar.gz` (`v1.3.3`, `WaveDock-linux-x64.tar.gz`): https://audio-switch.vercel.app/download-linux
+SHA-256 (`WaveDock-1.3.3.exe`): 1B6C498C51E57120BEC5C983E44AD77CEA3107B413F7790110A05E9169DA7EB0
+SHA-256 (`wavedock_1.3.3_amd64.deb`): B7E495AE053F2F9B8541A131B9D7782D9B8387F6DFF16CD7CBDD0E7D27CC48C0
+SHA-256 (`WaveDock-linux-x64.tar.gz`): 5F5C7C0AC05D8369CCCAD5817A9F349FE47727991F6E2E6F96D9D1B8B50622C2
 
 ## Summary
 WaveDock solves five common desktop audio problems across Windows 10/11 (`net8.0-windows10.0.19041.0` WPF) and Ubuntu/Debian Linux (`net8.0` Avalonia UI self-contained `linux-x64`, zero runtime prerequisites):
