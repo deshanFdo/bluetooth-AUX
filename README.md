@@ -6,19 +6,19 @@
 > Don't. WaveDock docks an iOS-inspired Dynamic Island at the top edge of your screen so you can switch AUX, Bluetooth headsets, speakers, and microphones in a single click — without touching a cable.
 
 - **Live Website & Download:** https://audio-switch.vercel.app
-- **Windows Download (`v1.3.3`, 74.5 MB, Self-Contained):** https://audio-switch.vercel.app/download
-- **Ubuntu / Debian `.deb` (`v1.3.3`, 36.3 MB, Self-Contained):** https://audio-switch.vercel.app/download-deb
-- **Linux Generic `.tar.gz` (`v1.3.3`, 36.3 MB):** https://audio-switch.vercel.app/download-linux
+- **Windows Download (`v1.4.0`, 74.5 MB, Self-Contained):** https://audio-switch.vercel.app/download
+- **Ubuntu / Debian `.deb` (`v1.4.0`, 36.3 MB, Self-Contained):** https://audio-switch.vercel.app/download-deb
+- **Linux Generic `.tar.gz` (`v1.4.0`, 36.3 MB):** https://audio-switch.vercel.app/download-linux
 - **Architecture Deep Dive:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ---
 
 ## Features
 
-- **3-Stage Dynamic Island + Audio-Reactive Resting Line**
+- **3-Stage Tactile Top-Edge Dock + Audio-Reactive Resting Bar**
   - **Rest (`~0%` idle CPU when paused):** Top-edge bar adopts your active song's album-art dominant color and expands outward from center toward both sides in sync with live audio peaks (`IAudioMeterInformation`), parking at `~0%` CPU the instant playback pauses.
-  - **Hover (`282×40 px` capsule):** Live route badge, equalizer bars, mini battery gauges, or active track progress.
-  - **Click / Slide (`348 px` compact deck):** Click and drag horizontally anywhere inside the pill or deck to slide smoothly between **Audio**, **Media (Spotify / YT Music)**, and **Battery & System**.
+  - **Hover (`308×36 px` matte telemetry bar):** Clean `#0D0D0E` hardware strip showing active route glyph, single vermilion `#FF4D29` status indicator, monochrome EQ bars, mini battery gauges, or active track progress.
+  - **Click / Slide (`348 px` machined rack dock):** Unified `1px` rack-divided layout (no glassy gradients or nested floating boxes) to switch cleanly between **Audio** (`Outputs`, `Microphones`, `Apps`), **Media (Spotify / YT Music)**, and **Power & System**.
 - **Zero-Unplug Output & Microphone Switching**
   - Sub-millisecond playback and capture switching between **3.5mm AUX Wired Headphones**, **Bluetooth Headsets**, and **Laptop Speakers** (`IPolicyConfig` Core Audio COM on Windows; PipeWire/PulseAudio `pactl` on Linux) with optional idle-device auto-mute and per-device gain sliders.
 - **Per-App Split Audio (`Apps` tab)** — Play songs through wired AUX while Discord calls stay on your Bluetooth headset and microphone simultaneously (`AudioPolicyConfig` across child PIDs on Windows; `sink-inputs` / `source-outputs` routing on Linux).
@@ -56,7 +56,7 @@ dotnet test WaveDock.sln -c Release
 
 ```powershell
 dotnet publish src/AudioSwitch/AudioSwitch.csproj -c Release -r win-x64 -o dist
-.\dist\WaveDock-1.3.3.exe --diag
+.\dist\WaveDock-1.4.0.exe --diag
 ```
 
 ### Ubuntu / Debian Linux (`linux-x64`)
@@ -66,13 +66,13 @@ dotnet publish src/AudioSwitch.Linux/AudioSwitch.Linux.csproj -c Release -r linu
 python3 packaging/linux/build_packages.py
 
 # Install .deb or standalone tarball:
-sudo apt install ./dist-linux/wavedock_1.3.3_amd64.deb
+sudo apt install ./dist-linux/wavedock_1.4.0_amd64.deb
 ```
 
-### Artifact SHA-256 Checksums (`v1.3.3`)
+### Artifact SHA-256 Checksums (`v1.4.0`)
 
 ```text
-1B6C498C51E57120BEC5C983E44AD77CEA3107B413F7790110A05E9169DA7EB0  WaveDock-1.3.3.exe (Windows v1.3.3)
-B7E495AE053F2F9B8541A131B9D7782D9B8387F6DFF16CD7CBDD0E7D27CC48C0  wavedock_1.3.3_amd64.deb (Linux v1.3.3)
-5F5C7C0AC05D8369CCCAD5817A9F349FE47727991F6E2E6F96D9D1B8B50622C2  WaveDock-linux-x64.tar.gz (Linux v1.3.3)
+A74FC5BA8B383D3FE85DF28B14C65B58A0F251E8BDE7EEBC73CC67676A1449B2  WaveDock-1.4.0.exe (Windows v1.4.0)
+8001D9ABEA1DC4CA22ED3DCFFE52C154D0105494DA6C786214046327906C6DD6  wavedock_1.4.0_amd64.deb (Linux v1.4.0)
+1FF09AAAA02D2BC478924C1AE0F66C3A1C8FAC9DB27AEE86B25DCEF0F7C82BA9  WaveDock-linux-x64.tar.gz (Linux v1.4.0)
 ```
