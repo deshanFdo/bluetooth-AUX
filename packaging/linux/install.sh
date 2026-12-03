@@ -11,7 +11,7 @@ fi
 
 chmod +x "${BINARY_SRC}"
 
-echo "Installing WaveDock v1.3.3 for user '${USER}'..."
+echo "Installing WaveDock v1.4.0 for user '${USER}'..."
 "${BINARY_SRC}" --install
 
 echo ""

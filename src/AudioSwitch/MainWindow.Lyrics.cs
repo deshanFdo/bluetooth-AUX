@@ -8,10 +8,10 @@ namespace AudioSwitch;
 /// <summary>Inline synced-lyrics panel inside the Media card (on-demand, LRCLIB).</summary>
 public partial class MainWindow
 {
-    private static readonly SolidColorBrush LyricIdleBrush = Frozen(new SolidColorBrush(Color.FromArgb(0xA6, 0xCB, 0xD5, 0xE1)));
-    private static readonly SolidColorBrush LyricPlainBrush = Frozen(new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0)));
-    private static readonly SolidColorBrush LyricActiveBrush = Frozen(new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF)));
-    private static readonly SolidColorBrush LyricsBtnOnBrush = Frozen(new SolidColorBrush(Color.FromRgb(0x4A, 0xDE, 0x80)));
+    private static readonly SolidColorBrush LyricIdleBrush = Frozen(new SolidColorBrush(Color.FromArgb(0x96, 0xB5, 0xB4, 0xAF)));
+    private static readonly SolidColorBrush LyricPlainBrush = Frozen(new SolidColorBrush(Color.FromRgb(0xE4, 0xE3, 0xDF)));
+    private static readonly SolidColorBrush LyricActiveBrush = Frozen(new SolidColorBrush(Color.FromRgb(0xFF, 0x4D, 0x29)));
+    private static readonly SolidColorBrush LyricsBtnOnBrush = Frozen(new SolidColorBrush(Color.FromRgb(0xFF, 0x4D, 0x29)));
 
     private readonly LyricsService _lyrics = new();
     private CancellationTokenSource? _lyricsCts;
@@ -31,7 +31,7 @@ public partial class MainWindow
     {
         _lyricsOpen = !_lyricsOpen;
         MediaLyricsPanel.Visibility = _lyricsOpen ? Visibility.Visible : Visibility.Collapsed;
-        MediaLyricsBtn.Foreground = _lyricsOpen ? LyricsBtnOnBrush : new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0));
+        MediaLyricsBtn.Foreground = _lyricsOpen ? LyricsBtnOnBrush : new SolidColorBrush(Color.FromRgb(0xF5, 0xF4, 0xF0));
 
         if (_lyricsOpen)
         {
