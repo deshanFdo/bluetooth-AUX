@@ -858,7 +858,7 @@ internal sealed class MusicAppControllerService : IDisposable
         return bestUrl;
     }
 
-    private static string? SanitizeYtMusicWatchUrl(string? rawUrl)
+    internal static string? SanitizeYtMusicWatchUrl(string? rawUrl)
     {
         if (string.IsNullOrWhiteSpace(rawUrl)) return null;
         if (!Uri.TryCreate(rawUrl.Trim(), UriKind.Absolute, out var uri)) return null;
