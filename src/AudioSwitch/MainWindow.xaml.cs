@@ -696,10 +696,10 @@ public partial class MainWindow : Window
                 CompactPillView.Visibility = Visibility.Collapsed;
                 ThinLineView.Visibility = Visibility.Visible;
                 ThinLineView.Opacity = 1.0;
-                if (!_thinLineShimmerRunning) ThinLineBar.Opacity = 0.94;
+                if (!_thinLineSongActive) ThinLineBar.Opacity = 0.94;
                 IslandShell.BorderThickness = new Thickness(0);
                 EnsureTopmostNoActivate();
-                UpdateThinLineSongVisuals();
+                UpdatePeakSamplerTargets();
             }
         }
     }
@@ -869,9 +869,13 @@ public partial class MainWindow : Window
     private void UpdatePeakSamplerTargets()
     {
         UpdateThinLineSongVisuals();
+        var activeOut = (_auxEndpoint is { IsDefaultPlayback: true } ? _auxEndpoint : null)
+                        ?? (_selectedBtEndpoint is { IsDefaultPlayback: true } ? _selectedBtEndpoint : null)
+                        ?? (_speakersEndpoint is { IsDefaultPlayback: true } ? _speakersEndpoint : null);
+        string? outId = (activeOut is { IsActive: true, IsMuted: false }) ? activeOut.Id : null;
+
         if (_state == IslandState.ThinLine)
         {
-            _meterTimer.Stop();
             _telemetryTimer.Stop();
             _mediaProgressTimer.Stop();
             if (_beaconRunning && Resources["BeaconPulseStoryboard"] is Storyboard pulse)
@@ -879,7 +883,18 @@ public partial class MainWindow : Window
                 pulse.Stop(this);
                 _beaconRunning = false;
             }
-            _peakSampler.SetTargets(null, null, enabled: false);
+
+            bool reactivePlaying = IsVisible && _lastMedia.HasSession && _lastMedia.IsPlaying && SystemParameters.ClientAreaAnimation && outId != null;
+            if (reactivePlaying)
+            {
+                if (!_meterTimer.IsEnabled) _meterTimer.Start();
+                _peakSampler.SetTargets(outId, null, enabled: true);
+            }
+            else
+            {
+                _meterTimer.Stop();
+                _peakSampler.SetTargets(null, null, enabled: false);
+            }
             return;
         }
 
@@ -902,11 +917,6 @@ public partial class MainWindow : Window
             _beaconRunning = true;
         }
 
-        var activeOut = (_auxEndpoint is { IsDefaultPlayback: true } ? _auxEndpoint : null)
-                        ?? (_selectedBtEndpoint is { IsDefaultPlayback: true } ? _selectedBtEndpoint : null)
-                        ?? (_speakersEndpoint is { IsDefaultPlayback: true } ? _speakersEndpoint : null);
-
-        string? outId = (activeOut is { IsActive: true, IsMuted: false }) ? activeOut.Id : null;
         var activeMic = GetActiveCaptureEndpoint();
         string? micId = (activeMic is { IsActive: true, IsMuted: false }) ? activeMic.Id : null;
         _peakSampler.SetTargets(outId, micId, enabled: true);
@@ -923,10 +933,16 @@ public partial class MainWindow : Window
 
     private void MeterTimer_Tick(object? sender, EventArgs e)
     {
-        if (!IsVisible || _state == IslandState.ThinLine) return;
+        if (!IsVisible) return;
 
         double rawOut = _peakSampler.LatestOutPeak;
         _smoothedOutLevel = SmoothLevel(_smoothedOutLevel, rawOut);
+
+        if (_state == IslandState.ThinLine)
+        {
+            UpdateThinLineReactivePeak(_smoothedOutLevel);
+            return;
+        }
 
         if (_state == IslandState.CompactPill)
         {
@@ -2700,7 +2716,7 @@ public partial class MainWindow : Window
         UpdateCompactPillMediaAndRoute();
         UpdateMediaProgressVisuals();
         UpdateMediaProgressState();
-        UpdateThinLineSongVisuals();
+        UpdatePeakSamplerTargets();
         if (_activePage == IslandPage.Media)
         {
             UpdateHeaderForPage();
