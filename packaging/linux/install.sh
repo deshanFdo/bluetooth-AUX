@@ -11,13 +11,13 @@ fi
 
 chmod +x "${BINARY_SRC}"
 
-echo "Installing WaveDock v1.3.0 for user '${USER}'..."
+echo "Installing WaveDock v1.3.1 for user '${USER}'..."
 "${BINARY_SRC}" --install
 
 echo ""
 echo "WaveDock installed cleanly."
 echo "  Binary:    ${HOME}/.local/share/WaveDock/WaveDock"
-echo "  Settings:  ${HOME}/.config/WaveDock/settings.dat (AES-256-GCM encrypted)"
+echo "  Config:    ${HOME}/.config/WaveDock"
 echo "  Uninstall: ${HOME}/.local/share/WaveDock/WaveDock --uninstall (or run ./uninstall.sh)"
 echo ""
 echo "Launching WaveDock in the background..."
