@@ -52,26 +52,26 @@ export default function OpenGraphImage() {
 
         <div
           style={{
-            fontSize: 60,
+            fontSize: 52,
             fontWeight: 700,
             letterSpacing: "-0.03em",
             textAlign: "center",
-            lineHeight: 1.08,
-            maxWidth: 960,
+            lineHeight: 1.1,
+            maxWidth: 980,
           }}
         >
-          The top-edge Dynamic Island for Windows &amp; Linux audio.
+          Stop unplugging your 3.5mm AUX cable just to use Bluetooth.
         </div>
 
         <div
           style={{
             marginTop: 24,
-            fontSize: 23,
+            fontSize: 22,
             color: "#9ca3af",
             textAlign: "center",
           }}
         >
-          Split music onto AUX + Discord on Bluetooth · ~0% idle CPU · Windows 10/11 &amp; Ubuntu
+          Switch AUX &amp; BT · Split Music vs Discord · Synced Lyrics · Free Windows &amp; Linux
         </div>
       </div>
     ),

@@ -82,12 +82,16 @@ const JSON_LD = {
       applicationCategory: "UtilitiesApplication",
       operatingSystem: "Windows 10, Windows 11, Ubuntu / Debian Linux (x64)",
       softwareVersion: "1.3.3",
-      fileSize: "36.3MB (Linux) / 74.4MB (Windows)",
+      fileSize: "36.3MB (Linux) / 74.5MB (Windows)",
+      isAccessibleForFree: true,
+      license: GITHUB_URL,
+      screenshot: "https://audio-switch.vercel.app/opengraph-image",
+      releaseNotes: "https://github.com/deshanFdo/bluetooth-AUX/releases/tag/v1.3.3",
       downloadUrl: INSTALLER_URL,
       url: "https://audio-switch.vercel.app",
       sameAs: [GITHUB_URL],
       description:
-        "iOS-style top-of-screen Dynamic Island for Windows 10/11 and Ubuntu/Debian Linux: switch AUX headphones, Bluetooth headsets, speakers, and microphones without unplugging cables, split Spotify/browser music onto AUX while Discord calls use Bluetooth, switch seamlessly between Spotify and YouTube Music, mirror multi-output audio with sync delay, and monitor connected Bluetooth battery rings at ~0% idle CPU.",
+        "Free Dynamic Island for Windows 10/11 and Ubuntu/Debian Linux: switch AUX headphones, Bluetooth headsets, speakers, and microphones without unplugging cables, split Spotify/browser music onto AUX while Discord calls use Bluetooth, switch cleanly between Spotify and YouTube Music with synced lyrics, mirror multi-output audio with sync delay, and view audio-reactive resting glow at ~0% idle CPU.",
       author: {
         "@type": "Person",
         name: "Deshan Fernando",
@@ -98,12 +102,38 @@ const JSON_LD = {
         priceCurrency: "USD",
       },
       featureList: [
-        "Instant AUX wired headphone, Bluetooth headset, speaker, and microphone switching (Windows Core Audio COM & Linux PipeWire/PulseAudio)",
+        "Instant AUX wired headphone, Bluetooth headset, speaker, and microphone switching without unplugging cables",
         "Per-app split audio routing (play music on AUX while Discord uses your Bluetooth headset and mic)",
-        "One-tap Spotify and YouTube Music switching with automatic pause handoff, auto-launch, and Windows hidden tray / Linux MPRIS2",
+        "Single-player Spotify and YouTube Music switching with browser-history resume, inline synced LRCLIB lyrics, and hidden tray",
         "Simultaneous multi-output mirroring with 0-350ms sync delay compensation",
-        "Connected laptop and Bluetooth headset battery rings (Windows PnP & Linux BlueZ Battery1)",
-        "Always-on-top capsule persistence (~0% idle CPU) and clean zero-leftover removal",
+        "Audio-reactive center-outward song-colored resting line (~0% idle CPU when paused)",
+        "One-click in-app updates (SHA-256 verified) and clean zero-leftover removal",
+      ],
+    },
+    {
+      "@type": "HowTo",
+      name: "How to switch between AUX and Bluetooth headphones on Windows without unplugging",
+      description: "Use WaveDock to swap wired 3.5mm AUX and Bluetooth audio endpoints in one click.",
+      tool: [{ "@type": "HowToTool", name: "WaveDock (Free Windows/Linux utility)" }],
+      step: [
+        {
+          "@type": "HowToStep",
+          position: 1,
+          name: "Download WaveDock",
+          text: "Run WaveDock-1.3.3.exe on Windows 10/11 or install wavedock_1.3.3_amd64.deb on Ubuntu/Debian.",
+        },
+        {
+          "@type": "HowToStep",
+          position: 2,
+          name: "Hover the top-edge bar",
+          text: "Move your cursor to the top-center glowing line to reveal the Dynamic Island switcher.",
+        },
+        {
+          "@type": "HowToStep",
+          position: 3,
+          name: "Switch AUX, Bluetooth, or split apps",
+          text: "Toggle Bluetooth or AUX in one click, or open the Apps tab to split music onto AUX while Discord stays on your headset.",
+        },
       ],
     },
     {
@@ -157,6 +187,12 @@ export default function HomePage() {
               <Package className="h-3.5 w-3.5" />
               Install
             </a>
+            <Link
+              href="/guides"
+              className="hidden items-center gap-1.5 transition hover:text-white sm:inline-flex"
+            >
+              Guides
+            </Link>
             <a
               href={GITHUB_URL}
               target="_blank"
@@ -491,6 +527,15 @@ export default function HomePage() {
       <footer className="border-t border-white/[0.07] py-6 text-center text-xs text-neutral-500">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-5 gap-y-2 px-6">
           <span>WaveDock v1.3.3 · Windows &amp; Ubuntu/Debian Linux · Deshan Fernando</span>
+          <Link href="/guides" className="inline-flex items-center gap-1 hover:text-neutral-300">
+            Guides
+          </Link>
+          <Link href="/guides/switch-aux-bluetooth-without-unplugging" className="hover:text-neutral-300">
+            AUX ↔ BT Fix
+          </Link>
+          <Link href="/guides/play-music-on-speakers-discord-on-headset" className="hover:text-neutral-300">
+            Split Audio
+          </Link>
           <Link href="/about" className="inline-flex items-center gap-1 hover:text-neutral-300">
             <Info className="h-3 w-3" />
             About
