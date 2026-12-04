@@ -51,7 +51,7 @@ export const GUIDES: SeoGuide[] = [
     steps: [
       {
         name: "Download and launch WaveDock (free, no runtime setup)",
-        text: "Install WaveDock-1.4.0.exe on Windows 10/11 (or wavedock_1.4.0_amd64.deb on Ubuntu/Debian). No .NET runtime or virtual audio driver install is needed.",
+        text: "Install WaveDock-1.4.1.exe on Windows 10/11 (or wavedock_1.4.1_amd64.deb on Ubuntu/Debian). No .NET runtime or virtual audio driver install is needed.",
       },
       {
         name: "Hover the top-center edge of your screen",

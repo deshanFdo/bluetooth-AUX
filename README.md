@@ -6,9 +6,9 @@
 > Don't. WaveDock docks an iOS-inspired Dynamic Island at the top edge of your screen so you can switch AUX, Bluetooth headsets, speakers, and microphones in a single click — without touching a cable.
 
 - **Live Website & Download:** https://audio-switch.vercel.app
-- **Windows Download (`v1.4.0`, 74.5 MB, Self-Contained):** https://audio-switch.vercel.app/download
-- **Ubuntu / Debian `.deb` (`v1.4.0`, 36.3 MB, Self-Contained):** https://audio-switch.vercel.app/download-deb
-- **Linux Generic `.tar.gz` (`v1.4.0`, 36.3 MB):** https://audio-switch.vercel.app/download-linux
+- **Windows Download (`v1.4.1`, 74.5 MB, Self-Contained):** https://audio-switch.vercel.app/download
+- **Ubuntu / Debian `.deb` (`v1.4.1`, 36.3 MB, Self-Contained):** https://audio-switch.vercel.app/download-deb
+- **Linux Generic `.tar.gz` (`v1.4.1`, 36.3 MB):** https://audio-switch.vercel.app/download-linux
 - **Architecture Deep Dive:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ---
@@ -56,7 +56,7 @@ dotnet test WaveDock.sln -c Release
 
 ```powershell
 dotnet publish src/AudioSwitch/AudioSwitch.csproj -c Release -r win-x64 -o dist
-.\dist\WaveDock-1.4.0.exe --diag
+.\dist\WaveDock-1.4.1.exe --diag
 ```
 
 ### Ubuntu / Debian Linux (`linux-x64`)
@@ -66,13 +66,13 @@ dotnet publish src/AudioSwitch.Linux/AudioSwitch.Linux.csproj -c Release -r linu
 python3 packaging/linux/build_packages.py
 
 # Install .deb or standalone tarball:
-sudo apt install ./dist-linux/wavedock_1.4.0_amd64.deb
+sudo apt install ./dist-linux/wavedock_1.4.1_amd64.deb
 ```
 
-### Artifact SHA-256 Checksums (`v1.4.0`)
+### Artifact SHA-256 Checksums (`v1.4.1`)
 
 ```text
-A74FC5BA8B383D3FE85DF28B14C65B58A0F251E8BDE7EEBC73CC67676A1449B2  WaveDock-1.4.0.exe (Windows v1.4.0)
-8001D9ABEA1DC4CA22ED3DCFFE52C154D0105494DA6C786214046327906C6DD6  wavedock_1.4.0_amd64.deb (Linux v1.4.0)
-1FF09AAAA02D2BC478924C1AE0F66C3A1C8FAC9DB27AEE86B25DCEF0F7C82BA9  WaveDock-linux-x64.tar.gz (Linux v1.4.0)
+FAC12E59B259836BD5173475ED13D230E8EAFDF277A881545CB44B6F6FDDB3B8  WaveDock-1.4.1.exe (Windows v1.4.1)
+30D74EF97FB3D137D5581683ADDAF78D3F73917A849D4C926B61C5AB0027CC99  wavedock_1.4.1_amd64.deb (Linux v1.4.1)
+FCF3303C7C7B0FA1D3DA8F5189FD92C96A0C80458EBE7E3007A9474A1CC9FDF5  WaveDock-linux-x64.tar.gz (Linux v1.4.1)
 ```

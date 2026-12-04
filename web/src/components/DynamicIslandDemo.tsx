@@ -134,7 +134,7 @@ export default function DynamicIslandDemo() {
               onPointerLeave={onPointerUp}
               className={`hardware-chassis relative overflow-hidden text-[#f5f4f0] transition-all duration-300 ease-out ${
                 stage === "rest"
-                  ? "h-[8px] w-[108px] cursor-pointer rounded-[2px] border-[#262629]"
+                  ? "h-[9px] w-[144px] cursor-pointer rounded-[2px] border-[#2e2e35]"
                   : stage === "pill"
                   ? "h-[36px] w-[308px] cursor-pointer rounded-[10px]"
                   : "w-[338px] max-w-full rounded-[12px] sm:w-[348px]"
@@ -148,22 +148,18 @@ export default function DynamicIslandDemo() {
             >
               {/* STATE 0: RESTING AUDIO-REACTIVE CENTER-OUTWARD LINE */}
               {stage === "rest" && (
-                <div className="flex h-full w-full items-center justify-center bg-[#0d0d0e] px-[2px]">
-                  {playing ? (
-                    <div className="relative flex h-[3px] w-full items-center justify-center overflow-hidden rounded-[1px] bg-[#2a1511]">
-                      <span
-                        className="sound-beam h-full w-full rounded-[1px]"
-                        style={{
-                          background:
-                            musicProvider === "spotify"
-                              ? "linear-gradient(90deg, rgba(255,77,41,0.35), #ff4d29 50%, rgba(255,77,41,0.35))"
-                              : "linear-gradient(90deg, rgba(245,244,240,0.35), #f5f4f0 50%, rgba(245,244,240,0.35))",
-                        }}
-                      />
-                    </div>
-                  ) : (
-                    <span className="h-[3px] w-full rounded-[1px] bg-[#e4e3df]/40" />
-                  )}
+                <div className="flex h-full w-full items-center justify-center bg-[#0d0d0e] px-[3px]">
+                  <div className="relative flex h-[4px] w-full items-center justify-center overflow-hidden rounded-[1.5px] bg-[#18181b]">
+                    <span
+                      className={`${playing ? "sound-beam" : "sound-idle"} h-full w-full rounded-[1.5px]`}
+                      style={{
+                        background:
+                          playing && musicProvider === "ytmusic"
+                            ? "linear-gradient(90deg, rgba(255,59,59,0.88), #f5f4f0 50%, rgba(255,59,59,0.88))"
+                            : "linear-gradient(90deg, rgba(255,77,41,0.85), #f5f4f0 50%, rgba(255,77,41,0.85))",
+                      }}
+                    />
+                  </div>
                 </div>
               )}
 

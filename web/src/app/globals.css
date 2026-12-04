@@ -84,3 +84,20 @@ pre,
   transform-origin: center;
   animation: soundBeam 1.25s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
+
+@keyframes soundIdle {
+  0%,
+  100% {
+    transform: scaleX(0.14);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scaleX(0.44);
+    opacity: 0.85;
+  }
+}
+
+.sound-idle {
+  transform-origin: center;
+  animation: soundIdle 3s ease-in-out infinite;
+}

@@ -4,11 +4,11 @@
 
 - Homepage: https://audio-switch.vercel.app
 - GitHub Repository (Open Source): https://github.com/deshanFdo/bluetooth-AUX
-- Windows Download (`v1.4.0`, Windows 10/11 x64, 74.5 MB, Self-Contained): https://audio-switch.vercel.app/download
-- Ubuntu / Debian `.deb` (`v1.4.0`, amd64, 36.3 MB, Self-Contained): https://audio-switch.vercel.app/download-deb
-- Linux Generic `.tar.gz` (`v1.4.0`, linux-x64, 36.3 MB): https://audio-switch.vercel.app/download-linux
+- Windows Download (`v1.4.1`, Windows 10/11 x64, 74.5 MB, Self-Contained): https://audio-switch.vercel.app/download
+- Ubuntu / Debian `.deb` (`v1.4.1`, amd64, 36.3 MB, Self-Contained): https://audio-switch.vercel.app/download-deb
+- Linux Generic `.tar.gz` (`v1.4.1`, linux-x64, 36.3 MB): https://audio-switch.vercel.app/download-linux
 - Price: Free (Open Source)
-- Version: 1.4.0 (Windows & Linux)
+- Version: 1.4.1 (Windows & Linux)
 - Idle CPU Usage: ~0% (`0.047s` CPU over a 6-second settled resting window on Windows)
 
 ## When to Use WaveDock
