@@ -13,7 +13,7 @@ internal static class AlbumColorExtractor
     public static double ComputeReactiveScale(double level)
     {
         double clamped = Math.Clamp(level, 0.0, 1.0);
-        return Math.Clamp(0.18 + 0.82 * Math.Pow(clamped, 0.58), 0.18, 1.0);
+        return Math.Clamp(0.18 + 0.82 * Math.Pow(clamped, 0.42), 0.18, 1.0);
     }
 
     public static Color? Extract(BitmapSource? source)

@@ -30,7 +30,7 @@ public partial class MainWindow : Window
         Battery = 2
     }
 
-    private const double LineWidth = 120;
+    private const double LineWidth = 156;
     private const double LineHeight = 14;
     private const double PillWidth = 282;
     private const double PillHeight = 40;
@@ -222,6 +222,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         _router.AudioStateChanged += OnAudioStateChanged;
+        _peakSampler.OutputAudioActivityChanged += OnOutputAudioActivityChanged;
 
         _meterTimer.Interval = TimeSpan.FromMilliseconds(28);
         _meterTimer.Tick += MeterTimer_Tick;
@@ -326,6 +327,7 @@ public partial class MainWindow : Window
             _lyrics.Dispose();
             _updater.Dispose();
             _media.Dispose();
+            _peakSampler.OutputAudioActivityChanged -= OnOutputAudioActivityChanged;
             _peakSampler.Dispose();
             _mirror.Dispose();
             _router.AudioStateChanged -= OnAudioStateChanged;
@@ -696,7 +698,7 @@ public partial class MainWindow : Window
                 CompactPillView.Visibility = Visibility.Collapsed;
                 ThinLineView.Visibility = Visibility.Visible;
                 ThinLineView.Opacity = 1.0;
-                if (!_thinLineSongActive) ThinLineBar.Opacity = 0.94;
+                if (!_thinLineAudioActive && !_thinLineIdleBreathing) ThinLineBar.Opacity = 0.96;
                 IslandShell.BorderThickness = new Thickness(0);
                 EnsureTopmostNoActivate();
                 UpdatePeakSamplerTargets();
@@ -884,16 +886,17 @@ public partial class MainWindow : Window
                 _beaconRunning = false;
             }
 
-            bool reactivePlaying = IsVisible && _lastMedia.HasSession && _lastMedia.IsPlaying && SystemParameters.ClientAreaAnimation && outId != null;
+            bool hasAnyAudio = (_lastMedia.HasSession && _lastMedia.IsPlaying) || _peakSampler.HasRecentOutAudio;
+            bool reactivePlaying = IsVisible && hasAnyAudio && SystemParameters.ClientAreaAnimation && outId != null;
             if (reactivePlaying)
             {
                 if (!_meterTimer.IsEnabled) _meterTimer.Start();
-                _peakSampler.SetTargets(outId, null, enabled: true);
+                _peakSampler.SetTargets(outId, null, enabled: true, monitorLowPower: true);
             }
             else
             {
                 _meterTimer.Stop();
-                _peakSampler.SetTargets(null, null, enabled: false);
+                _peakSampler.SetTargets(outId, null, enabled: false, monitorLowPower: IsVisible && outId != null);
             }
             return;
         }
@@ -919,7 +922,16 @@ public partial class MainWindow : Window
 
         var activeMic = GetActiveCaptureEndpoint();
         string? micId = (activeMic is { IsActive: true, IsMuted: false }) ? activeMic.Id : null;
-        _peakSampler.SetTargets(outId, micId, enabled: true);
+        _peakSampler.SetTargets(outId, micId, enabled: true, monitorLowPower: false);
+    }
+
+    private void OnOutputAudioActivityChanged()
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (!IsLoaded || _state != IslandState.ThinLine) return;
+            UpdatePeakSamplerTargets();
+        });
     }
 
     private void OnAudioStateChanged()
