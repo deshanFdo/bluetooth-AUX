@@ -99,6 +99,10 @@ public sealed class UiIntegrityTests
             Assert.Contains(cardStyle.Setters.OfType<Setter>(), s =>
                 s.Property == Border.CornerRadiusProperty && s.Value is CornerRadius cr && cr.TopLeft == 7);
 
+            var beam = Assert.IsType<Border>(main.FindName("ThinLineReactiveBeam"));
+            Assert.Equal(Visibility.Visible, beam.Visibility);
+            Assert.Equal(new System.Windows.Point(0.5, 0.5), beam.RenderTransformOrigin);
+
             main.Close();
         });
     }

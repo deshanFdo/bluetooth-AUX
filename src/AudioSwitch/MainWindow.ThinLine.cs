@@ -6,66 +6,75 @@ using AudioSwitch.AudioCore;
 namespace AudioSwitch;
 
 /// <summary>
-/// Audio-reactive resting top-edge line: adopts the active song's album-art dominant color and expands
-/// outward from the center toward both left &amp; right sides with live Windows output peaks while music plays.
-/// Parks completely (0% CPU) whenever music is paused or stopped.
+/// Resting top-edge bar: runs a calm symmetrical breathing pulse when silent at ~0% CPU overhead,
+/// and expands sharply outward from the center toward both left &amp; right sides with live Windows
+/// output peaks whenever any audio (Spotify, YT Music, browser, games) plays.
 /// </summary>
 public partial class MainWindow
 {
-    private static readonly Color ThinLineEdgeDefault = Color.FromArgb(0x33, 0xE4, 0xE3, 0xDF);
-    private static readonly Color ThinLineHaloDefault = Color.FromArgb(0x66, 0x26, 0x26, 0x29);
+    private static readonly Color ThinLineTrackEdge = Color.FromRgb(0x18, 0x18, 0x1B);
+    private static readonly Color ThinLineTrackCenter = Color.FromRgb(0x2E, 0x2E, 0x35);
+    private static readonly Color ThinLineHaloDefault = Color.FromArgb(0x66, 0x32, 0x32, 0x38);
+    private static readonly Color ThinLineDefaultBeam = Color.FromRgb(0xFF, 0x4D, 0x29);
 
-    private Color _thinLineRouteColor = Color.FromRgb(0xFF, 0x4D, 0x29);
+    private Color _thinLineRouteColor = ThinLineDefaultBeam;
     private Color _thinLineSongColor;
     private string _thinLineColorKey = string.Empty;
-    private bool _thinLineSongActive;
+    private bool _thinLineAudioActive;
+    private bool _thinLineIdleBreathing;
+    private Storyboard? _thinLineIdleStoryboard;
 
     private void SetThinLineRouteColor(Color color)
     {
         _thinLineRouteColor = color;
-        if (!_thinLineSongActive)
-        {
-            ThinLineAccentStop.Color = color;
-        }
     }
 
     private void UpdateThinLineSongVisuals()
     {
-        bool active = _state == IslandState.ThinLine
-                      && IsVisible
-                      && _lastMedia.HasSession
-                      && _lastMedia.IsPlaying;
-
-        if (!active)
+        if (_state != IslandState.ThinLine || !IsVisible)
         {
-            StopThinLineSong();
+            StopThinLineIdleBreathing();
+            StopThinLineAudio();
             return;
         }
 
-        string key = $"{_lastMedia.SourceApp}|{_lastMedia.Title}|{_lastMedia.Artist}|{(_lastMedia.Thumbnail != null ? 1 : 0)}";
+        bool smtcPlaying = _lastMedia.HasSession && _lastMedia.IsPlaying;
+        bool audioActive = smtcPlaying || _peakSampler.HasRecentOutAudio;
+
+        if (!audioActive)
+        {
+            StopThinLineAudio();
+            StartThinLineIdleBreathing();
+            return;
+        }
+
+        StopThinLineIdleBreathing();
+
+        string key = smtcPlaying
+            ? $"{_lastMedia.SourceApp}|{_lastMedia.Title}|{_lastMedia.Artist}|{(_lastMedia.Thumbnail != null ? 1 : 0)}"
+            : $"__sys__|{_thinLineRouteColor}";
         bool colorChanged = key != _thinLineColorKey;
         if (colorChanged)
         {
             _thinLineColorKey = key;
-            _thinLineSongColor = ResolveSongColor();
+            _thinLineSongColor = smtcPlaying ? ResolveSongColor() : _thinLineRouteColor;
         }
 
-        if (colorChanged || !_thinLineSongActive)
+        if (colorChanged || !_thinLineAudioActive)
         {
-            ApplyThinLineSongColor(_thinLineSongColor, animateColor: colorChanged && _thinLineSongActive);
+            ApplyThinLineBeamColor(_thinLineSongColor, animateColor: colorChanged && _thinLineAudioActive);
         }
 
-        bool animatePeak = SystemParameters.ClientAreaAnimation;
-        ThinLineReactiveBeam.Visibility = animatePeak ? Visibility.Visible : Visibility.Collapsed;
+        ThinLineReactiveBeam.Visibility = Visibility.Visible;
     }
 
     private void UpdateThinLineReactivePeak(double smoothedLevel)
     {
-        if (!_thinLineSongActive || ThinLineReactiveBeam.Visibility != Visibility.Visible) return;
+        if (!_thinLineAudioActive || ThinLineReactiveBeam.Visibility != Visibility.Visible) return;
 
         double clamped = Math.Clamp(smoothedLevel, 0.0, 1.0);
         ThinLineReactiveScale.ScaleX = AlbumColorExtractor.ComputeReactiveScale(clamped);
-        ThinLineReactiveBeam.Opacity = 0.65 + 0.35 * clamped;
+        ThinLineReactiveBeam.Opacity = 0.72 + 0.28 * clamped;
     }
 
     private Color ResolveSongColor()
@@ -80,54 +89,119 @@ public partial class MainWindow
         return _thinLineRouteColor;
     }
 
-    private void ApplyThinLineSongColor(Color song, bool animateColor)
+    private void ApplyThinLineBeamColor(Color beam, bool animateColor)
     {
-        _thinLineSongActive = true;
+        _thinLineAudioActive = true;
 
-        var dimTrack = Color.FromArgb(0x45, song.R, song.G, song.B);
-        var dimEdge = Color.FromArgb(0x28, song.R, song.G, song.B);
-        var beamEdge = Color.FromArgb(0x40, song.R, song.G, song.B);
-        var halo = Color.FromArgb(0x5A, song.R, song.G, song.B);
+        var coreColor = Color.FromRgb(0xF5, 0xF4, 0xF0);
+        var wingColor = Color.FromArgb(0xE8, beam.R, beam.G, beam.B);
+        var trackMid = Color.FromArgb(0x45, beam.R, beam.G, beam.B);
+        var halo = Color.FromArgb(0x66, beam.R, beam.G, beam.B);
         ThinLineHalo.BorderBrush = new SolidColorBrush(halo);
 
         if (animateColor && SystemParameters.ClientAreaAnimation)
         {
             var ease = new SineEase { EasingMode = EasingMode.EaseInOut };
-            var dur = TimeSpan.FromMilliseconds(420);
-            ThinLineAccentStop.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(dimTrack, dur) { EasingFunction = ease });
-            ThinLineEdgeStopL.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(dimEdge, dur) { EasingFunction = ease });
-            ThinLineEdgeStopR.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(dimEdge, dur) { EasingFunction = ease });
-            ThinLineBeamCore.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(song, dur) { EasingFunction = ease });
-            ThinLineBeamEdgeL.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(beamEdge, dur) { EasingFunction = ease });
-            ThinLineBeamEdgeR.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(beamEdge, dur) { EasingFunction = ease });
+            var dur = TimeSpan.FromMilliseconds(360);
+            ThinLineAccentStop.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(trackMid, dur) { EasingFunction = ease });
+            ThinLineEdgeStopL.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(ThinLineTrackEdge, dur) { EasingFunction = ease });
+            ThinLineEdgeStopR.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(ThinLineTrackEdge, dur) { EasingFunction = ease });
+            ThinLineBeamCore.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(coreColor, dur) { EasingFunction = ease });
+            ThinLineBeamEdgeL.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(wingColor, dur) { EasingFunction = ease });
+            ThinLineBeamEdgeR.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(wingColor, dur) { EasingFunction = ease });
         }
         else
         {
             ClearThinLineColorAnimations();
-            ThinLineAccentStop.Color = SystemParameters.ClientAreaAnimation ? dimTrack : song;
-            ThinLineEdgeStopL.Color = dimEdge;
-            ThinLineEdgeStopR.Color = dimEdge;
-            ThinLineBeamCore.Color = song;
-            ThinLineBeamEdgeL.Color = beamEdge;
-            ThinLineBeamEdgeR.Color = beamEdge;
+            ThinLineAccentStop.Color = trackMid;
+            ThinLineEdgeStopL.Color = ThinLineTrackEdge;
+            ThinLineEdgeStopR.Color = ThinLineTrackEdge;
+            ThinLineBeamCore.Color = coreColor;
+            ThinLineBeamEdgeL.Color = wingColor;
+            ThinLineBeamEdgeR.Color = wingColor;
         }
     }
 
-    private void StopThinLineSong()
+    private void StartThinLineIdleBreathing()
     {
-        if (!_thinLineSongActive) return;
+        if (!SystemParameters.ClientAreaAnimation)
+        {
+            ThinLineReactiveBeam.Visibility = Visibility.Visible;
+            ThinLineReactiveScale.ScaleX = 0.24;
+            ThinLineReactiveBeam.Opacity = 0.65;
+            return;
+        }
 
-        _thinLineSongActive = false;
+        if (_thinLineIdleBreathing) return;
+        _thinLineIdleBreathing = true;
+
+        ClearThinLineColorAnimations();
+        ThinLineAccentStop.Color = ThinLineTrackCenter;
+        ThinLineEdgeStopL.Color = ThinLineTrackEdge;
+        ThinLineEdgeStopR.Color = ThinLineTrackEdge;
+        ThinLineHalo.BorderBrush = new SolidColorBrush(ThinLineHaloDefault);
+
+        Color wing = Color.FromArgb(0xB8, _thinLineRouteColor.R, _thinLineRouteColor.G, _thinLineRouteColor.B);
+        ThinLineBeamCore.Color = Color.FromRgb(0xF5, 0xF4, 0xF0);
+        ThinLineBeamEdgeL.Color = wing;
+        ThinLineBeamEdgeR.Color = wing;
+
+        ThinLineReactiveBeam.Visibility = Visibility.Visible;
+
+        var ease = new SineEase { EasingMode = EasingMode.EaseInOut };
+        var scaleAnim = new DoubleAnimation(0.14, 0.44, TimeSpan.FromMilliseconds(1500))
+        {
+            AutoReverse = true,
+            RepeatBehavior = RepeatBehavior.Forever,
+            EasingFunction = ease
+        };
+        var opacityAnim = new DoubleAnimation(0.45, 0.85, TimeSpan.FromMilliseconds(1500))
+        {
+            AutoReverse = true,
+            RepeatBehavior = RepeatBehavior.Forever,
+            EasingFunction = ease
+        };
+
+        var sb = new Storyboard();
+        Timeline.SetDesiredFrameRate(sb, 18);
+        Storyboard.SetTarget(scaleAnim, ThinLineReactiveScale);
+        Storyboard.SetTargetProperty(scaleAnim, new PropertyPath(ScaleTransform.ScaleXProperty));
+        Storyboard.SetTarget(opacityAnim, ThinLineReactiveBeam);
+        Storyboard.SetTargetProperty(opacityAnim, new PropertyPath(OpacityProperty));
+        sb.Children.Add(scaleAnim);
+        sb.Children.Add(opacityAnim);
+        sb.Begin(this, true);
+        _thinLineIdleStoryboard = sb;
+    }
+
+    private void StopThinLineIdleBreathing()
+    {
+        if (!_thinLineIdleBreathing) return;
+        _thinLineIdleBreathing = false;
+
+        if (_thinLineIdleStoryboard != null)
+        {
+            try { _thinLineIdleStoryboard.Stop(this); } catch { }
+            _thinLineIdleStoryboard = null;
+        }
+        ThinLineReactiveScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+        ThinLineReactiveBeam.BeginAnimation(OpacityProperty, null);
+    }
+
+    private void StopThinLineAudio()
+    {
+        if (!_thinLineAudioActive) return;
+
+        _thinLineAudioActive = false;
         _thinLineColorKey = string.Empty;
 
         ClearThinLineColorAnimations();
-        ThinLineAccentStop.Color = _thinLineRouteColor;
-        ThinLineEdgeStopL.Color = ThinLineEdgeDefault;
-        ThinLineEdgeStopR.Color = ThinLineEdgeDefault;
+        ThinLineAccentStop.Color = ThinLineTrackCenter;
+        ThinLineEdgeStopL.Color = ThinLineTrackEdge;
+        ThinLineEdgeStopR.Color = ThinLineTrackEdge;
         ThinLineHalo.BorderBrush = new SolidColorBrush(ThinLineHaloDefault);
-        ThinLineReactiveBeam.Visibility = Visibility.Collapsed;
-        ThinLineReactiveScale.ScaleX = 0.18;
-        ThinLineBar.Opacity = 0.94;
+        ThinLineReactiveScale.ScaleX = 0.22;
+        ThinLineBar.Opacity = 0.96;
     }
 
     private void ClearThinLineColorAnimations()

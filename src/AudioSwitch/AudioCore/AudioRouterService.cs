@@ -516,11 +516,16 @@ internal sealed class BackgroundPeakSampler : IDisposable
     private string? _targetOutId;
     private string? _targetMicId;
     private volatile bool _active;
+    private volatile bool _monitorLowPower;
+    private volatile bool _hasRecentOutAudio;
     private volatile float _outPeak;
     private volatile float _micPeak;
+    private long _lastOutAudioTicks;
 
     public float LatestOutPeak => _outPeak;
     public float LatestMicPeak => _micPeak;
+    public bool HasRecentOutAudio => _hasRecentOutAudio;
+    public event Action? OutputAudioActivityChanged;
 
     public BackgroundPeakSampler()
     {
@@ -531,18 +536,20 @@ internal sealed class BackgroundPeakSampler : IDisposable
             TaskScheduler.Default);
     }
 
-    public void SetTargets(string? outputDeviceId, string? micDeviceId, bool enabled)
+    public void SetTargets(string? outputDeviceId, string? micDeviceId, bool enabled, bool monitorLowPower = false)
     {
         Volatile.Write(ref _targetOutId, outputDeviceId);
         Volatile.Write(ref _targetMicId, micDeviceId);
         _active = enabled;
-        if (enabled)
+        _monitorLowPower = monitorLowPower;
+        if (enabled || monitorLowPower)
         {
             _wakeGate.Set();
         }
         else
         {
             _wakeGate.Reset();
+            _hasRecentOutAudio = false;
             _outPeak = 0f;
             _micPeak = 0f;
         }
@@ -563,20 +570,38 @@ internal sealed class BackgroundPeakSampler : IDisposable
 
             while (!token.IsCancellationRequested)
             {
-                if (!_active)
+                if (!_active && !_monitorLowPower)
                 {
-                    // Park completely with 0% CPU until island expands
+                    // Park completely with 0% CPU until needed
                     _wakeGate.Wait(token);
                     continue;
                 }
 
                 string? outId = Volatile.Read(ref _targetOutId);
-                string? micId = Volatile.Read(ref _targetMicId);
+                string? micId = _active ? Volatile.Read(ref _targetMicId) : null;
 
-                _outPeak = ReadPeakCached(enumerator, outId, ref cachedOutId, ref cachedOutMeter);
-                _micPeak = ReadPeakCached(enumerator, micId, ref cachedMicId, ref cachedMicMeter);
+                float peak = ReadPeakCached(enumerator, outId, ref cachedOutId, ref cachedOutMeter);
+                _outPeak = peak;
+                _micPeak = _active ? ReadPeakCached(enumerator, micId, ref cachedMicId, ref cachedMicMeter) : 0f;
 
-                Thread.Sleep(24);
+                long now = Environment.TickCount64;
+                if (peak > 0.004f)
+                {
+                    Volatile.Write(ref _lastOutAudioTicks, now);
+                    if (!_hasRecentOutAudio)
+                    {
+                        _hasRecentOutAudio = true;
+                        OutputAudioActivityChanged?.Invoke();
+                    }
+                }
+                else if (_hasRecentOutAudio && now - Volatile.Read(ref _lastOutAudioTicks) > 1500)
+                {
+                    _hasRecentOutAudio = false;
+                    OutputAudioActivityChanged?.Invoke();
+                }
+
+                bool fast = _active || _hasRecentOutAudio;
+                Thread.Sleep(fast ? 24 : 150);
             }
         }
         catch (OperationCanceledException)
