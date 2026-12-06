@@ -16,11 +16,190 @@ import {
 type Stage = "rest" | "pill" | "expanded";
 type Page = 0 | 1 | 2;
 type AudioSubTab = "outputs" | "mics" | "apps";
+type SurfaceThemeId = "obsidian" | "oled" | "braun" | "graphite";
+type AccentId = "vermilion" | "green" | "amber" | "cobalt" | "mono";
+
+interface SurfaceThemeDef {
+  id: SurfaceThemeId;
+  label: string;
+  isLight: boolean;
+  chassis: string;
+  chassisBorder: string;
+  rack: string;
+  well: string;
+  deepWell: string;
+  elevated: string;
+  segActive: string;
+  segBorder: string;
+  hover: string;
+  border: string;
+  ctrlBorder: string;
+  divider: string;
+  trackBg: string;
+  stepIdle: string;
+  text: string;
+  secondary: string;
+  muted: string;
+  playBg: string;
+  playFg: string;
+  beamEdge: string;
+  beamCore: string;
+}
+
+const SURFACE_THEMES: Record<SurfaceThemeId, SurfaceThemeDef> = {
+  obsidian: {
+    id: "obsidian",
+    label: "Obsidian",
+    isLight: false,
+    chassis: "#0d0d0e",
+    chassisBorder: "#2c2c31",
+    rack: "#131315",
+    well: "#17171a",
+    deepWell: "#0d0d0e",
+    elevated: "#1a1a1d",
+    segActive: "#25252a",
+    segBorder: "#3a3a40",
+    hover: "#242429",
+    border: "#262629",
+    ctrlBorder: "#2e2e34",
+    divider: "#242427",
+    trackBg: "#252529",
+    stepIdle: "#3a3a40",
+    text: "#f5f4f0",
+    secondary: "#d4d3ce",
+    muted: "#8e8d89",
+    playBg: "#f5f4f0",
+    playFg: "#0d0d0e",
+    beamEdge: "#18181b",
+    beamCore: "#f5f4f0",
+  },
+  oled: {
+    id: "oled",
+    label: "OLED",
+    isLight: false,
+    chassis: "#000000",
+    chassisBorder: "#25252d",
+    rack: "#08080a",
+    well: "#0f0f13",
+    deepWell: "#030304",
+    elevated: "#131318",
+    segActive: "#1c1c23",
+    segBorder: "#32323c",
+    hover: "#1f1f26",
+    border: "#1e1e24",
+    ctrlBorder: "#282832",
+    divider: "#19191f",
+    trackBg: "#1d1d24",
+    stepIdle: "#2d2d36",
+    text: "#f7f7f5",
+    secondary: "#d6d6d2",
+    muted: "#8a8a92",
+    playBg: "#f7f7f5",
+    playFg: "#050506",
+    beamEdge: "#0b0b0e",
+    beamCore: "#ffffff",
+  },
+  braun: {
+    id: "braun",
+    label: "Braun Light",
+    isLight: true,
+    chassis: "#f3f2ee",
+    chassisBorder: "#b5b1a6",
+    rack: "#eae8e1",
+    well: "#e0ded5",
+    deepWell: "#dfdcd2",
+    elevated: "#f7f6f2",
+    segActive: "#fbfaf7",
+    segBorder: "#c2beb3",
+    hover: "#dcd9cf",
+    border: "#c8c4ba",
+    ctrlBorder: "#bebaaf",
+    divider: "#d3cfc5",
+    trackBg: "#ccc8bd",
+    stepIdle: "#bebaaf",
+    text: "#141416",
+    secondary: "#363531",
+    muted: "#696760",
+    playBg: "#141416",
+    playFg: "#f5f4f0",
+    beamEdge: "#d5d2c8",
+    beamCore: "#141416",
+  },
+  graphite: {
+    id: "graphite",
+    label: "Graphite",
+    isLight: false,
+    chassis: "#181a20",
+    chassisBorder: "#3b4050",
+    rack: "#20232b",
+    well: "#262a34",
+    deepWell: "#14161c",
+    elevated: "#2a2e39",
+    segActive: "#333846",
+    segBorder: "#495064",
+    hover: "#343947",
+    border: "#323643",
+    ctrlBorder: "#3e4454",
+    divider: "#2d313d",
+    trackBg: "#313643",
+    stepIdle: "#454b5c",
+    text: "#f3f4f6",
+    secondary: "#d2d5dc",
+    muted: "#9197a6",
+    playBg: "#f3f4f6",
+    playFg: "#14161c",
+    beamEdge: "#22252e",
+    beamCore: "#f5f6f8",
+  },
+};
+
+const ACCENT_PRESETS: Record<
+  AccentId,
+  {
+    label: string;
+    swatch: string;
+    dark: { color: string; border: string; fg: string; badgeBg: string };
+    light: { color: string; border: string; fg: string; badgeBg: string };
+  }
+> = {
+  vermilion: {
+    label: "Vermilion",
+    swatch: "#ff4d29",
+    dark: { color: "#ff4d29", border: "#ff6e50", fg: "#0d0d0e", badgeBg: "#2d1512" },
+    light: { color: "#dc3b18", border: "#ea580c", fg: "#fff8f6", badgeBg: "#ebd6ce" },
+  },
+  green: {
+    label: "Phosphor Green",
+    swatch: "#22c55e",
+    dark: { color: "#22c55e", border: "#4ade80", fg: "#08140c", badgeBg: "#12291a" },
+    light: { color: "#15803d", border: "#16a34a", fg: "#f5f4f0", badgeBg: "#d2e2d4" },
+  },
+  amber: {
+    label: "Amber",
+    swatch: "#f59e0b",
+    dark: { color: "#f59e0b", border: "#fbbf24", fg: "#140d02", badgeBg: "#2b2110" },
+    light: { color: "#c26a04", border: "#d97706", fg: "#fffbf2", badgeBg: "#e8ddcc" },
+  },
+  cobalt: {
+    label: "Cobalt",
+    swatch: "#3b82f6",
+    dark: { color: "#3b82f6", border: "#60a5fa", fg: "#f8fafc", badgeBg: "#151f33" },
+    light: { color: "#1d4ed8", border: "#2563eb", fg: "#f8fafc", badgeBg: "#d2daea" },
+  },
+  mono: {
+    label: "Monochrome",
+    swatch: "#e4e3df",
+    dark: { color: "#f5f4f0", border: "#ffffff", fg: "#0d0d0e", badgeBg: "#27272c" },
+    light: { color: "#18181b", border: "#3f3f46", fg: "#f5f4f0", badgeBg: "#d4d2cb" },
+  },
+};
 
 export default function DynamicIslandDemo() {
   const [stage, setStage] = useState<Stage>("pill");
   const [page, setPage] = useState<Page>(0);
   const [audioTab, setAudioTab] = useState<AudioSubTab>("outputs");
+  const [themeId, setThemeId] = useState<SurfaceThemeId>("obsidian");
+  const [accentId, setAccentId] = useState<AccentId>("vermilion");
   const [route, setRoute] = useState<"aux" | "bt" | "speakers">("bt");
   const [micRoute, setMicRoute] = useState<"bt" | "laptop" | "aux">("bt");
   const [spotifyOut, setSpotifyOut] = useState<"default" | "aux" | "bt">("aux");
@@ -38,10 +217,39 @@ export default function DynamicIslandDemo() {
 
   const totalSec = 248;
 
+  const t = SURFACE_THEMES[themeId];
+  const a = t.isLight ? ACCENT_PRESETS[accentId].light : ACCENT_PRESETS[accentId].dark;
+
+  const themeVars = {
+    "--dock-chassis": t.chassis,
+    "--dock-chassis-border": t.chassisBorder,
+    "--dock-rack": t.rack,
+    "--dock-well": t.well,
+    "--dock-deep-well": t.deepWell,
+    "--dock-elevated": t.elevated,
+    "--dock-seg-active": t.segActive,
+    "--dock-seg-border": t.segBorder,
+    "--dock-hover": t.hover,
+    "--dock-border": t.border,
+    "--dock-ctrl-border": t.ctrlBorder,
+    "--dock-divider": t.divider,
+    "--dock-track": t.trackBg,
+    "--dock-step-idle": t.stepIdle,
+    "--dock-text": t.text,
+    "--dock-secondary": t.secondary,
+    "--dock-muted": t.muted,
+    "--dock-play-bg": t.playBg,
+    "--dock-play-fg": t.playFg,
+    "--dock-accent": a.color,
+    "--dock-accent-border": a.border,
+    "--dock-accent-fg": a.fg,
+    "--dock-badge-bg": a.badgeBg,
+  } as React.CSSProperties;
+
   useEffect(() => {
     if (!playing) return;
-    const t = setInterval(() => setSec((s) => (s + 1 >= totalSec ? 0 : s + 1)), 1000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setSec((s) => (s + 1 >= totalSec ? 0 : s + 1)), 1000);
+    return () => clearInterval(timer);
   }, [playing]);
 
   const shiftPage = (delta: number) => {
@@ -104,15 +312,70 @@ export default function DynamicIslandDemo() {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#c8c4ba] bg-[#e2dfd7] px-4 py-2 font-mono text-[10.5px] uppercase tracking-wider text-[#4f4d47]">
         <div className="flex items-center gap-2">
           <span
-            className="h-2 w-2 rounded-[1.5px] bg-[#ff4d29]"
+            className="h-2 w-2 rounded-[1.5px] transition-colors"
+            style={{ backgroundColor: a.color }}
             aria-hidden="true"
           />
           <span className="font-semibold text-[#141416]">BENCH // WAVEDOCK DOCK UNIT</span>
         </div>
         <div className="flex items-center gap-3 tabular-nums">
+          <span>
+            {t.label.toUpperCase()} / {ACCENT_PRESETS[accentId].label.toUpperCase()}
+          </span>
+          <span className="text-[#8e8d89]">|</span>
           <span>{stage === "rest" ? "STATE: TOP BAR" : stage === "pill" ? "STATE: COMPACT PILL" : "STATE: RACK OPEN"}</span>
           <span className="text-[#8e8d89]">|</span>
           <span>ROUTE: {shortRoute}</span>
+        </div>
+      </div>
+
+      {/* Live Finish & Accent Customizer Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#c8c4ba] bg-[#efede6] px-4 py-2 font-mono text-[10px]">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 font-semibold uppercase tracking-wider text-[#595650]">FINISH</span>
+          {(Object.keys(SURFACE_THEMES) as SurfaceThemeId[]).map((id) => {
+            const active = themeId === id;
+            return (
+              <button
+                key={id}
+                onClick={() => setThemeId(id)}
+                className={`rounded-[3px] border px-2 py-0.5 text-[10px] font-semibold transition ${
+                  active
+                    ? "border-[#141416] bg-[#141416] text-[#f3f2ee]"
+                    : "border-[#c8c4ba] bg-[#e6e3db] text-[#4f4d47] hover:border-[#8e8d89] hover:text-[#141416]"
+                }`}
+              >
+                {SURFACE_THEMES[id].label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <span className="mr-1 font-semibold uppercase tracking-wider text-[#595650]">SIGNAL</span>
+          {(Object.keys(ACCENT_PRESETS) as AccentId[]).map((id) => {
+            const active = accentId === id;
+            const swatchCol =
+              id === "mono" && t.isLight ? "#18181b" : ACCENT_PRESETS[id].swatch;
+            return (
+              <button
+                key={id}
+                onClick={() => setAccentId(id)}
+                title={`${ACCENT_PRESETS[id].label} accent`}
+                aria-label={`${ACCENT_PRESETS[id].label} accent`}
+                className={`flex h-5 items-center gap-1 rounded-[3px] border px-1.5 transition ${
+                  active
+                    ? "border-[#141416] bg-[#ffffff] shadow-sm"
+                    : "border-[#c8c4ba] bg-[#e6e3db] hover:border-[#8e8d89]"
+                }`}
+              >
+                <span
+                  className="h-2.5 w-3.5 rounded-[1.5px] border border-black/15"
+                  style={{ backgroundColor: swatchCol }}
+                />
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -125,16 +388,22 @@ export default function DynamicIslandDemo() {
             <span>WIN 11 / PIPEWIRE</span>
           </div>
 
-          {/* ACTUAL WAVEDOCK ANODIZED #0D0D0E UNIT */}
+          {/* ACTUAL WAVEDOCK CONFIGURABLE HARDWARE UNIT */}
           <div className="mt-1 flex justify-center">
             <div
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
               onPointerLeave={onPointerUp}
-              className={`hardware-chassis relative overflow-hidden text-[#f5f4f0] transition-all duration-300 ease-out ${
+              style={{
+                ...themeVars,
+                backgroundColor: "var(--dock-chassis)",
+                borderColor: "var(--dock-chassis-border)",
+                color: "var(--dock-text)",
+              }}
+              className={`hardware-chassis relative overflow-hidden transition-all duration-300 ease-out ${
                 stage === "rest"
-                  ? "h-[9px] w-[144px] cursor-pointer rounded-[2px] border-[#2e2e35]"
+                  ? "h-[9px] w-[144px] cursor-pointer rounded-[2px]"
                   : stage === "pill"
                   ? "h-[36px] w-[308px] cursor-pointer rounded-[10px]"
                   : "w-[338px] max-w-full rounded-[12px] sm:w-[348px]"
@@ -148,15 +417,21 @@ export default function DynamicIslandDemo() {
             >
               {/* STATE 0: RESTING AUDIO-REACTIVE CENTER-OUTWARD LINE */}
               {stage === "rest" && (
-                <div className="flex h-full w-full items-center justify-center bg-[#0d0d0e] px-[3px]">
-                  <div className="relative flex h-[4px] w-full items-center justify-center overflow-hidden rounded-[1.5px] bg-[#18181b]">
+                <div
+                  className="flex h-full w-full items-center justify-center px-[3px]"
+                  style={{ backgroundColor: "var(--dock-chassis)" }}
+                >
+                  <div
+                    className="relative flex h-[4px] w-full items-center justify-center overflow-hidden rounded-[1.5px]"
+                    style={{ backgroundColor: t.beamEdge }}
+                  >
                     <span
                       className={`${playing ? "sound-beam" : "sound-idle"} h-full w-full rounded-[1.5px]`}
                       style={{
                         background:
                           playing && musicProvider === "ytmusic"
-                            ? "linear-gradient(90deg, rgba(255,59,59,0.88), #f5f4f0 50%, rgba(255,59,59,0.88))"
-                            : "linear-gradient(90deg, rgba(255,77,41,0.85), #f5f4f0 50%, rgba(255,77,41,0.85))",
+                            ? `linear-gradient(90deg, rgba(255,59,59,0.88), ${t.beamCore} 50%, rgba(255,59,59,0.88))`
+                            : `linear-gradient(90deg, ${a.color}, ${t.beamCore} 50%, ${a.color})`,
                       }}
                     />
                   </div>
@@ -171,7 +446,7 @@ export default function DynamicIslandDemo() {
                       e.stopPropagation();
                       shiftPage(-1);
                     }}
-                    className="flex h-6 w-5 items-center justify-center rounded-[4px] text-[#8e8d89] hover:bg-[#222226] hover:text-[#f5f4f0]"
+                    className="flex h-6 w-5 items-center justify-center rounded-[4px] text-[var(--dock-muted)] hover:bg-[var(--dock-hover)] hover:text-[var(--dock-text)]"
                     aria-label="Previous island"
                   >
                     ‹
@@ -183,29 +458,32 @@ export default function DynamicIslandDemo() {
                       style={{ transform: `translateX(${dragX}px)` }}
                     >
                       <div className="flex min-w-0 items-center gap-2">
-                        <div className="relative flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[5px] border border-[#2e2e33] bg-[#17171a]">
+                        <div className="relative flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[5px] border border-[var(--dock-ctrl-border)] bg-[var(--dock-well)]">
                           {route === "bt" ? (
-                            <Bluetooth className="h-3 w-3 text-[#f5f4f0]" />
+                            <Bluetooth className="h-3 w-3 text-[var(--dock-text)]" />
                           ) : route === "aux" ? (
-                            <Headphones className="h-3 w-3 text-[#f5f4f0]" />
+                            <Headphones className="h-3 w-3 text-[var(--dock-text)]" />
                           ) : (
-                            <Speaker className="h-3 w-3 text-[#f5f4f0]" />
+                            <Speaker className="h-3 w-3 text-[var(--dock-text)]" />
                           )}
-                          <span className="absolute -bottom-0.5 -right-0.5 h-[5px] w-[5px] rounded-[1.5px] bg-[#ff4d29]" />
+                          <span
+                            className="absolute -bottom-0.5 -right-0.5 h-[5px] w-[5px] rounded-[1.5px]"
+                            style={{ backgroundColor: "var(--dock-accent)" }}
+                          />
                         </div>
                         <div className="min-w-0">
-                          <p className="truncate text-[11px] font-semibold leading-tight text-[#f5f4f0]">
+                          <p className="truncate text-[11px] font-semibold leading-tight text-[var(--dock-text)]">
                             {shortRoute}
                           </p>
-                          <p className="truncate font-mono text-[8.5px] leading-tight text-[#8e8d89]">
+                          <p className="truncate font-mono text-[8.5px] leading-tight text-[var(--dock-muted)]">
                             MIC READY
                           </p>
                         </div>
                       </div>
                       <div className="flex h-3 items-end gap-[2.5px]">
-                        <span className="eq-1 h-full w-[2.5px] origin-bottom rounded-[1px] bg-[#e4e3df]" />
-                        <span className="eq-2 h-full w-[2.5px] origin-bottom rounded-[1px] bg-[#f5f4f0]" />
-                        <span className="eq-3 h-full w-[2.5px] origin-bottom rounded-[1px] bg-[#ff4d29]" />
+                        <span className="eq-1 h-full w-[2.5px] origin-bottom rounded-[1px] bg-[var(--dock-secondary)]" />
+                        <span className="eq-2 h-full w-[2.5px] origin-bottom rounded-[1px] bg-[var(--dock-text)]" />
+                        <span className="eq-3 h-full w-[2.5px] origin-bottom rounded-[1px] bg-[var(--dock-accent)]" />
                       </div>
                     </div>
                   )}
@@ -214,10 +492,10 @@ export default function DynamicIslandDemo() {
                     <div className="flex flex-1 flex-col justify-center px-1.5">
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="truncate text-[11px] font-semibold leading-tight text-[#f5f4f0]">
+                          <p className="truncate text-[11px] font-semibold leading-tight text-[var(--dock-text)]">
                             {musicProvider === "spotify" ? "Teardrop" : "Midnight City"}
                           </p>
-                          <p className="truncate text-[9px] leading-tight text-[#8e8d89]">
+                          <p className="truncate text-[9px] leading-tight text-[var(--dock-muted)]">
                             {musicProvider === "spotify" ? "Massive Attack · Spotify" : "M83 · YT Music"}
                           </p>
                         </div>
@@ -226,15 +504,18 @@ export default function DynamicIslandDemo() {
                             e.stopPropagation();
                             setPlaying((p) => !p);
                           }}
-                          className="flex h-5 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[#2e2e34] bg-[#19191c] text-[#f5f4f0] hover:bg-[#242429]"
+                          className="flex h-5 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[var(--dock-ctrl-border)] bg-[var(--dock-well)] text-[var(--dock-text)] hover:bg-[var(--dock-hover)]"
                         >
                           {playing ? <Pause className="h-2.5 w-2.5" /> : <Play className="h-2.5 w-2.5" />}
                         </button>
                       </div>
-                      <div className="mt-1 h-[2px] w-full overflow-hidden rounded-[1px] bg-[#242428]">
+                      <div className="mt-1 h-[2px] w-full overflow-hidden rounded-[1px] bg-[var(--dock-track)]">
                         <div
-                          className="h-full bg-[#ff4d29] transition-all duration-500"
-                          style={{ width: `${(sec / totalSec) * 100}%` }}
+                          className="h-full transition-all duration-500"
+                          style={{
+                            width: `${(sec / totalSec) * 100}%`,
+                            backgroundColor: "var(--dock-accent)",
+                          }}
                         />
                       </div>
                     </div>
@@ -242,9 +523,9 @@ export default function DynamicIslandDemo() {
 
                   {page === 2 && (
                     <div className="flex flex-1 items-center justify-center gap-3 font-mono text-[10.5px] tabular-nums">
-                      <span className="font-semibold text-[#f5f4f0]">SYS 92%</span>
-                      <span className="h-3 w-px bg-[#2a2a2e]" />
-                      <span className="font-semibold text-[#ff4d29]">BT 90%</span>
+                      <span className="font-semibold text-[var(--dock-text)]">SYS 92%</span>
+                      <span className="h-3 w-px bg-[var(--dock-divider)]" />
+                      <span className="font-semibold text-[var(--dock-accent)]">BT 90%</span>
                     </div>
                   )}
 
@@ -253,9 +534,11 @@ export default function DynamicIslandDemo() {
                       {[0, 1, 2].map((i) => (
                         <span
                           key={i}
-                          className={`h-1 w-1 rounded-[1px] ${
-                            page === i ? "bg-[#f5f4f0]" : "bg-[#3a3a40]"
-                          }`}
+                          className="h-1 w-1 rounded-[1px]"
+                          style={{
+                            backgroundColor:
+                              page === i ? "var(--dock-text)" : "var(--dock-step-idle)",
+                          }}
                         />
                       ))}
                     </span>
@@ -264,7 +547,7 @@ export default function DynamicIslandDemo() {
                         e.stopPropagation();
                         shiftPage(1);
                       }}
-                      className="flex h-6 w-5 items-center justify-center rounded-[4px] text-[#8e8d89] hover:bg-[#222226] hover:text-[#f5f4f0]"
+                      className="flex h-6 w-5 items-center justify-center rounded-[4px] text-[var(--dock-muted)] hover:bg-[var(--dock-hover)] hover:text-[var(--dock-text)]"
                       aria-label="Next island"
                     >
                       ›
@@ -278,11 +561,11 @@ export default function DynamicIslandDemo() {
                 <div className="p-2.5">
                   <div className="mb-2 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="flex h-6 w-6 items-center justify-center rounded-[5px] border border-[#2e2e34] bg-[#18181b]">
-                        <Volume2 className="h-3 w-3 text-[#f5f4f0]" />
+                      <span className="flex h-6 w-6 items-center justify-center rounded-[5px] border border-[var(--dock-ctrl-border)] bg-[var(--dock-elevated)]">
+                        <Volume2 className="h-3 w-3 text-[var(--dock-text)]" />
                       </span>
                       <div>
-                        <p className="text-[12px] font-bold leading-tight text-[#f5f4f0]">
+                        <p className="text-[12px] font-bold leading-tight text-[var(--dock-text)]">
                           {page === 0
                             ? "Audio Dock"
                             : page === 1
@@ -291,34 +574,34 @@ export default function DynamicIslandDemo() {
                               : "YouTube Music"
                             : "Power & System"}
                         </p>
-                        <p className="text-[9.5px] text-[#8e8d89]">{routeName}</p>
+                        <p className="text-[9.5px] text-[var(--dock-muted)]">{routeName}</p>
                       </div>
                     </div>
                     <button
                       onClick={() => setStage("pill")}
-                      className="rounded-[4px] border border-[#2e2e34] bg-[#19191c] px-2 py-0.5 text-[10px] text-[#8e8d89] hover:border-[#4e4e55] hover:text-[#f5f4f0]"
+                      className="rounded-[4px] border border-[var(--dock-ctrl-border)] bg-[var(--dock-well)] px-2 py-0.5 text-[10px] text-[var(--dock-muted)] hover:text-[var(--dock-text)]"
                     >
                       ⌃
                     </button>
                   </div>
 
                   {/* Segmented 3-Mode Bay Switcher */}
-                  <div className="mb-2 grid grid-cols-3 gap-0.5 rounded-[6px] border border-[#262629] bg-[#141416] p-0.5">
+                  <div className="mb-2 grid grid-cols-3 gap-0.5 rounded-[6px] border border-[var(--dock-border)] bg-[var(--dock-well)] p-0.5">
                     {[
                       { id: 0 as Page, name: "Audio" },
                       { id: 1 as Page, name: "Media" },
                       { id: 2 as Page, name: "Power" },
-                    ].map((t) => (
+                    ].map((tab) => (
                       <button
-                        key={t.id}
-                        onClick={() => setPage(t.id)}
+                        key={tab.id}
+                        onClick={() => setPage(tab.id)}
                         className={`h-6 rounded-[4px] text-[10.5px] font-semibold transition ${
-                          page === t.id
-                            ? "border border-[#3a3a40] bg-[#25252a] text-[#f5f4f0]"
-                            : "text-[#8e8d89] hover:text-[#d4d3ce]"
+                          page === tab.id
+                            ? "border border-[var(--dock-seg-border)] bg-[var(--dock-seg-active)] text-[var(--dock-text)]"
+                            : "text-[var(--dock-muted)] hover:text-[var(--dock-secondary)]"
                         }`}
                       >
-                        {t.name}
+                        {tab.name}
                       </button>
                     ))}
                   </div>
@@ -333,7 +616,7 @@ export default function DynamicIslandDemo() {
                     {page === 0 && (
                       <div className="space-y-1.5">
                         {/* Outputs | Microphones | Apps sub-tabs */}
-                        <div className="grid grid-cols-3 gap-0.5 rounded-[6px] border border-[#262629] bg-[#141416] p-0.5">
+                        <div className="grid grid-cols-3 gap-0.5 rounded-[6px] border border-[var(--dock-border)] bg-[var(--dock-well)] p-0.5">
                           {(
                             [
                               { id: "outputs", label: "Outputs" },
@@ -346,8 +629,8 @@ export default function DynamicIslandDemo() {
                               onClick={() => setAudioTab(st.id)}
                               className={`h-[21px] rounded-[4px] text-[10px] font-semibold transition ${
                                 audioTab === st.id
-                                  ? "border border-[#3a3a40] bg-[#25252a] text-[#f5f4f0]"
-                                  : "text-[#8e8d89] hover:text-[#f5f4f0]"
+                                  ? "border border-[var(--dock-seg-border)] bg-[var(--dock-seg-active)] text-[var(--dock-text)]"
+                                  : "text-[var(--dock-muted)] hover:text-[var(--dock-text)]"
                               }`}
                             >
                               {st.label}
@@ -356,7 +639,7 @@ export default function DynamicIslandDemo() {
                         </div>
 
                         {audioTab === "outputs" && (
-                          <div className="overflow-hidden rounded-[7px] border border-[#262629] bg-[#131315]">
+                          <div className="overflow-hidden rounded-[7px] border border-[var(--dock-border)] bg-[var(--dock-rack)]">
                             {[
                               { key: "aux" as const, title: "AUX", sub: "Realtek HD Audio" },
                               { key: "bt" as const, title: "Bluetooth", sub: "JBL Tune 720BT · 90%" },
@@ -366,14 +649,16 @@ export default function DynamicIslandDemo() {
                               return (
                                 <div
                                   key={dev.key}
-                                  className="border-b border-[#242427] px-2.5 py-2 transition"
+                                  className="border-b border-[var(--dock-divider)] px-2.5 py-2 transition"
                                   style={{
-                                    borderLeft: on ? "2px solid #ff4d29" : "2px solid #242427",
+                                    borderLeft: on
+                                      ? "2px solid var(--dock-accent)"
+                                      : "2px solid var(--dock-divider)",
                                   }}
                                 >
                                   <div className="flex items-center justify-between gap-2">
-                                    <div className="flex items-center gap-2 min-w-0">
-                                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[#2d2d32] bg-[#1a1a1d] text-[#d4d3ce]">
+                                    <div className="flex min-w-0 items-center gap-2">
+                                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[var(--dock-ctrl-border)] bg-[var(--dock-elevated)] text-[var(--dock-secondary)]">
                                         {dev.key === "aux" ? (
                                           <Headphones className="h-3 w-3" />
                                         ) : dev.key === "bt" ? (
@@ -384,39 +669,47 @@ export default function DynamicIslandDemo() {
                                       </span>
                                       <div className="min-w-0">
                                         <div className="flex items-center gap-1.5">
-                                          <span className="text-[11.2px] font-semibold text-[#f5f4f0]">
+                                          <span className="text-[11.2px] font-semibold text-[var(--dock-text)]">
                                             {dev.title}
                                           </span>
                                           {on && (
-                                            <span className="rounded-[3px] border border-[#ff4d29]/40 bg-[#2d1512] px-1 py-0.5 font-mono text-[7.5px] font-bold text-[#ff4d29]">
+                                            <span
+                                              className="rounded-[3px] border px-1 py-0.5 font-mono text-[7.5px] font-bold"
+                                              style={{
+                                                borderColor: "var(--dock-accent)",
+                                                backgroundColor: "var(--dock-badge-bg)",
+                                                color: "var(--dock-accent)",
+                                              }}
+                                            >
                                               ON
                                             </span>
                                           )}
                                         </div>
-                                        <p className="truncate text-[9.5px] text-[#8e8d89]">{dev.sub}</p>
+                                        <p className="truncate text-[9.5px] text-[var(--dock-muted)]">{dev.sub}</p>
                                       </div>
                                     </div>
                                     <button
                                       onClick={() => setRoute(dev.key)}
-                                      className={`relative h-[18px] w-[36px] shrink-0 rounded-[4px] border transition ${
-                                        on
-                                          ? "border-[#ff6e50] bg-[#ff4d29]"
-                                          : "border-[#333338] bg-[#1a1a1d]"
-                                      }`}
+                                      className="relative h-[18px] w-[36px] shrink-0 rounded-[4px] border transition"
+                                      style={{
+                                        borderColor: on ? "var(--dock-accent-border)" : "var(--dock-ctrl-border)",
+                                        backgroundColor: on ? "var(--dock-accent)" : "var(--dock-elevated)",
+                                      }}
                                       aria-label={`Switch to ${dev.title}`}
                                     >
                                       <span
                                         className={`absolute top-[2px] h-3 w-3 rounded-[2.5px] transition-all ${
-                                          on
-                                            ? "left-[19px] bg-[#0d0d0e]"
-                                            : "left-[2px] bg-[#8e8d89]"
+                                          on ? "left-[19px]" : "left-[2px]"
                                         }`}
+                                        style={{
+                                          backgroundColor: on ? "var(--dock-accent-fg)" : "var(--dock-muted)",
+                                        }}
                                       />
                                     </button>
                                   </div>
                                   {(on || mirror) && (
                                     <div className="mt-1.5 flex items-center gap-2">
-                                      <span className="font-mono text-[8.5px] font-semibold text-[#8e8d89]">
+                                      <span className="font-mono text-[8.5px] font-semibold text-[var(--dock-muted)]">
                                         VOL
                                       </span>
                                       <input
@@ -425,9 +718,10 @@ export default function DynamicIslandDemo() {
                                         max={100}
                                         value={vol}
                                         onChange={(e) => setVol(Number(e.target.value))}
-                                        className="h-[2px] flex-1 cursor-pointer accent-[#f5f4f0]"
+                                        className="h-[2px] flex-1 cursor-pointer"
+                                        style={{ accentColor: "var(--dock-accent)" }}
                                       />
-                                      <span className="w-7 text-right font-mono text-[9.5px] text-[#e4e3df] tabular-nums">
+                                      <span className="w-7 text-right font-mono text-[9.5px] text-[var(--dock-secondary)] tabular-nums">
                                         {vol}%
                                       </span>
                                     </div>
@@ -439,27 +733,38 @@ export default function DynamicIslandDemo() {
                             <div
                               className="px-2.5 py-2"
                               style={{
-                                borderLeft: mirror ? "2px solid #ff4d29" : "2px solid transparent",
+                                borderLeft: mirror
+                                  ? "2px solid var(--dock-accent)"
+                                  : "2px solid transparent",
                               }}
                             >
                               <div className="flex items-center justify-between">
-                                <span className="text-[11px] font-semibold text-[#f5f4f0]">
+                                <span className="text-[11px] font-semibold text-[var(--dock-text)]">
                                   Multi-Output
                                 </span>
                                 <button
                                   onClick={() => setMirror((m) => !m)}
-                                  className={`rounded-[4px] border px-2 py-0.5 text-[9.2px] font-semibold transition ${
+                                  className="rounded-[4px] border px-2 py-0.5 text-[9.2px] font-semibold transition"
+                                  style={
                                     mirror
-                                      ? "border-[#ff4d29] bg-[#2d1512] text-[#ff4d29]"
-                                      : "border-[#2e2e34] bg-[#19191c] text-[#f5f4f0] hover:bg-[#242429]"
-                                  }`}
+                                      ? {
+                                          borderColor: "var(--dock-accent)",
+                                          backgroundColor: "var(--dock-badge-bg)",
+                                          color: "var(--dock-accent)",
+                                        }
+                                      : {
+                                          borderColor: "var(--dock-ctrl-border)",
+                                          backgroundColor: "var(--dock-well)",
+                                          color: "var(--dock-text)",
+                                        }
+                                  }
                                 >
                                   {mirror ? "Single" : "Sync AUX + BT"}
                                 </button>
                               </div>
                               {mirror && (
                                 <div className="mt-1.5 flex items-center gap-2">
-                                  <span className="font-mono text-[8.5px] font-semibold text-[#ff4d29]">
+                                  <span className="font-mono text-[8.5px] font-semibold text-[var(--dock-accent)]">
                                     DELAY
                                   </span>
                                   <input
@@ -468,9 +773,10 @@ export default function DynamicIslandDemo() {
                                     max={350}
                                     value={delayMs}
                                     onChange={(e) => setDelayMs(Number(e.target.value))}
-                                    className="h-[2px] flex-1 cursor-pointer accent-[#ff4d29]"
+                                    className="h-[2px] flex-1 cursor-pointer"
+                                    style={{ accentColor: "var(--dock-accent)" }}
                                   />
-                                  <span className="w-11 text-right font-mono text-[9.5px] text-[#e4e3df] tabular-nums">
+                                  <span className="w-11 text-right font-mono text-[9.5px] text-[var(--dock-secondary)] tabular-nums">
                                     {delayMs} ms
                                   </span>
                                 </div>
@@ -480,7 +786,7 @@ export default function DynamicIslandDemo() {
                         )}
 
                         {audioTab === "mics" && (
-                          <div className="overflow-hidden rounded-[7px] border border-[#262629] bg-[#131315]">
+                          <div className="overflow-hidden rounded-[7px] border border-[var(--dock-border)] bg-[var(--dock-rack)]">
                             {[
                               { key: "bt" as const, title: "Bluetooth Mic", sub: "JBL Tune 720BT Hands-Free" },
                               { key: "laptop" as const, title: "Laptop Mic", sub: "Realtek Microphone Array" },
@@ -491,32 +797,39 @@ export default function DynamicIslandDemo() {
                                 <div
                                   key={m.key}
                                   className={`flex items-center justify-between px-2.5 py-2 ${
-                                    idx < 2 ? "border-b border-[#242427]" : ""
+                                    idx < 2 ? "border-b border-[var(--dock-divider)]" : ""
                                   }`}
                                   style={{
-                                    borderLeft: on ? "2px solid #ff4d29" : "2px solid #242427",
+                                    borderLeft: on
+                                      ? "2px solid var(--dock-accent)"
+                                      : "2px solid var(--dock-divider)",
                                   }}
                                 >
                                   <div className="flex items-center gap-2">
-                                    <span className="flex h-6 w-6 items-center justify-center rounded-[4px] border border-[#2d2d32] bg-[#1a1a1d] text-[#d4d3ce]">
+                                    <span className="flex h-6 w-6 items-center justify-center rounded-[4px] border border-[var(--dock-ctrl-border)] bg-[var(--dock-elevated)] text-[var(--dock-secondary)]">
                                       <Mic className="h-3 w-3" />
                                     </span>
                                     <div>
-                                      <p className="text-[11px] font-semibold text-[#f5f4f0]">{m.title}</p>
-                                      <p className="text-[9.5px] text-[#8e8d89]">{m.sub}</p>
+                                      <p className="text-[11px] font-semibold text-[var(--dock-text)]">{m.title}</p>
+                                      <p className="text-[9.5px] text-[var(--dock-muted)]">{m.sub}</p>
                                     </div>
                                   </div>
                                   <button
                                     onClick={() => setMicRoute(m.key)}
-                                    className={`relative h-[18px] w-[36px] rounded-[4px] border transition ${
-                                      on ? "border-[#ff6e50] bg-[#ff4d29]" : "border-[#333338] bg-[#1a1a1d]"
-                                    }`}
+                                    className="relative h-[18px] w-[36px] rounded-[4px] border transition"
+                                    style={{
+                                      borderColor: on ? "var(--dock-accent-border)" : "var(--dock-ctrl-border)",
+                                      backgroundColor: on ? "var(--dock-accent)" : "var(--dock-elevated)",
+                                    }}
                                     aria-label={`Use ${m.title}`}
                                   >
                                     <span
                                       className={`absolute top-[2px] h-3 w-3 rounded-[2.5px] transition-all ${
-                                        on ? "left-[19px] bg-[#0d0d0e]" : "left-[2px] bg-[#8e8d89]"
+                                        on ? "left-[19px]" : "left-[2px]"
                                       }`}
+                                      style={{
+                                        backgroundColor: on ? "var(--dock-accent-fg)" : "var(--dock-muted)",
+                                      }}
                                     />
                                   </button>
                                 </div>
@@ -526,10 +839,10 @@ export default function DynamicIslandDemo() {
                         )}
 
                         {audioTab === "apps" && (
-                          <div className="overflow-hidden rounded-[7px] border border-[#262629] bg-[#131315]">
-                            <div className="border-b border-[#242427] px-2.5 py-2">
+                          <div className="overflow-hidden rounded-[7px] border border-[var(--dock-border)] bg-[var(--dock-rack)]">
+                            <div className="border-b border-[var(--dock-divider)] px-2.5 py-2">
                               <div className="flex items-center justify-between gap-2">
-                                <span className="text-[10.8px] font-semibold text-[#f5f4f0]">
+                                <span className="text-[10.8px] font-semibold text-[var(--dock-text)]">
                                   Dual Split
                                 </span>
                                 <button
@@ -537,7 +850,7 @@ export default function DynamicIslandDemo() {
                                     setSpotifyOut("default");
                                     setDiscordOut("default");
                                   }}
-                                  className="rounded-[4px] border border-[#2e2e34] bg-[#19191c] px-2 py-0.5 text-[9px] text-[#e4e3df] hover:bg-[#242429]"
+                                  className="rounded-[4px] border border-[var(--dock-ctrl-border)] bg-[var(--dock-well)] px-2 py-0.5 text-[9px] text-[var(--dock-secondary)] hover:bg-[var(--dock-hover)]"
                                 >
                                   Reset
                                 </button>
@@ -547,23 +860,23 @@ export default function DynamicIslandDemo() {
                                   setSpotifyOut("aux");
                                   setDiscordOut("bt");
                                 }}
-                                className="mt-1.5 w-full rounded-[4px] border border-[#2e2e34] bg-[#19191c] py-1 text-[9.8px] font-semibold text-[#f5f4f0] hover:border-[#ff4d29]"
+                                className="mt-1.5 w-full rounded-[4px] border border-[var(--dock-ctrl-border)] bg-[var(--dock-well)] py-1 text-[9.8px] font-semibold text-[var(--dock-text)] hover:opacity-90"
                               >
                                 Split: Music to AUX + Calls to Bluetooth
                               </button>
                             </div>
 
-                            <div className="flex items-center justify-between gap-2 border-b border-[#242427] px-2.5 py-2">
+                            <div className="flex items-center justify-between gap-2 border-b border-[var(--dock-divider)] px-2.5 py-2">
                               <div className="min-w-0">
-                                <p className="text-[11px] font-semibold text-[#f5f4f0]">Spotify</p>
-                                <p className="truncate font-mono text-[8.8px] text-[#ff4d29]">
+                                <p className="text-[11px] font-semibold text-[var(--dock-text)]">Spotify</p>
+                                <p className="truncate font-mono text-[8.8px] text-[var(--dock-accent)]">
                                   OUT: {spotifyOut === "aux" ? "AUX (3.5mm)" : spotifyOut === "bt" ? "BT · JBL" : "DEFAULT"}
                                 </p>
                               </div>
                               <select
                                 value={spotifyOut}
                                 onChange={(e) => setSpotifyOut(e.target.value as "default" | "aux" | "bt")}
-                                className="rounded-[4px] border border-[#2c2c31] bg-[#141416] px-2 py-1 text-[10px] text-[#f5f4f0]"
+                                className="rounded-[4px] border border-[var(--dock-ctrl-border)] bg-[var(--dock-well)] px-2 py-1 text-[10px] text-[var(--dock-text)]"
                               >
                                 <option value="default">Default</option>
                                 <option value="aux">AUX (3.5mm)</option>
@@ -573,15 +886,15 @@ export default function DynamicIslandDemo() {
 
                             <div className="flex items-center justify-between gap-2 px-2.5 py-2">
                               <div className="min-w-0">
-                                <p className="text-[11px] font-semibold text-[#f5f4f0]">Discord</p>
-                                <p className="truncate font-mono text-[8.8px] text-[#8e8d89]">
+                                <p className="text-[11px] font-semibold text-[var(--dock-text)]">Discord</p>
+                                <p className="truncate font-mono text-[8.8px] text-[var(--dock-muted)]">
                                   CALL: {discordOut === "bt" ? "BT · JBL" : discordOut === "aux" ? "AUX (3.5mm)" : "DEFAULT"}
                                 </p>
                               </div>
                               <select
                                 value={discordOut}
                                 onChange={(e) => setDiscordOut(e.target.value as "default" | "aux" | "bt")}
-                                className="rounded-[4px] border border-[#2c2c31] bg-[#141416] px-2 py-1 text-[10px] text-[#f5f4f0]"
+                                className="rounded-[4px] border border-[var(--dock-ctrl-border)] bg-[var(--dock-well)] px-2 py-1 text-[10px] text-[var(--dock-text)]"
                               >
                                 <option value="default">Default</option>
                                 <option value="bt">BT · JBL Tune</option>
@@ -594,64 +907,68 @@ export default function DynamicIslandDemo() {
                     )}
 
                     {page === 1 && (
-                      <div className="overflow-hidden rounded-[7px] border border-[#262629] bg-[#131315] p-2.5">
+                      <div className="overflow-hidden rounded-[7px] border border-[var(--dock-border)] bg-[var(--dock-rack)] p-2.5">
                         <div className="mb-2.5 flex items-center justify-between gap-2">
-                          <div className="grid flex-1 grid-cols-2 gap-0.5 rounded-[5px] border border-[#262629] bg-[#18181b] p-0.5">
+                          <div className="grid flex-1 grid-cols-2 gap-0.5 rounded-[5px] border border-[var(--dock-border)] bg-[var(--dock-elevated)] p-0.5">
                             <button
                               onClick={() => setMusicProvider("spotify")}
                               className={`h-5 rounded-[3px] text-[9.8px] font-semibold transition ${
                                 musicProvider === "spotify"
-                                  ? "bg-[#27272c] text-[#f5f4f0]"
-                                  : "text-[#8e8d89] hover:text-[#f5f4f0]"
+                                  ? "bg-[var(--dock-seg-active)] text-[var(--dock-text)]"
+                                  : "text-[var(--dock-muted)] hover:text-[var(--dock-text)]"
                               }`}
                             >
                               Spotify
                             </button>
                             <button
                               onClick={() => setMusicProvider("ytmusic")}
-                              className={`h-5 rounded-[3px] text-[9.8px] font-semibold transition ${
+                              className="h-5 rounded-[3px] text-[9.8px] font-semibold transition"
+                              style={
                                 musicProvider === "ytmusic"
-                                  ? "bg-[#ff4d29] text-[#0d0d0e]"
-                                  : "text-[#8e8d89] hover:text-[#f5f4f0]"
-                              }`}
+                                  ? { backgroundColor: "var(--dock-accent)", color: "var(--dock-accent-fg)" }
+                                  : { color: "var(--dock-muted)" }
+                              }
                             >
                               YT Music
                             </button>
                           </div>
                           <button
                             onClick={() => setSpotifyInTray((v) => !v)}
-                            className="rounded-[4px] border border-[#2e2e34] bg-[#19191c] px-2 py-0.5 text-[9px] font-semibold text-[#f5f4f0]"
+                            className="rounded-[4px] border border-[var(--dock-ctrl-border)] bg-[var(--dock-well)] px-2 py-0.5 text-[9px] font-semibold text-[var(--dock-text)]"
                           >
                             {spotifyInTray ? "Show" : "Hide"}
                           </button>
                         </div>
 
                         <div className="mb-2.5 flex items-center gap-3">
-                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[5px] border border-[#2e2e33] bg-[#1a1a1d] font-mono text-base text-[#f5f4f0]">
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[5px] border border-[var(--dock-ctrl-border)] bg-[var(--dock-elevated)] font-mono text-base text-[var(--dock-text)]">
                             ♪
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="font-mono text-[8.8px] uppercase text-[#ff4d29]">
+                            <p className="font-mono text-[8.8px] uppercase text-[var(--dock-accent)]">
                               {musicProvider === "spotify" ? "SPOTIFY" : "YT MUSIC"} ·{" "}
                               {playing ? "PLAYING" : "PAUSED"}
                             </p>
-                            <p className="truncate text-[12.5px] font-bold text-[#f5f4f0]">
+                            <p className="truncate text-[12.5px] font-bold text-[var(--dock-text)]">
                               {musicProvider === "spotify" ? "Teardrop" : "Midnight City"}
                             </p>
-                            <p className="truncate text-[10px] text-[#8e8d89]">
+                            <p className="truncate text-[10px] text-[var(--dock-muted)]">
                               {musicProvider === "spotify" ? "Massive Attack" : "M83"} ·{" "}
                               {spotifyInTray ? "Hidden Tray" : "Taskbar"}
                             </p>
                           </div>
                         </div>
 
-                        <div className="h-[3px] w-full overflow-hidden rounded-[1px] bg-[#252529]">
+                        <div className="h-[3px] w-full overflow-hidden rounded-[1px] bg-[var(--dock-track)]">
                           <div
-                            className="h-full bg-[#ff4d29] transition-all duration-500"
-                            style={{ width: `${(sec / totalSec) * 100}%` }}
+                            className="h-full transition-all duration-500"
+                            style={{
+                              width: `${(sec / totalSec) * 100}%`,
+                              backgroundColor: "var(--dock-accent)",
+                            }}
                           />
                         </div>
-                        <div className="mt-1 flex justify-between font-mono text-[9px] text-[#8e8d89] tabular-nums">
+                        <div className="mt-1 flex justify-between font-mono text-[9px] text-[var(--dock-muted)] tabular-nums">
                           <span>{fmt(sec)}</span>
                           <span>{fmt(totalSec)}</span>
                         </div>
@@ -659,36 +976,46 @@ export default function DynamicIslandDemo() {
                         <div className="relative mt-2.5 flex items-center justify-center gap-2.5">
                           <button
                             onClick={() => setSec(0)}
-                            className="flex h-8 w-8 items-center justify-center rounded-[5px] border border-[#2e2e34] bg-[#19191c] text-[#e4e3df] hover:bg-[#242429]"
+                            className="flex h-8 w-8 items-center justify-center rounded-[5px] border border-[var(--dock-ctrl-border)] bg-[var(--dock-well)] text-[var(--dock-secondary)] hover:bg-[var(--dock-hover)]"
                           >
                             <SkipBack className="h-3.5 w-3.5" />
                           </button>
                           <button
                             onClick={() => setPlaying((p) => !p)}
-                            className="flex h-9 w-10 items-center justify-center rounded-[5px] bg-[#f5f4f0] text-[#0d0d0e]"
+                            className="flex h-9 w-10 items-center justify-center rounded-[5px]"
+                            style={{ backgroundColor: "var(--dock-play-bg)", color: "var(--dock-play-fg)" }}
                           >
                             {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                           </button>
                           <button
                             onClick={() => setSec(140)}
-                            className="flex h-8 w-8 items-center justify-center rounded-[5px] border border-[#2e2e34] bg-[#19191c] text-[#e4e3df] hover:bg-[#242429]"
+                            className="flex h-8 w-8 items-center justify-center rounded-[5px] border border-[var(--dock-ctrl-border)] bg-[var(--dock-well)] text-[var(--dock-secondary)] hover:bg-[var(--dock-hover)]"
                           >
                             <SkipForward className="h-3.5 w-3.5" />
                           </button>
                           <button
                             onClick={() => setShowLyrics((v) => !v)}
-                            className={`absolute right-0 rounded-[4px] border px-2.5 py-1 text-[9.2px] font-semibold transition ${
+                            className="absolute right-0 rounded-[4px] border px-2.5 py-1 text-[9.2px] font-semibold transition"
+                            style={
                               showLyrics
-                                ? "border-[#ff4d29] bg-[#2d1512] text-[#ff4d29]"
-                                : "border-[#2e2e34] bg-[#19191c] text-[#f5f4f0]"
-                            }`}
+                                ? {
+                                    borderColor: "var(--dock-accent)",
+                                    backgroundColor: "var(--dock-badge-bg)",
+                                    color: "var(--dock-accent)",
+                                  }
+                                : {
+                                    borderColor: "var(--dock-ctrl-border)",
+                                    backgroundColor: "var(--dock-well)",
+                                    color: "var(--dock-text)",
+                                  }
+                            }
                           >
                             Lyrics
                           </button>
                         </div>
 
                         {showLyrics && (
-                          <div className="mt-2.5 space-y-1 rounded-[5px] border border-[#262629] bg-[#0d0d0e] px-2.5 py-2 text-center">
+                          <div className="mt-2.5 space-y-1 rounded-[5px] border border-[var(--dock-border)] bg-[var(--dock-deep-well)] px-2.5 py-2 text-center">
                             {lyricsLines.map((line, idx) => {
                               const nextT = lyricsLines[idx + 1]?.t ?? 9999;
                               const active = sec >= line.t && sec < nextT;
@@ -696,7 +1023,7 @@ export default function DynamicIslandDemo() {
                                 <p
                                   key={line.t}
                                   className={`text-[10.2px] transition ${
-                                    active ? "font-semibold text-[#ff4d29]" : "text-[#7a7975]"
+                                    active ? "font-semibold text-[var(--dock-accent)]" : "text-[var(--dock-muted)]"
                                   }`}
                                 >
                                   {line.text}
@@ -709,21 +1036,21 @@ export default function DynamicIslandDemo() {
                     )}
 
                     {page === 2 && (
-                      <div className="overflow-hidden rounded-[7px] border border-[#262629] bg-[#131315] py-4">
+                      <div className="overflow-hidden rounded-[7px] border border-[var(--dock-border)] bg-[var(--dock-rack)] py-4">
                         <div className="flex items-center justify-around">
                           {[
-                            { label: "LAPTOP", pct: 92, col: "#f5f4f0" },
-                            { label: "JBL TUNE", pct: 90, col: "#ff4d29" },
-                            { label: "IDLE CPU", pct: 0, col: "#8e8d89" },
+                            { label: "LAPTOP", pct: 92, col: "var(--dock-text)" },
+                            { label: "JBL TUNE", pct: 90, col: "var(--dock-accent)" },
+                            { label: "IDLE CPU", pct: 0, col: "var(--dock-muted)" },
                           ].map((g) => (
                             <div key={g.label} className="flex flex-col items-center">
                               <div
-                                className="flex h-12 w-12 items-center justify-center rounded-full border-[3.5px] bg-[#141416] font-mono text-[11px] font-bold text-[#f5f4f0] tabular-nums"
+                                className="flex h-12 w-12 items-center justify-center rounded-full border-[3.5px] bg-[var(--dock-well)] font-mono text-[11px] font-bold text-[var(--dock-text)] tabular-nums"
                                 style={{ borderColor: g.col }}
                               >
                                 {g.pct}%
                               </div>
-                              <span className="mt-1.5 font-mono text-[9px] text-[#8e8d89]">
+                              <span className="mt-1.5 font-mono text-[9px] text-[var(--dock-muted)]">
                                 {g.label}
                               </span>
                             </div>
@@ -747,7 +1074,7 @@ export default function DynamicIslandDemo() {
                 : "Resting top bar (~0% idle CPU) — hover or click to reveal"
               : stage === "pill"
               ? "Click pill to expand rack · drag or arrows switch Audio / Media / Power"
-              : "Click switches or tabs inside the hardware rack"}
+              : "Click switches or tabs inside the hardware rack · try Finish & Signal presets above"}
           </span>
           <div className="flex items-center gap-1 rounded-[4px] border border-[#c8c4ba] bg-[#f3f2ee] p-0.5 font-mono text-[10.5px]">
             {(["rest", "pill", "expanded"] as Stage[]).map((s) => (

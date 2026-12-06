@@ -33,8 +33,8 @@
         <!-- Tactile Rack Card / Divider Well -->
         <Style x:Key="GlassCardStyle" TargetType="Border">
             <Setter Property="CornerRadius" Value="7"/>
-            <Setter Property="Background" Value="#131315"/>
-            <Setter Property="BorderBrush" Value="#262629"/>
+            <Setter Property="Background" Value="{DynamicResource BrushRack}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushBorder}"/>
             <Setter Property="BorderThickness" Value="1"/>
         </Style>
 
@@ -42,7 +42,7 @@
         <Style x:Key="IslandNavPillBtnStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Foreground" Value="#8E8D89"/>
+            <Setter Property="Foreground" Value="{DynamicResource BrushTextMuted}"/>
             <Setter Property="FontSize" Value="11"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Height" Value="24"/>
@@ -70,6 +70,7 @@
                 Margin="0,2,0,18"
                 CornerRadius="7"
                 BorderThickness="0"
+                BorderBrush="{DynamicResource BrushChassisBorder}"
                 ClipToBounds="True"
                 Background="#02000000"
                 RenderTransformOrigin="0.5,0"
@@ -86,13 +87,10 @@
                     <TranslateTransform x:Name="IslandTranslate" Y="0"/>
                 </TransformGroup>
             </Border.RenderTransform>
-            <Border.BorderBrush>
-                <SolidColorBrush Color="#2C2C31"/>
-            </Border.BorderBrush>
 
             <Grid x:Name="IslandContentGrid" SizeChanged="IslandContentGrid_SizeChanged">
-                <!-- Anodized Matte #0D0D0E Hardware Chassis Surface -->
-                <Border x:Name="GlassSurface" CornerRadius="10" Opacity="0" IsHitTestVisible="False" Background="#FA0D0D0E"/>
+                <!-- Dynamic Hardware Chassis Surface -->
+                <Border x:Name="GlassSurface" CornerRadius="10" Opacity="0" IsHitTestVisible="False" Background="{DynamicResource BrushChassis}"/>
 
                 <!-- Neutralized Fake Glare & Ambient Tint Layers (Preserved for Spring Animations) -->
                 <Border x:Name="GlassSheen" CornerRadius="10" Opacity="0" IsHitTestVisible="False" Background="Transparent"/>
@@ -104,7 +102,7 @@
                 </Border>
 
                 <!-- Top Machined Chamfer Rim -->
-                <Border x:Name="TopSpecularSheen" Height="1" VerticalAlignment="Top" Opacity="0" IsHitTestVisible="False" Background="#1CFFFFFF"/>
+                <Border x:Name="TopSpecularSheen" Height="1" VerticalAlignment="Top" Opacity="0" IsHitTestVisible="False" Background="{DynamicResource BrushTopSheen}"/>
 
                 <!-- STATE 0: RESTING AUDIO-REACTIVE TOP BAR -->
                 <Grid x:Name="ThinLineView" VerticalAlignment="Top" Height="14" Cursor="Hand" Visibility="Visible">
@@ -114,8 +112,8 @@
                             HorizontalAlignment="Center"
                             VerticalAlignment="Top"
                             Margin="0,1,0,0"
-                            Background="#EE0D0D0E"
-                            BorderBrush="#66323238"
+                            Background="{DynamicResource BrushThinLineShell}"
+                            BorderBrush="{DynamicResource BrushThinLineHalo}"
                             BorderThickness="0.75">
                         <Grid Width="136" Height="4.5" ClipToBounds="True">
                             <Border x:Name="ThinLineBar"
@@ -184,13 +182,13 @@
                             </Grid.ColumnDefinitions>
 
                             <Grid Margin="0,0,7,0" VerticalAlignment="Center">
-                                <Border x:Name="PillAudioBadge" Width="22" Height="22" CornerRadius="5" Background="#17171A" BorderBrush="#2E2E33" BorderThickness="1">
-                                    <Path x:Name="PillAudioIconPath" Data="{StaticResource IconHeadphones}" Fill="#F5F4F0" Width="11" Height="11" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Border x:Name="PillAudioBadge" Width="22" Height="22" CornerRadius="5" Background="{DynamicResource BrushWell}" BorderBrush="{DynamicResource BrushControlBorder}" BorderThickness="1">
+                                    <Path x:Name="PillAudioIconPath" Data="{StaticResource IconHeadphones}" Fill="{DynamicResource BrushTextPrimary}" Width="11" Height="11" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <Border x:Name="PillBeaconDot"
                                         Width="5" Height="5"
                                         CornerRadius="1.5"
-                                        Background="#FF4D29"
+                                        Background="{DynamicResource BrushAccent}"
                                         HorizontalAlignment="Right"
                                         VerticalAlignment="Bottom"
                                         Margin="0,0,-1,-1"
@@ -202,18 +200,18 @@
                             </Grid>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock x:Name="PillRouteText" Text="AUX" FontSize="11.2" FontWeight="SemiBold" Foreground="#F5F4F0" TextTrimming="CharacterEllipsis" MaxWidth="128"/>
-                                <TextBlock x:Name="PillMicBadge" Text="MIC READY" FontSize="8.8" Foreground="#8E8D89" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="PillRouteText" Text="AUX" FontSize="11.2" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" TextTrimming="CharacterEllipsis" MaxWidth="128"/>
+                                <TextBlock x:Name="PillMicBadge" Text="MIC READY" FontSize="8.8" Foreground="{DynamicResource BrushTextMuted}" TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
 
                             <StackPanel x:Name="CompactPillEqPanel" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,2,0">
-                                <Border x:Name="EqWrap1" Width="2.5" Height="12" CornerRadius="1" Background="#E4E3DF" Margin="0,0,2.5,0" RenderTransformOrigin="0.5,1">
+                                <Border x:Name="EqWrap1" Width="2.5" Height="12" CornerRadius="1" Background="{DynamicResource BrushTextSecondary}" Margin="0,0,2.5,0" RenderTransformOrigin="0.5,1">
                                     <Border.RenderTransform><ScaleTransform x:Name="EqBar1" ScaleX="1" ScaleY="0.25"/></Border.RenderTransform>
                                 </Border>
-                                <Border x:Name="EqWrap2" Width="2.5" Height="12" CornerRadius="1" Background="#F5F4F0" Margin="0,0,2.5,0" RenderTransformOrigin="0.5,1">
+                                <Border x:Name="EqWrap2" Width="2.5" Height="12" CornerRadius="1" Background="{DynamicResource BrushTextPrimary}" Margin="0,0,2.5,0" RenderTransformOrigin="0.5,1">
                                     <Border.RenderTransform><ScaleTransform x:Name="EqBar2" ScaleX="1" ScaleY="0.4"/></Border.RenderTransform>
                                 </Border>
-                                <Border x:Name="EqWrap3" Width="2.5" Height="12" CornerRadius="1" Background="#FF4D29" RenderTransformOrigin="0.5,1">
+                                <Border x:Name="EqWrap3" Width="2.5" Height="12" CornerRadius="1" Background="{DynamicResource BrushAccent}" RenderTransformOrigin="0.5,1">
                                     <Border.RenderTransform><ScaleTransform x:Name="EqBar3" ScaleX="1" ScaleY="0.25"/></Border.RenderTransform>
                                 </Border>
                             </StackPanel>
@@ -232,16 +230,16 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
 
-                                <Border Width="22" Height="22" CornerRadius="4" Background="#17171A" BorderBrush="#2E2E33" BorderThickness="1" ClipToBounds="True" Margin="0,0,7,0">
+                                <Border Width="22" Height="22" CornerRadius="4" Background="{DynamicResource BrushWell}" BorderBrush="{DynamicResource BrushControlBorder}" BorderThickness="1" ClipToBounds="True" Margin="0,0,7,0">
                                     <Grid>
-                                        <Path x:Name="PillMediaFallbackIcon" Data="{StaticResource IconMusic}" Fill="#F5F4F0" Width="11" Height="11" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <Path x:Name="PillMediaFallbackIcon" Data="{StaticResource IconMusic}" Fill="{DynamicResource BrushTextPrimary}" Width="11" Height="11" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         <Image x:Name="PillMediaArt" Stretch="UniformToFill" Visibility="Collapsed"/>
                                     </Grid>
                                 </Border>
 
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock x:Name="PillMediaTitle" Text="Nothing Playing" FontSize="11" FontWeight="SemiBold" Foreground="#F5F4F0" TextTrimming="CharacterEllipsis" MaxWidth="136"/>
-                                    <TextBlock x:Name="PillMediaArtist" Text="Spotify / Media" FontSize="9" Foreground="#8E8D89" TextTrimming="CharacterEllipsis" MaxWidth="136"/>
+                                    <TextBlock x:Name="PillMediaTitle" Text="Nothing Playing" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" TextTrimming="CharacterEllipsis" MaxWidth="136"/>
+                                    <TextBlock x:Name="PillMediaArtist" Text="Spotify / Media" FontSize="9" Foreground="{DynamicResource BrushTextMuted}" TextTrimming="CharacterEllipsis" MaxWidth="136"/>
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,2,0">
@@ -260,13 +258,13 @@
                                             Width="22" Height="20"
                                             Padding="0"
                                             Click="MediaPlayPauseBtn_Click">
-                                        <Path x:Name="PillPlayIcon" Data="{StaticResource IconPlay}" Fill="#F5F4F0" Width="9" Height="9" Stretch="Uniform"/>
+                                        <Path x:Name="PillPlayIcon" Data="{StaticResource IconPlay}" Fill="{DynamicResource BrushTextPrimary}" Width="9" Height="9" Stretch="Uniform"/>
                                     </Button>
                                 </StackPanel>
                             </Grid>
 
-                            <Border Grid.Row="1" Height="2" CornerRadius="1" Background="#242428" Margin="0,2,2,0" ClipToBounds="True">
-                                <Border x:Name="PillMediaProgressFill" Background="#FF4D29" CornerRadius="1" RenderTransformOrigin="0,0.5">
+                            <Border Grid.Row="1" Height="2" CornerRadius="1" Background="{DynamicResource BrushTrackBg}" Margin="0,2,2,0" ClipToBounds="True">
+                                <Border x:Name="PillMediaProgressFill" Background="{DynamicResource BrushAccent}" CornerRadius="1" RenderTransformOrigin="0,0.5">
                                     <Border.RenderTransform>
                                         <ScaleTransform x:Name="PillMediaProgressScale" ScaleX="0" ScaleY="1"/>
                                     </Border.RenderTransform>
@@ -282,8 +280,8 @@
                                                         RingThickness="2.4"
                                                         CompactMode="True"
                                                         GlyphData="{StaticResource IconLaptop}"
-                                                        RingBrush="#F5F4F0"/>
-                                <TextBlock x:Name="PillLaptopPctText" Text="--%" FontSize="11" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular" Foreground="#F5F4F0" VerticalAlignment="Center" Margin="5,0,10,0"/>
+                                                        RingBrush="{DynamicResource BrushTextPrimary}"/>
+                                <TextBlock x:Name="PillLaptopPctText" Text="--%" FontSize="11" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource BrushTextPrimary}" VerticalAlignment="Center" Margin="5,0,10,0"/>
 
                                 <StackPanel x:Name="PillBtRingGroup" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
                                     <controls:CircularGauge x:Name="PillBtRing"
@@ -291,8 +289,8 @@
                                                             RingThickness="2.4"
                                                             CompactMode="True"
                                                             GlyphData="{StaticResource IconHeadphones}"
-                                                            RingBrush="#FF4D29"/>
-                                    <TextBlock x:Name="PillBtPctText" Text="--%" FontSize="11" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular" Foreground="#E4E3DF" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                                                            RingBrush="{DynamicResource BrushAccent}"/>
+                                    <TextBlock x:Name="PillBtPctText" Text="--%" FontSize="11" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center" Margin="5,0,0,0"/>
                                 </StackPanel>
                             </StackPanel>
                         </Grid>
@@ -301,9 +299,9 @@
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                         <!-- Mini Page Stepper Dots -->
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="2,0,3,0">
-                            <Rectangle x:Name="PillDot0" Width="4" Height="4" RadiusX="1" RadiusY="1" Fill="#F5F4F0" Margin="1.5,0"/>
-                            <Rectangle x:Name="PillDot1" Width="4" Height="4" RadiusX="1" RadiusY="1" Fill="#3A3A40" Margin="1.5,0"/>
-                            <Rectangle x:Name="PillDot2" Width="4" Height="4" RadiusX="1" RadiusY="1" Fill="#3A3A40" Margin="1.5,0"/>
+                            <Rectangle x:Name="PillDot0" Width="4" Height="4" RadiusX="1" RadiusY="1" Fill="{DynamicResource BrushTextPrimary}" Margin="1.5,0"/>
+                            <Rectangle x:Name="PillDot1" Width="4" Height="4" RadiusX="1" RadiusY="1" Fill="{DynamicResource BrushStepIdle}" Margin="1.5,0"/>
+                            <Rectangle x:Name="PillDot2" Width="4" Height="4" RadiusX="1" RadiusY="1" Fill="{DynamicResource BrushStepIdle}" Margin="1.5,0"/>
                         </StackPanel>
                         <Button Style="{StaticResource IconButtonStyle}"
                                 Width="18" Height="22"
@@ -334,21 +332,21 @@
                             <Border x:Name="HeaderIconCircle"
                                     Width="24" Height="24"
                                     CornerRadius="5"
-                                    Background="#18181B"
-                                    BorderBrush="#2E2E34"
+                                    Background="{DynamicResource BrushWell}"
+                                    BorderBrush="{DynamicResource BrushControlBorder}"
                                     BorderThickness="1"
                                     Margin="0,0,8,0">
                                 <Path x:Name="HeaderIconPath"
                                       Data="{StaticResource IconHeadphones}"
-                                      Fill="#F5F4F0"
+                                      Fill="{DynamicResource BrushTextPrimary}"
                                       Width="11" Height="11"
                                       Stretch="Uniform"
                                       HorizontalAlignment="Center"
                                       VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock x:Name="IslandTitleText" Text="Audio Dock" FontSize="12.5" FontWeight="Bold" Foreground="#F5F4F0"/>
-                                <TextBlock x:Name="HeaderSubtitle" Text="Checking audio routing..." FontSize="9.5" Foreground="#8E8D89" TextTrimming="CharacterEllipsis" MaxWidth="168"/>
+                                <TextBlock x:Name="IslandTitleText" Text="Audio Dock" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                <TextBlock x:Name="HeaderSubtitle" Text="Checking audio routing..." FontSize="9.5" Foreground="{DynamicResource BrushTextMuted}" TextTrimming="CharacterEllipsis" MaxWidth="168"/>
                             </StackPanel>
                         </StackPanel>
 
@@ -387,8 +385,8 @@
                     <!-- Segmented 3-Mode Bay Switcher -->
                     <Border x:Name="IslandSwitcherStrip"
                             CornerRadius="6"
-                            Background="#141416"
-                            BorderBrush="#262629"
+                            Background="{DynamicResource BrushWell}"
+                            BorderBrush="{DynamicResource BrushBorder}"
                             BorderThickness="1"
                             Padding="2"
                             Margin="0,0,0,7">
@@ -402,8 +400,8 @@
                             <Border x:Name="IslandNavIndicator"
                                     Grid.Column="0"
                                     CornerRadius="4"
-                                    Background="#25252A"
-                                    BorderBrush="#3A3A40"
+                                    Background="{DynamicResource BrushSegmentActive}"
+                                    BorderBrush="{DynamicResource BrushSegmentActiveBorder}"
                                     BorderThickness="1"
                                     Height="22">
                                 <Border.RenderTransform>
@@ -411,7 +409,7 @@
                                 </Border.RenderTransform>
                             </Border>
 
-                            <Button x:Name="NavAudioBtn" Grid.Column="0" Style="{StaticResource IslandNavPillBtnStyle}" Foreground="#F5F4F0" Click="NavAudioBtn_Click">
+                            <Button x:Name="NavAudioBtn" Grid.Column="0" Style="{StaticResource IslandNavPillBtnStyle}" Foreground="{DynamicResource BrushTextPrimary}" Click="NavAudioBtn_Click">
                                 <StackPanel Orientation="Horizontal">
                                     <Path Data="{StaticResource IconHeadphones}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="11" Height="11" Stretch="Uniform" Margin="0,0,5,0" VerticalAlignment="Center"/>
                                     <TextBlock Text="Audio" VerticalAlignment="Center"/>
@@ -442,7 +440,7 @@
                         <StackPanel x:Name="AudioIslandPage" Visibility="Visible">
                             <!-- One-click update bar (shown only when newer release exists) -->
                             <Border x:Name="UpdatePill" Visibility="Collapsed" CornerRadius="6" Margin="0,0,0,6" Padding="9,6"
-                                    Background="#18181B" BorderBrush="#FF4D29" BorderThickness="1">
+                                    Background="{DynamicResource BrushRack}" BorderBrush="{DynamicResource BrushAccent}" BorderThickness="1">
                                 <StackPanel>
                                     <Grid>
                                         <Grid.ColumnDefinitions>
@@ -450,21 +448,21 @@
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock x:Name="UpdatePillTitle" Text="Update available" FontSize="11" FontWeight="SemiBold" Foreground="#F5F4F0" TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock x:Name="UpdatePillSub" Text="" FontSize="9.2" Foreground="#8E8D89" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock x:Name="UpdatePillTitle" Text="Update available" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock x:Name="UpdatePillSub" Text="" FontSize="9.2" Foreground="{DynamicResource BrushTextMuted}" TextTrimming="CharacterEllipsis"/>
                                         </StackPanel>
-                                        <Button x:Name="UpdateNowBtn" Grid.Column="1" Content="Update" FontSize="10" FontWeight="SemiBold" Padding="10,3" Background="#FF4D29" BorderBrush="#FF6E50" Foreground="#0D0D0E" Style="{StaticResource GlassActionButtonStyle}" Click="UpdateNowBtn_Click"/>
+                                        <Button x:Name="UpdateNowBtn" Grid.Column="1" Content="Update" FontSize="10" FontWeight="SemiBold" Padding="10,3" Background="{DynamicResource BrushAccent}" BorderBrush="{DynamicResource BrushAccentBorder}" Foreground="{DynamicResource BrushAccentOnText}" Style="{StaticResource GlassActionButtonStyle}" Click="UpdateNowBtn_Click"/>
                                     </Grid>
-                                    <Border x:Name="UpdateProgressTrack" Visibility="Collapsed" Height="3" CornerRadius="1" Background="#262629" Margin="0,6,0,0" ClipToBounds="True">
-                                        <Border x:Name="UpdateProgressFill" CornerRadius="1" Background="#FF4D29" HorizontalAlignment="Left" Width="0"/>
+                                    <Border x:Name="UpdateProgressTrack" Visibility="Collapsed" Height="3" CornerRadius="1" Background="{DynamicResource BrushTrackBg}" Margin="0,6,0,0" ClipToBounds="True">
+                                        <Border x:Name="UpdateProgressFill" CornerRadius="1" Background="{DynamicResource BrushAccent}" HorizontalAlignment="Left" Width="0"/>
                                     </Border>
                                 </StackPanel>
                             </Border>
 
                             <!-- Outputs | Microphones | Apps Sub-Tabs -->
                             <Border CornerRadius="6"
-                                    Background="#141416"
-                                    BorderBrush="#262629"
+                                    Background="{DynamicResource BrushWell}"
+                                    BorderBrush="{DynamicResource BrushBorder}"
                                     BorderThickness="1"
                                     Padding="2"
                                     Margin="0,0,0,6">
@@ -475,13 +473,13 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
 
-                                    <Border x:Name="TabIndicator" Grid.Column="0" CornerRadius="4" Height="21" Background="#25252A" BorderBrush="#3A3A40" BorderThickness="1">
+                                    <Border x:Name="TabIndicator" Grid.Column="0" CornerRadius="4" Height="21" Background="{DynamicResource BrushSegmentActive}" BorderBrush="{DynamicResource BrushSegmentActiveBorder}" BorderThickness="1">
                                         <Border.RenderTransform>
                                             <TranslateTransform x:Name="TabIndicatorSlide" X="0"/>
                                         </Border.RenderTransform>
                                     </Border>
 
-                                    <Button x:Name="OutputTabBtn" Grid.Column="0" Height="21" FontSize="10.5" Style="{StaticResource SegmentTabButtonStyle}" Foreground="#F5F4F0" Content="Outputs" Click="OutputTabBtn_Click"/>
+                                    <Button x:Name="OutputTabBtn" Grid.Column="0" Height="21" FontSize="10.5" Style="{StaticResource SegmentTabButtonStyle}" Foreground="{DynamicResource BrushTextPrimary}" Content="Outputs" Click="OutputTabBtn_Click"/>
                                     <Button x:Name="MicTabBtn" Grid.Column="1" Height="21" FontSize="10.5" Style="{StaticResource SegmentTabButtonStyle}" Content="Microphones" Click="MicTabBtn_Click"/>
                                     <Button x:Name="AppsTabBtn" Grid.Column="2" Height="21" FontSize="10.5" Style="{StaticResource SegmentTabButtonStyle}" Content="Apps" Click="AppsTabBtn_Click"/>
                                 </Grid>
@@ -493,10 +491,10 @@
                                     <TranslateTransform x:Name="OutputsPanelSlide" X="0"/>
                                 </StackPanel.RenderTransform>
 
-                                <Border CornerRadius="7" Background="#131315" BorderBrush="#262629" BorderThickness="1" Margin="0,0,0,6">
+                                <Border CornerRadius="7" Background="{DynamicResource BrushRack}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" Margin="0,0,0,6">
                                     <StackPanel>
                                         <!-- CH 01: AUX / Wired -->
-                                        <Border x:Name="AuxCard" Background="Transparent" BorderBrush="#242427" BorderThickness="2,0,0,1" Padding="8,7">
+                                        <Border x:Name="AuxCard" Background="Transparent" BorderBrush="{DynamicResource BrushDivider}" BorderThickness="2,0,0,1" Padding="8,7">
                                             <StackPanel>
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
@@ -505,19 +503,19 @@
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
 
-                                                    <Border Width="26" Height="26" CornerRadius="5" Background="#1A1A1D" BorderBrush="#2D2D32" BorderThickness="1" Margin="0,0,8,0">
-                                                        <Path Data="{StaticResource IconHeadphones}" Fill="#D4D3CE" Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <Border Width="26" Height="26" CornerRadius="5" Background="{DynamicResource BrushElevated}" BorderBrush="{DynamicResource BrushControlBorder}" BorderThickness="1" Margin="0,0,8,0">
+                                                        <Path Data="{StaticResource IconHeadphones}" Fill="{DynamicResource BrushTextSecondary}" Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </Border>
 
                                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                         <StackPanel Orientation="Horizontal">
-                                                            <TextBlock Text="AUX" FontSize="11.5" FontWeight="SemiBold" Foreground="#F5F4F0"/>
-                                                            <Border x:Name="AuxBadge" CornerRadius="3" Padding="4,1" Margin="6,0,0,0" Background="#2D1512" BorderBrush="#66FF4D29" BorderThickness="1" Visibility="Collapsed">
-                                                                <TextBlock x:Name="AuxBadgeText" Text="ON" FontSize="8" FontWeight="Bold" Foreground="#FF4D29"/>
+                                                            <TextBlock Text="AUX" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                                            <Border x:Name="AuxBadge" CornerRadius="3" Padding="4,1" Margin="6,0,0,0" Background="{DynamicResource BrushAccentBadgeBg}" BorderBrush="{DynamicResource BrushAccentBadgeBorder}" BorderThickness="1" Visibility="Collapsed">
+                                                                <TextBlock x:Name="AuxBadgeText" Text="ON" FontSize="8" FontWeight="Bold" Foreground="{DynamicResource BrushAccent}"/>
                                                             </Border>
-                                                            <TextBlock x:Name="AuxStatusText" Text="Plug 3.5mm" FontSize="9" Foreground="#8E8D89" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                            <TextBlock x:Name="AuxStatusText" Text="Plug 3.5mm" FontSize="9" Foreground="{DynamicResource BrushTextMuted}" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                                         </StackPanel>
-                                                        <TextBlock x:Name="AuxDeviceName" Text="No AUX device" FontSize="10" Foreground="#B5B4AF" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock x:Name="AuxDeviceName" Text="No AUX device" FontSize="10" Foreground="{DynamicResource BrushTextSecondary}" TextTrimming="CharacterEllipsis"/>
                                                     </StackPanel>
 
                                                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
@@ -532,13 +530,13 @@
                                                         <ColumnDefinition Width="*"/>
                                                         <ColumnDefinition Width="32"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <TextBlock Text="VOL" FontSize="8.8" FontWeight="SemiBold" Foreground="#8E8D89" VerticalAlignment="Center" Margin="2,0,5,0"/>
-                                                    <Slider x:Name="AuxVolumeSlider" Grid.Column="1" Margin="2,0,5,0" Foreground="#F5F4F0" Style="{StaticResource FancySliderStyle}" ValueChanged="AuxVolumeSlider_ValueChanged"/>
-                                                    <TextBlock x:Name="AuxVolumeLabel" Grid.Column="2" Text="0%" FontSize="10" Typography.NumeralAlignment="Tabular" Foreground="#E4E3DF" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                                                    <TextBlock Text="VOL" FontSize="8.8" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center" Margin="2,0,5,0"/>
+                                                    <Slider x:Name="AuxVolumeSlider" Grid.Column="1" Margin="2,0,5,0" Foreground="{DynamicResource BrushTextPrimary}" Style="{StaticResource FancySliderStyle}" ValueChanged="AuxVolumeSlider_ValueChanged"/>
+                                                    <TextBlock x:Name="AuxVolumeLabel" Grid.Column="2" Text="0%" FontSize="10" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
                                                 </Grid>
 
-                                                <Border x:Name="AuxMeterTrack" Height="2" CornerRadius="1" Background="#252529" Margin="0,4,0,0" Visibility="Collapsed">
-                                                    <Border Height="2" CornerRadius="1" Background="#F5F4F0" HorizontalAlignment="Stretch" RenderTransformOrigin="0,0.5">
+                                                <Border x:Name="AuxMeterTrack" Height="2" CornerRadius="1" Background="{DynamicResource BrushTrackBg}" Margin="0,4,0,0" Visibility="Collapsed">
+                                                    <Border Height="2" CornerRadius="1" Background="{DynamicResource BrushTextPrimary}" HorizontalAlignment="Stretch" RenderTransformOrigin="0,0.5">
                                                         <Border.RenderTransform><ScaleTransform x:Name="AuxMeterScale" ScaleX="0" ScaleY="1"/></Border.RenderTransform>
                                                     </Border>
                                                 </Border>
@@ -546,7 +544,7 @@
                                         </Border>
 
                                         <!-- CH 02: Bluetooth Output -->
-                                        <Border x:Name="BtCard" Background="Transparent" BorderBrush="#242427" BorderThickness="2,0,0,1" Padding="8,7">
+                                        <Border x:Name="BtCard" Background="Transparent" BorderBrush="{DynamicResource BrushDivider}" BorderThickness="2,0,0,1" Padding="8,7">
                                             <StackPanel>
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
@@ -555,20 +553,20 @@
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
 
-                                                    <Border Width="26" Height="26" CornerRadius="5" Background="#1A1A1D" BorderBrush="#2D2D32" BorderThickness="1" Margin="0,0,8,0">
-                                                        <Path Data="{StaticResource IconBluetooth}" Fill="#D4D3CE" Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <Border Width="26" Height="26" CornerRadius="5" Background="{DynamicResource BrushElevated}" BorderBrush="{DynamicResource BrushControlBorder}" BorderThickness="1" Margin="0,0,8,0">
+                                                        <Path Data="{StaticResource IconBluetooth}" Fill="{DynamicResource BrushTextSecondary}" Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </Border>
 
                                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                         <StackPanel Orientation="Horizontal">
-                                                            <TextBlock Text="Bluetooth" FontSize="11.5" FontWeight="SemiBold" Foreground="#F5F4F0"/>
-                                                            <Border x:Name="BtBadge" CornerRadius="3" Padding="4,1" Margin="6,0,0,0" Background="#2D1512" BorderBrush="#66FF4D29" BorderThickness="1" Visibility="Collapsed">
-                                                                <TextBlock x:Name="BtBadgeText" Text="ON" FontSize="8" FontWeight="Bold" Foreground="#FF4D29"/>
+                                                            <TextBlock Text="Bluetooth" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                                            <Border x:Name="BtBadge" CornerRadius="3" Padding="4,1" Margin="6,0,0,0" Background="{DynamicResource BrushAccentBadgeBg}" BorderBrush="{DynamicResource BrushAccentBadgeBorder}" BorderThickness="1" Visibility="Collapsed">
+                                                                <TextBlock x:Name="BtBadgeText" Text="ON" FontSize="8" FontWeight="Bold" Foreground="{DynamicResource BrushAccent}"/>
                                                             </Border>
-                                                            <TextBlock x:Name="BtStatusText" Text="Pair headset" FontSize="9" Foreground="#8E8D89" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                            <TextBlock x:Name="BtStatusText" Text="Pair headset" FontSize="9" Foreground="{DynamicResource BrushTextMuted}" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                                         </StackPanel>
                                                         <ComboBox x:Name="BtDeviceSelector" Margin="0,3,6,0" Style="{StaticResource DarkComboBoxStyle}" Visibility="Collapsed" SelectionChanged="BtDeviceSelector_SelectionChanged" DropDownClosed="ComboBox_DropDownClosed"/>
-                                                        <TextBlock x:Name="BtDeviceName" Text="No Bluetooth paired" FontSize="10" Foreground="#B5B4AF" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock x:Name="BtDeviceName" Text="No Bluetooth paired" FontSize="10" Foreground="{DynamicResource BrushTextSecondary}" TextTrimming="CharacterEllipsis"/>
                                                     </StackPanel>
 
                                                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
@@ -583,13 +581,13 @@
                                                         <ColumnDefinition Width="*"/>
                                                         <ColumnDefinition Width="32"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <TextBlock Text="VOL" FontSize="8.8" FontWeight="SemiBold" Foreground="#8E8D89" VerticalAlignment="Center" Margin="2,0,5,0"/>
-                                                    <Slider x:Name="BtVolumeSlider" Grid.Column="1" Margin="2,0,5,0" Foreground="#F5F4F0" Style="{StaticResource FancySliderStyle}" ValueChanged="BtVolumeSlider_ValueChanged"/>
-                                                    <TextBlock x:Name="BtVolumeLabel" Grid.Column="2" Text="0%" FontSize="10" Typography.NumeralAlignment="Tabular" Foreground="#E4E3DF" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                                                    <TextBlock Text="VOL" FontSize="8.8" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center" Margin="2,0,5,0"/>
+                                                    <Slider x:Name="BtVolumeSlider" Grid.Column="1" Margin="2,0,5,0" Foreground="{DynamicResource BrushTextPrimary}" Style="{StaticResource FancySliderStyle}" ValueChanged="BtVolumeSlider_ValueChanged"/>
+                                                    <TextBlock x:Name="BtVolumeLabel" Grid.Column="2" Text="0%" FontSize="10" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
                                                 </Grid>
 
-                                                <Border x:Name="BtMeterTrack" Height="2" CornerRadius="1" Background="#252529" Margin="0,4,0,0" Visibility="Collapsed">
-                                                    <Border Height="2" CornerRadius="1" Background="#F5F4F0" HorizontalAlignment="Stretch" RenderTransformOrigin="0,0.5">
+                                                <Border x:Name="BtMeterTrack" Height="2" CornerRadius="1" Background="{DynamicResource BrushTrackBg}" Margin="0,4,0,0" Visibility="Collapsed">
+                                                    <Border Height="2" CornerRadius="1" Background="{DynamicResource BrushTextPrimary}" HorizontalAlignment="Stretch" RenderTransformOrigin="0,0.5">
                                                         <Border.RenderTransform><ScaleTransform x:Name="BtMeterScale" ScaleX="0" ScaleY="1"/></Border.RenderTransform>
                                                     </Border>
                                                 </Border>
@@ -599,7 +597,7 @@
                                         </Border>
 
                                         <!-- CH 03: Built-in Speakers -->
-                                        <Border x:Name="SpeakersCard" Background="Transparent" BorderBrush="#242427" BorderThickness="2,0,0,1" Padding="8,7">
+                                        <Border x:Name="SpeakersCard" Background="Transparent" BorderBrush="{DynamicResource BrushDivider}" BorderThickness="2,0,0,1" Padding="8,7">
                                             <StackPanel>
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
@@ -608,16 +606,16 @@
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
 
-                                                    <Border Width="26" Height="26" CornerRadius="5" Background="#1A1A1D" BorderBrush="#2D2D32" BorderThickness="1" Margin="0,0,8,0">
-                                                        <Path Data="{StaticResource IconSpeaker}" Fill="#D4D3CE" Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <Border Width="26" Height="26" CornerRadius="5" Background="{DynamicResource BrushElevated}" BorderBrush="{DynamicResource BrushControlBorder}" BorderThickness="1" Margin="0,0,8,0">
+                                                        <Path Data="{StaticResource IconSpeaker}" Fill="{DynamicResource BrushTextSecondary}" Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </Border>
 
                                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                         <StackPanel Orientation="Horizontal">
-                                                            <TextBlock Text="Speakers" FontSize="11.5" FontWeight="SemiBold" Foreground="#F5F4F0"/>
-                                                            <TextBlock x:Name="SpeakersStatus" Text="Standby" FontSize="9" Foreground="#8E8D89" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                                            <TextBlock Text="Speakers" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                                            <TextBlock x:Name="SpeakersStatus" Text="Standby" FontSize="9" Foreground="{DynamicResource BrushTextMuted}" Margin="6,0,0,0" VerticalAlignment="Center"/>
                                                         </StackPanel>
-                                                        <TextBlock x:Name="SpeakersName" Text="Laptop Speakers" FontSize="10" Foreground="#B5B4AF" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock x:Name="SpeakersName" Text="Laptop Speakers" FontSize="10" Foreground="{DynamicResource BrushTextSecondary}" TextTrimming="CharacterEllipsis"/>
                                                     </StackPanel>
 
                                                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
@@ -632,9 +630,9 @@
                                                         <ColumnDefinition Width="*"/>
                                                         <ColumnDefinition Width="32"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <TextBlock Text="VOL" FontSize="8.8" FontWeight="SemiBold" Foreground="#8E8D89" VerticalAlignment="Center" Margin="2,0,5,0"/>
-                                                    <Slider x:Name="SpeakersVolumeSlider" Grid.Column="1" Margin="2,0,5,0" Foreground="#F5F4F0" Style="{StaticResource FancySliderStyle}" ValueChanged="SpeakersVolumeSlider_ValueChanged"/>
-                                                    <TextBlock x:Name="SpeakersVolumeLabel" Grid.Column="2" Text="0%" FontSize="10" Typography.NumeralAlignment="Tabular" Foreground="#E4E3DF" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                                                    <TextBlock Text="VOL" FontSize="8.8" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center" Margin="2,0,5,0"/>
+                                                    <Slider x:Name="SpeakersVolumeSlider" Grid.Column="1" Margin="2,0,5,0" Foreground="{DynamicResource BrushTextPrimary}" Style="{StaticResource FancySliderStyle}" ValueChanged="SpeakersVolumeSlider_ValueChanged"/>
+                                                    <TextBlock x:Name="SpeakersVolumeLabel" Grid.Column="2" Text="0%" FontSize="10" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
                                                 </Grid>
                                             </StackPanel>
                                         </Border>
@@ -648,10 +646,10 @@
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
                                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                        <Path Data="{StaticResource IconMirror}" Fill="#D4D3CE" Width="10" Height="10" Stretch="Uniform" Margin="0,0,6,0"/>
-                                                        <TextBlock Text="Multi-Output" FontSize="11" FontWeight="SemiBold" Foreground="#F5F4F0"/>
-                                                        <Border x:Name="MultiBadge" CornerRadius="3" Padding="4,1" Margin="6,0,0,0" Background="#2D1512" BorderBrush="#66FF4D29" BorderThickness="1" Visibility="Collapsed">
-                                                            <TextBlock Text="MIRROR" FontSize="7.8" FontWeight="Bold" Foreground="#FF4D29"/>
+                                                        <Path Data="{StaticResource IconMirror}" Fill="{DynamicResource BrushTextSecondary}" Width="10" Height="10" Stretch="Uniform" Margin="0,0,6,0"/>
+                                                        <TextBlock Text="Multi-Output" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                                        <Border x:Name="MultiBadge" CornerRadius="3" Padding="4,1" Margin="6,0,0,0" Background="{DynamicResource BrushAccentBadgeBg}" BorderBrush="{DynamicResource BrushAccentBadgeBorder}" BorderThickness="1" Visibility="Collapsed">
+                                                            <TextBlock Text="MIRROR" FontSize="7.8" FontWeight="Bold" Foreground="{DynamicResource BrushAccent}"/>
                                                         </Border>
                                                     </StackPanel>
                                                     <Button x:Name="StopMultiBtn" Grid.Column="1" Content="Single" Style="{StaticResource GlassActionButtonStyle}" FontSize="9.2" Padding="7,1.5" Visibility="Collapsed" Click="StopMultiBtn_Click"/>
@@ -691,9 +689,9 @@
                                                             <ColumnDefinition Width="*"/>
                                                             <ColumnDefinition Width="42"/>
                                                         </Grid.ColumnDefinitions>
-                                                        <TextBlock Text="DELAY" FontSize="8.8" FontWeight="SemiBold" Foreground="#FF4D29" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                                        <Slider x:Name="SyncDelaySlider" Grid.Column="1" Minimum="0" Maximum="350" Value="170" Foreground="#FF4D29" Style="{StaticResource FancySliderStyle}" ValueChanged="SyncDelaySlider_ValueChanged"/>
-                                                        <TextBlock x:Name="SyncDelayLabel" Grid.Column="2" Text="170 ms" FontSize="9.5" Typography.NumeralAlignment="Tabular" Foreground="#E4E3DF" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                                                        <TextBlock Text="DELAY" FontSize="8.8" FontWeight="SemiBold" Foreground="{DynamicResource BrushAccent}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                        <Slider x:Name="SyncDelaySlider" Grid.Column="1" Minimum="0" Maximum="350" Value="170" Foreground="{DynamicResource BrushAccent}" Style="{StaticResource FancySliderStyle}" ValueChanged="SyncDelaySlider_ValueChanged"/>
+                                                        <TextBlock x:Name="SyncDelayLabel" Grid.Column="2" Text="170 ms" FontSize="9.5" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
                                                     </Grid>
                                                 </StackPanel>
                                             </StackPanel>
@@ -708,27 +706,27 @@
                                     <TranslateTransform x:Name="MicsPanelSlide" X="0"/>
                                 </StackPanel.RenderTransform>
 
-                                <Border CornerRadius="7" Background="#131315" BorderBrush="#262629" BorderThickness="1" Margin="0,0,0,5">
+                                <Border CornerRadius="7" Background="{DynamicResource BrushRack}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" Margin="0,0,0,5">
                                     <StackPanel>
-                                        <Border BorderBrush="#242427" BorderThickness="0,0,0,1" Padding="8,6.5">
+                                        <Border BorderBrush="{DynamicResource BrushDivider}" BorderThickness="0,0,0,1" Padding="8,6.5">
                                             <StackPanel>
                                                 <Grid Margin="0,0,0,4">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*"/>
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <TextBlock x:Name="ActiveMicHeaderLabel" Text="Active Mic Level" FontSize="10" FontWeight="SemiBold" Foreground="#F5F4F0" TextTrimming="CharacterEllipsis"/>
-                                                    <TextBlock x:Name="ActiveMicDbLabel" Grid.Column="1" Text="0%" FontSize="9.5" Typography.NumeralAlignment="Tabular" Foreground="#FF4D29" Margin="6,0,0,0"/>
+                                                    <TextBlock x:Name="ActiveMicHeaderLabel" Text="Active Mic Level" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock x:Name="ActiveMicDbLabel" Grid.Column="1" Text="0%" FontSize="9.5" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource BrushAccent}" Margin="6,0,0,0"/>
                                                 </Grid>
-                                                <Border Height="3" CornerRadius="1" Background="#252529">
-                                                    <Border CornerRadius="1" Background="#FF4D29" HorizontalAlignment="Stretch" RenderTransformOrigin="0,0.5">
+                                                <Border Height="3" CornerRadius="1" Background="{DynamicResource BrushTrackBg}">
+                                                    <Border CornerRadius="1" Background="{DynamicResource BrushAccent}" HorizontalAlignment="Stretch" RenderTransformOrigin="0,0.5">
                                                         <Border.RenderTransform><ScaleTransform x:Name="ActiveMicMeterScale" ScaleX="0" ScaleY="1"/></Border.RenderTransform>
                                                     </Border>
                                                 </Border>
                                             </StackPanel>
                                         </Border>
 
-                                        <Border x:Name="AuxMicCard" Background="Transparent" BorderBrush="#242427" BorderThickness="2,0,0,1" Padding="8,7" Visibility="Collapsed">
+                                        <Border x:Name="AuxMicCard" Background="Transparent" BorderBrush="{DynamicResource BrushDivider}" BorderThickness="2,0,0,1" Padding="8,7" Visibility="Collapsed">
                                             <StackPanel>
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
@@ -736,18 +734,18 @@
                                                         <ColumnDefinition Width="*"/>
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <Border Width="26" Height="26" CornerRadius="5" Background="#1A1A1D" BorderBrush="#2D2D32" BorderThickness="1" Margin="0,0,8,0">
-                                                        <Path Data="{StaticResource IconMic}" Fill="#D4D3CE" Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <Border Width="26" Height="26" CornerRadius="5" Background="{DynamicResource BrushElevated}" BorderBrush="{DynamicResource BrushControlBorder}" BorderThickness="1" Margin="0,0,8,0">
+                                                        <Path Data="{StaticResource IconMic}" Fill="{DynamicResource BrushTextSecondary}" Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </Border>
                                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                         <StackPanel Orientation="Horizontal">
-                                                            <TextBlock Text="AUX Mic" FontSize="11.2" FontWeight="SemiBold" Foreground="#F5F4F0"/>
-                                                            <Border x:Name="AuxMicBadge" CornerRadius="3" Padding="4,1" Margin="6,0,0,0" Background="#2D1512" BorderBrush="#66FF4D29" BorderThickness="1" Visibility="Collapsed">
-                                                                <TextBlock Text="LIVE" FontSize="8" FontWeight="Bold" Foreground="#FF4D29"/>
+                                                            <TextBlock Text="AUX Mic" FontSize="11.2" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                                            <Border x:Name="AuxMicBadge" CornerRadius="3" Padding="4,1" Margin="6,0,0,0" Background="{DynamicResource BrushAccentBadgeBg}" BorderBrush="{DynamicResource BrushAccentBadgeBorder}" BorderThickness="1" Visibility="Collapsed">
+                                                                <TextBlock Text="LIVE" FontSize="8" FontWeight="Bold" Foreground="{DynamicResource BrushAccent}"/>
                                                             </Border>
-                                                            <TextBlock x:Name="AuxMicStatus" Text="Unavailable" FontSize="9" Foreground="#8E8D89" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                                            <TextBlock x:Name="AuxMicStatus" Text="Unavailable" FontSize="9" Foreground="{DynamicResource BrushTextMuted}" Margin="6,0,0,0" VerticalAlignment="Center"/>
                                                         </StackPanel>
-                                                        <TextBlock x:Name="AuxMicName" Text="No wired mic" FontSize="10" Foreground="#B5B4AF" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock x:Name="AuxMicName" Text="No wired mic" FontSize="10" Foreground="{DynamicResource BrushTextSecondary}" TextTrimming="CharacterEllipsis"/>
                                                     </StackPanel>
                                                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                                         <ToggleButton x:Name="AuxMicMuteToggle" Style="{StaticResource MutePillButtonStyle}" Margin="0,0,5,0" Click="AuxMicMuteToggle_Click"/>
@@ -758,14 +756,14 @@
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="32"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <TextBlock Text="GAIN" FontSize="8.8" FontWeight="SemiBold" Foreground="#8E8D89" VerticalAlignment="Center" Margin="2,0,5,0"/>
-                                                    <Slider x:Name="AuxMicSlider" Grid.Column="1" Margin="2,0,5,0" Foreground="#F5F4F0" Style="{StaticResource FancySliderStyle}" ValueChanged="AuxMicSlider_ValueChanged"/>
-                                                    <TextBlock x:Name="AuxMicVolLabel" Grid.Column="2" Text="0%" FontSize="10" Typography.NumeralAlignment="Tabular" Foreground="#E4E3DF" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                                                    <TextBlock Text="GAIN" FontSize="8.8" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center" Margin="2,0,5,0"/>
+                                                    <Slider x:Name="AuxMicSlider" Grid.Column="1" Margin="2,0,5,0" Foreground="{DynamicResource BrushTextPrimary}" Style="{StaticResource FancySliderStyle}" ValueChanged="AuxMicSlider_ValueChanged"/>
+                                                    <TextBlock x:Name="AuxMicVolLabel" Grid.Column="2" Text="0%" FontSize="10" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
                                                 </Grid>
                                             </StackPanel>
                                         </Border>
 
-                                        <Border x:Name="BtMicCard" Background="Transparent" BorderBrush="#242427" BorderThickness="2,0,0,1" Padding="8,7">
+                                        <Border x:Name="BtMicCard" Background="Transparent" BorderBrush="{DynamicResource BrushDivider}" BorderThickness="2,0,0,1" Padding="8,7">
                                             <StackPanel>
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
@@ -773,19 +771,19 @@
                                                         <ColumnDefinition Width="*"/>
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <Border Width="26" Height="26" CornerRadius="5" Background="#1A1A1D" BorderBrush="#2D2D32" BorderThickness="1" Margin="0,0,8,0">
-                                                        <Path Data="{StaticResource IconBluetooth}" Fill="#D4D3CE" Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <Border Width="26" Height="26" CornerRadius="5" Background="{DynamicResource BrushElevated}" BorderBrush="{DynamicResource BrushControlBorder}" BorderThickness="1" Margin="0,0,8,0">
+                                                        <Path Data="{StaticResource IconBluetooth}" Fill="{DynamicResource BrushTextSecondary}" Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </Border>
                                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                         <StackPanel Orientation="Horizontal">
-                                                            <TextBlock Text="Bluetooth Mic" FontSize="11.2" FontWeight="SemiBold" Foreground="#F5F4F0"/>
-                                                            <Border x:Name="BtMicBadge" CornerRadius="3" Padding="4,1" Margin="6,0,0,0" Background="#2D1512" BorderBrush="#66FF4D29" BorderThickness="1" Visibility="Collapsed">
-                                                                <TextBlock Text="LIVE" FontSize="8" FontWeight="Bold" Foreground="#FF4D29"/>
+                                                            <TextBlock Text="Bluetooth Mic" FontSize="11.2" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                                            <Border x:Name="BtMicBadge" CornerRadius="3" Padding="4,1" Margin="6,0,0,0" Background="{DynamicResource BrushAccentBadgeBg}" BorderBrush="{DynamicResource BrushAccentBadgeBorder}" BorderThickness="1" Visibility="Collapsed">
+                                                                <TextBlock Text="LIVE" FontSize="8" FontWeight="Bold" Foreground="{DynamicResource BrushAccent}"/>
                                                             </Border>
-                                                            <TextBlock x:Name="BtMicStatus" Text="Hands-Free" FontSize="9" Foreground="#8E8D89" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                            <TextBlock x:Name="BtMicStatus" Text="Hands-Free" FontSize="9" Foreground="{DynamicResource BrushTextMuted}" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                                         </StackPanel>
                                                         <ComboBox x:Name="BtMicSelector" Margin="0,3,6,0" Style="{StaticResource DarkComboBoxStyle}" Visibility="Collapsed" SelectionChanged="BtMicSelector_SelectionChanged" DropDownClosed="ComboBox_DropDownClosed"/>
-                                                        <TextBlock x:Name="BtMicName" Text="No Bluetooth mic" FontSize="10" Foreground="#B5B4AF" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock x:Name="BtMicName" Text="No Bluetooth mic" FontSize="10" Foreground="{DynamicResource BrushTextSecondary}" TextTrimming="CharacterEllipsis"/>
                                                     </StackPanel>
                                                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                                         <ToggleButton x:Name="BtMicMuteToggle" Style="{StaticResource MutePillButtonStyle}" Margin="0,0,5,0" Click="BtMicMuteToggle_Click"/>
@@ -796,28 +794,28 @@
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="32"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <TextBlock Text="GAIN" FontSize="8.8" FontWeight="SemiBold" Foreground="#8E8D89" VerticalAlignment="Center" Margin="2,0,5,0"/>
-                                                    <Slider x:Name="BtMicSlider" Grid.Column="1" Margin="2,0,5,0" Foreground="#F5F4F0" Style="{StaticResource FancySliderStyle}" ValueChanged="BtMicSlider_ValueChanged"/>
-                                                    <TextBlock x:Name="BtMicVolLabel" Grid.Column="2" Text="0%" FontSize="10" Typography.NumeralAlignment="Tabular" Foreground="#E4E3DF" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                                                    <TextBlock Text="GAIN" FontSize="8.8" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center" Margin="2,0,5,0"/>
+                                                    <Slider x:Name="BtMicSlider" Grid.Column="1" Margin="2,0,5,0" Foreground="{DynamicResource BrushTextPrimary}" Style="{StaticResource FancySliderStyle}" ValueChanged="BtMicSlider_ValueChanged"/>
+                                                    <TextBlock x:Name="BtMicVolLabel" Grid.Column="2" Text="0%" FontSize="10" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
                                                 </Grid>
                                             </StackPanel>
                                         </Border>
 
-                                        <Border x:Name="BuiltInMicCard" Background="Transparent" BorderBrush="#242427" BorderThickness="2,0,0,1" Padding="8,7">
+                                        <Border x:Name="BuiltInMicCard" Background="Transparent" BorderBrush="{DynamicResource BrushDivider}" BorderThickness="2,0,0,1" Padding="8,7">
                                             <StackPanel>
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <Border Width="26" Height="26" CornerRadius="5" Background="#1A1A1D" BorderBrush="#2D2D32" BorderThickness="1" Margin="0,0,8,0">
-                                                        <Path Data="{StaticResource IconMic}" Fill="#D4D3CE" Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <Border Width="26" Height="26" CornerRadius="5" Background="{DynamicResource BrushElevated}" BorderBrush="{DynamicResource BrushControlBorder}" BorderThickness="1" Margin="0,0,8,0">
+                                                        <Path Data="{StaticResource IconMic}" Fill="{DynamicResource BrushTextSecondary}" Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </Border>
                                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                         <StackPanel Orientation="Horizontal">
-                                                            <TextBlock Text="Laptop Mic" FontSize="11.2" FontWeight="SemiBold" Foreground="#F5F4F0"/>
-                                                            <TextBlock x:Name="BuiltInMicStatus" Text="Standby" FontSize="9" Foreground="#8E8D89" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                                            <TextBlock Text="Laptop Mic" FontSize="11.2" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                                            <TextBlock x:Name="BuiltInMicStatus" Text="Standby" FontSize="9" Foreground="{DynamicResource BrushTextMuted}" Margin="6,0,0,0" VerticalAlignment="Center"/>
                                                         </StackPanel>
-                                                        <TextBlock x:Name="BuiltInMicName" Text="Laptop Microphone Array" FontSize="10" Foreground="#B5B4AF" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock x:Name="BuiltInMicName" Text="Laptop Microphone Array" FontSize="10" Foreground="{DynamicResource BrushTextSecondary}" TextTrimming="CharacterEllipsis"/>
                                                     </StackPanel>
                                                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                                         <ToggleButton x:Name="BuiltInMicMuteToggle" Style="{StaticResource MutePillButtonStyle}" Margin="0,0,5,0" Click="BuiltInMicMuteToggle_Click"/>
@@ -828,9 +826,9 @@
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="32"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <TextBlock Text="GAIN" FontSize="8.8" FontWeight="SemiBold" Foreground="#8E8D89" VerticalAlignment="Center" Margin="2,0,5,0"/>
-                                                    <Slider x:Name="BuiltInMicSlider" Grid.Column="1" Margin="2,0,5,0" Foreground="#F5F4F0" Style="{StaticResource FancySliderStyle}" ValueChanged="BuiltInMicSlider_ValueChanged"/>
-                                                    <TextBlock x:Name="BuiltInMicVolLabel" Grid.Column="2" Text="0%" FontSize="10" Typography.NumeralAlignment="Tabular" Foreground="#E4E3DF" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                                                    <TextBlock Text="GAIN" FontSize="8.8" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center" Margin="2,0,5,0"/>
+                                                    <Slider x:Name="BuiltInMicSlider" Grid.Column="1" Margin="2,0,5,0" Foreground="{DynamicResource BrushTextPrimary}" Style="{StaticResource FancySliderStyle}" ValueChanged="BuiltInMicSlider_ValueChanged"/>
+                                                    <TextBlock x:Name="BuiltInMicVolLabel" Grid.Column="2" Text="0%" FontSize="10" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
                                                 </Grid>
                                             </StackPanel>
                                         </Border>
@@ -841,7 +839,7 @@
                                                     <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
                                                 <StackPanel Margin="0,0,8,0">
-                                                    <TextBlock Text="OTHER / VIRTUAL MIC" FontSize="9" FontWeight="SemiBold" Foreground="#8E8D89" Margin="0,0,0,3"/>
+                                                    <TextBlock Text="OTHER / VIRTUAL MIC" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextMuted}" Margin="0,0,0,3"/>
                                                     <ComboBox x:Name="OtherMicSelector" Style="{StaticResource DarkComboBoxStyle}" SelectionChanged="OtherMicSelector_SelectionChanged" DropDownClosed="ComboBox_DropDownClosed"/>
                                                 </StackPanel>
                                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
@@ -853,7 +851,7 @@
                                     </StackPanel>
                                 </Border>
 
-                                <CheckBox x:Name="ShowAuxMicCheck" IsChecked="False" Content="Show AUX jack mic (wired headset)" Foreground="#8E8D89" FontSize="9.8" Margin="2,1,0,6" Checked="ShowAuxMicCheck_Changed" Unchecked="ShowAuxMicCheck_Changed"/>
+                                <CheckBox x:Name="ShowAuxMicCheck" IsChecked="False" Content="Show AUX jack mic (wired headset)" Foreground="{DynamicResource BrushTextMuted}" FontSize="9.8" Margin="2,1,0,6" Checked="ShowAuxMicCheck_Changed" Unchecked="ShowAuxMicCheck_Changed"/>
                             </StackPanel>
 
                             <!-- PANEL 3: PER-APP AUDIO ROUTER -->
@@ -862,9 +860,9 @@
                                     <TranslateTransform x:Name="AppsPanelSlide" X="0"/>
                                 </StackPanel.RenderTransform>
 
-                                <Border CornerRadius="7" Background="#131315" BorderBrush="#262629" BorderThickness="1" Margin="0,0,0,6">
+                                <Border CornerRadius="7" Background="{DynamicResource BrushRack}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" Margin="0,0,0,6">
                                     <StackPanel>
-                                        <Border x:Name="QuickSplitCard" BorderBrush="#242427" BorderThickness="0,0,0,1" Padding="8,7">
+                                        <Border x:Name="QuickSplitCard" BorderBrush="{DynamicResource BrushDivider}" BorderThickness="0,0,0,1" Padding="8,7">
                                             <StackPanel>
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
@@ -873,16 +871,16 @@
                                                     </Grid.ColumnDefinitions>
                                                     <StackPanel VerticalAlignment="Center">
                                                         <StackPanel Orientation="Horizontal">
-                                                            <TextBlock Text="Dual Split" FontSize="11.2" FontWeight="SemiBold" Foreground="#F5F4F0"/>
-                                                            <Border x:Name="SplitActiveBadge" CornerRadius="3" Padding="4,1" Margin="6,0,0,0" Background="#2D1512" BorderBrush="#66FF4D29" BorderThickness="1" Visibility="Collapsed">
-                                                                <TextBlock Text="ACTIVE" FontSize="7.8" FontWeight="Bold" Foreground="#FF4D29"/>
+                                                            <TextBlock Text="Dual Split" FontSize="11.2" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}"/>
+                                                            <Border x:Name="SplitActiveBadge" CornerRadius="3" Padding="4,1" Margin="6,0,0,0" Background="{DynamicResource BrushAccentBadgeBg}" BorderBrush="{DynamicResource BrushAccentBadgeBorder}" BorderThickness="1" Visibility="Collapsed">
+                                                                <TextBlock Text="ACTIVE" FontSize="7.8" FontWeight="Bold" Foreground="{DynamicResource BrushAccent}"/>
                                                             </Border>
                                                         </StackPanel>
-                                                        <TextBlock x:Name="SplitHintText" Text="Play songs on AUX while Discord uses headset" FontSize="9.2" Foreground="#8E8D89" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock x:Name="SplitHintText" Text="Play songs on AUX while Discord uses headset" FontSize="9.2" Foreground="{DynamicResource BrushTextMuted}" TextTrimming="CharacterEllipsis"/>
                                                     </StackPanel>
                                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                                         <Button x:Name="RefreshAppsBtn" ToolTip="Scan running audio apps" Style="{StaticResource GlassActionButtonStyle}" Width="24" Height="22" Padding="0" Margin="0,0,4,0" Click="RefreshAppsBtn_Click">
-                                                            <Path Data="{StaticResource IconRefresh}" Fill="#D4D3CE" Width="11" Height="11" Stretch="Uniform"/>
+                                                            <Path Data="{StaticResource IconRefresh}" Fill="{DynamicResource BrushTextSecondary}" Width="11" Height="11" Stretch="Uniform"/>
                                                         </Button>
                                                         <Button x:Name="ResetAppRoutesBtn" Content="Reset" ToolTip="Return all apps to Windows Default" Style="{StaticResource GlassActionButtonStyle}" FontSize="9.2" Padding="7,2" Click="ResetAppRoutesBtn_Click"/>
                                                     </StackPanel>
@@ -893,7 +891,7 @@
                                                         Padding="8,4.5"
                                                         FontSize="9.8"
                                                         FontWeight="SemiBold"
-                                                        Foreground="#F5F4F0"
+                                                        Foreground="{DynamicResource BrushTextPrimary}"
                                                         Style="{StaticResource GlassActionButtonStyle}"
                                                         Content="Split: Music to AUX  +  Calls to Bluetooth"
                                                         Click="AutoSplitBtn_Click"/>
@@ -901,20 +899,20 @@
                                         </Border>
 
                                         <Border x:Name="AppRoutesEmptyCard" Padding="10,10" Visibility="Collapsed">
-                                            <TextBlock Text="No audio or call apps open yet. Launch Spotify, Chrome, or Discord to route individually." FontSize="9.5" Foreground="#8E8D89" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center"/>
+                                            <TextBlock Text="No audio or call apps open yet. Launch Spotify, Chrome, or Discord to route individually." FontSize="9.5" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center"/>
                                         </Border>
 
                                         <ItemsControl x:Name="AppRouteItems">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <Border BorderBrush="#222226" BorderThickness="0,0,0,1" Padding="8,6">
+                                                    <Border BorderBrush="{DynamicResource BrushDivider}" BorderThickness="0,0,0,1" Padding="8,6">
                                                         <Grid>
                                                             <Grid.ColumnDefinitions>
                                                                 <ColumnDefinition Width="*"/>
                                                                 <ColumnDefinition Width="154"/>
                                                             </Grid.ColumnDefinitions>
                                                             <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
-                                                                <TextBlock Text="{Binding DisplayName}" FontSize="11" FontWeight="SemiBold" Foreground="#F5F4F0" TextTrimming="CharacterEllipsis"/>
+                                                                <TextBlock Text="{Binding DisplayName}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" TextTrimming="CharacterEllipsis"/>
                                                                 <TextBlock Text="{Binding SubtitleText}" FontSize="8.8" Foreground="{Binding SubtitleBrush}" TextTrimming="CharacterEllipsis"/>
                                                             </StackPanel>
                                                             <ComboBox Grid.Column="1"
@@ -937,16 +935,16 @@
                             </StackPanel>
 
                             <!-- Options & Status Strip -->
-                            <Border CornerRadius="6" Background="#131315" BorderBrush="#262629" BorderThickness="1" Padding="8,6">
+                            <Border CornerRadius="6" Background="{DynamicResource BrushRack}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" Padding="8,6">
                                 <StackPanel>
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <CheckBox x:Name="AutoMuteCheck" IsChecked="True" Content="Auto-mute idle" Foreground="#D4D3CE" FontSize="9.8" VerticalContentAlignment="Center" Checked="AutoMuteCheck_Changed" Unchecked="AutoMuteCheck_Changed"/>
-                                        <CheckBox x:Name="HardDisableAuxCheck" Grid.Column="1" IsChecked="False" Content="Disable AUX" ToolTip="Disable the AUX endpoint in Windows when turned off" Foreground="#D4D3CE" FontSize="9.8" VerticalContentAlignment="Center" Checked="HardDisableAuxCheck_Changed" Unchecked="HardDisableAuxCheck_Changed"/>
+                                        <CheckBox x:Name="AutoMuteCheck" IsChecked="True" Content="Auto-mute idle" Foreground="{DynamicResource BrushTextSecondary}" FontSize="9.8" VerticalContentAlignment="Center" Checked="AutoMuteCheck_Changed" Unchecked="AutoMuteCheck_Changed"/>
+                                        <CheckBox x:Name="HardDisableAuxCheck" Grid.Column="1" IsChecked="False" Content="Disable AUX" ToolTip="Disable the AUX endpoint in Windows when turned off" Foreground="{DynamicResource BrushTextSecondary}" FontSize="9.8" VerticalContentAlignment="Center" Checked="HardDisableAuxCheck_Changed" Unchecked="HardDisableAuxCheck_Changed"/>
                                     </Grid>
-                                    <TextBlock x:Name="StatusBanner" Text="Drag dock header to reposition · scroll wheel switches islands" FontSize="9.2" Foreground="#8E8D89" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                                    <TextBlock x:Name="StatusBanner" Text="Drag dock header to reposition · scroll wheel switches islands" FontSize="9.2" Foreground="{DynamicResource BrushTextMuted}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
@@ -955,7 +953,7 @@
                         <StackPanel x:Name="MediaIslandPage" Visibility="Collapsed">
                             <Border Style="{StaticResource GlassCardStyle}" Margin="0,0,0,6">
                                 <StackPanel>
-                                    <Border Padding="9,9" BorderBrush="#242427" BorderThickness="0,0,0,1">
+                                    <Border Padding="9,9" BorderBrush="{DynamicResource BrushDivider}" BorderThickness="0,0,0,1">
                                         <StackPanel>
                                             <Grid Margin="0,0,0,8">
                                                 <Grid.ColumnDefinitions>
@@ -963,9 +961,9 @@
                                                     <ColumnDefinition Width="*"/>
                                                 </Grid.ColumnDefinitions>
 
-                                                <Border Width="48" Height="48" CornerRadius="5" Background="#1A1A1D" BorderBrush="#2E2E33" BorderThickness="1" ClipToBounds="True" Margin="0,0,10,0">
+                                                <Border Width="48" Height="48" CornerRadius="5" Background="{DynamicResource BrushElevated}" BorderBrush="{DynamicResource BrushControlBorder}" BorderThickness="1" ClipToBounds="True" Margin="0,0,10,0">
                                                     <Grid>
-                                                        <Path x:Name="MediaFallbackIcon" Data="{StaticResource IconMusic}" Fill="#D4D3CE" Width="20" Height="20" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        <Path x:Name="MediaFallbackIcon" Data="{StaticResource IconMusic}" Fill="{DynamicResource BrushTextSecondary}" Width="20" Height="20" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                         <Image x:Name="MediaAlbumArt" Stretch="UniformToFill" Visibility="Collapsed"/>
                                                     </Grid>
                                                 </Border>
@@ -977,13 +975,13 @@
                                                             <ColumnDefinition Width="Auto"/>
                                                         </Grid.ColumnDefinitions>
                                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                            <Border x:Name="MediaSourceBadge" CornerRadius="3" Padding="5,1" Margin="0,0,6,0" Background="#1D1D20" BorderBrush="#333338" BorderThickness="1" Visibility="Collapsed">
-                                                                <TextBlock x:Name="MediaSourceText" Text="Spotify" FontSize="8.5" FontWeight="Bold" Foreground="#F5F4F0"/>
+                                                            <Border x:Name="MediaSourceBadge" CornerRadius="3" Padding="5,1" Margin="0,0,6,0" Background="{DynamicResource BrushWell}" BorderBrush="{DynamicResource BrushControlBorder}" BorderThickness="1" Visibility="Collapsed">
+                                                                <TextBlock x:Name="MediaSourceText" Text="Spotify" FontSize="8.5" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}"/>
                                                             </Border>
-                                                            <TextBlock x:Name="MediaStatusTag" Text="READY" FontSize="9.2" FontWeight="SemiBold" Foreground="#8E8D89" VerticalAlignment="Center"/>
+                                                            <TextBlock x:Name="MediaStatusTag" Text="READY" FontSize="9.2" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center"/>
                                                         </StackPanel>
                                                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                                            <Border CornerRadius="4" Background="#18181B" BorderBrush="#2D2D32" BorderThickness="1" Padding="1" Margin="0,0,4,0">
+                                                            <Border CornerRadius="4" Background="{DynamicResource BrushWell}" BorderBrush="{DynamicResource BrushControlBorder}" BorderThickness="1" Padding="1" Margin="0,0,4,0">
                                                                 <StackPanel Orientation="Horizontal">
                                                                     <Button x:Name="SpotifySelectBtn" Content="Spotify" ToolTip="Switch active player to Spotify" FontSize="8.2" FontWeight="SemiBold" Padding="6,1.5" Style="{StaticResource GlassActionButtonStyle}" BorderThickness="0" Click="SpotifySelectBtn_Click"/>
                                                                     <Button x:Name="YtMusicSelectBtn" Content="YT Music" ToolTip="Switch active player to YouTube Music" FontSize="8.2" FontWeight="SemiBold" Padding="6,1.5" Style="{StaticResource GlassActionButtonStyle}" BorderThickness="0" Click="YtMusicSelectBtn_Click"/>
@@ -992,14 +990,14 @@
                                                             <Button x:Name="MusicWindowBtn" Content="Open" ToolTip="Show player window or tuck into hidden tray" FontSize="8.2" Padding="6,1.5" Style="{StaticResource GlassActionButtonStyle}" Click="MusicWindowBtn_Click"/>
                                                         </StackPanel>
                                                     </Grid>
-                                                    <TextBlock x:Name="MediaTitleText" Text="Play Spotify" FontSize="12.2" FontWeight="Bold" Foreground="#F5F4F0" TextTrimming="CharacterEllipsis"/>
-                                                    <TextBlock x:Name="MediaArtistText" Text="Press play to start &amp; hide to tray" FontSize="10.2" Foreground="#B5B4AF" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                                                    <TextBlock x:Name="MediaTitleText" Text="Play Spotify" FontSize="12.2" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock x:Name="MediaArtistText" Text="Press play to start &amp; hide to tray" FontSize="10.2" Foreground="{DynamicResource BrushTextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
                                                 </StackPanel>
                                             </Grid>
 
                                             <!-- Timeline Scrubber Track -->
                                             <StackPanel Margin="0,0,0,8">
-                                                <Border Height="3" CornerRadius="1" Background="#252529" ClipToBounds="True">
+                                                <Border Height="3" CornerRadius="1" Background="{DynamicResource BrushTrackBg}" ClipToBounds="True">
                                                     <Border x:Name="MediaProgressFill" CornerRadius="1" RenderTransformOrigin="0,0.5">
                                                         <Border.Background>
                                                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
@@ -1013,8 +1011,8 @@
                                                     </Border>
                                                 </Border>
                                                 <Grid Margin="0,3,0,0">
-                                                    <TextBlock x:Name="MediaElapsedText" Text="0:00" FontSize="9" Typography.NumeralAlignment="Tabular" Foreground="#8E8D89" HorizontalAlignment="Left"/>
-                                                    <TextBlock x:Name="MediaDurationText" Text="--:--" FontSize="9" Typography.NumeralAlignment="Tabular" Foreground="#8E8D89" HorizontalAlignment="Right"/>
+                                                    <TextBlock x:Name="MediaElapsedText" Text="0:00" FontSize="9" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Left"/>
+                                                    <TextBlock x:Name="MediaDurationText" Text="--:--" FontSize="9" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Right"/>
                                                 </Grid>
                                             </StackPanel>
 
@@ -1022,13 +1020,13 @@
                                             <Grid>
                                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                     <Button x:Name="MediaPrevBtn" Style="{StaticResource GlassActionButtonStyle}" Width="34" Height="32" Padding="0" Margin="0,0,10,0" ToolTip="Previous" Click="MediaPrevBtn_Click">
-                                                        <Path Data="{StaticResource IconPrev}" Fill="#E4E3DF" Width="12" Height="12" Stretch="Uniform"/>
+                                                        <Path Data="{StaticResource IconPrev}" Fill="{DynamicResource BrushTextSecondary}" Width="12" Height="12" Stretch="Uniform"/>
                                                     </Button>
-                                                    <Button x:Name="MediaPlayPauseBtn" Style="{StaticResource GlassActionButtonStyle}" Width="40" Height="36" Padding="0" Background="#F5F4F0" BorderBrush="#FFFFFF" ToolTip="Play / Pause" Click="MediaPlayPauseBtn_Click">
-                                                        <Path x:Name="MediaPlayPauseIcon" Data="{StaticResource IconPlay}" Fill="#0D0D0E" Width="13" Height="13" Stretch="Uniform"/>
+                                                    <Button x:Name="MediaPlayPauseBtn" Style="{StaticResource GlassActionButtonStyle}" Width="40" Height="36" Padding="0" Background="{DynamicResource BrushPlayBtnBg}" BorderBrush="{DynamicResource BrushTextPrimary}" ToolTip="Play / Pause" Click="MediaPlayPauseBtn_Click">
+                                                        <Path x:Name="MediaPlayPauseIcon" Data="{StaticResource IconPlay}" Fill="{DynamicResource BrushPlayBtnFg}" Width="13" Height="13" Stretch="Uniform"/>
                                                     </Button>
                                                     <Button x:Name="MediaNextBtn" Style="{StaticResource GlassActionButtonStyle}" Width="34" Height="32" Padding="0" Margin="10,0,0,0" ToolTip="Next" Click="MediaNextBtn_Click">
-                                                        <Path Data="{StaticResource IconNext}" Fill="#E4E3DF" Width="12" Height="12" Stretch="Uniform"/>
+                                                        <Path Data="{StaticResource IconNext}" Fill="{DynamicResource BrushTextSecondary}" Width="12" Height="12" Stretch="Uniform"/>
                                                     </Button>
                                                 </StackPanel>
                                                 <Button x:Name="MediaLyricsBtn"
@@ -1044,12 +1042,12 @@
                                             </Grid>
 
                                             <!-- Inline Lyrics Sheet -->
-                                            <Border x:Name="MediaLyricsPanel" Visibility="Collapsed" Margin="0,8,0,0" CornerRadius="5" Background="#0D0D0E" BorderBrush="#262629" BorderThickness="1" Padding="8,6">
+                                            <Border x:Name="MediaLyricsPanel" Visibility="Collapsed" Margin="0,8,0,0" CornerRadius="5" Background="{DynamicResource BrushDeepWell}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" Padding="8,6">
                                                 <Grid>
                                                     <ScrollViewer x:Name="MediaLyricsScroll" MaxHeight="118" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">
                                                         <StackPanel x:Name="MediaLyricsLines"/>
                                                     </ScrollViewer>
-                                                    <TextBlock x:Name="MediaLyricsMessage" Text="" FontSize="10.2" Foreground="#8E8D89" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,14"/>
+                                                    <TextBlock x:Name="MediaLyricsMessage" Text="" FontSize="10.2" Foreground="{DynamicResource BrushTextMuted}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,14"/>
                                                 </Grid>
                                             </Border>
                                         </StackPanel>
@@ -1062,16 +1060,16 @@
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <Border Width="24" Height="24" CornerRadius="4" Background="#1A1A1D" BorderBrush="#2D2D32" BorderThickness="1" Margin="0,0,8,0">
-                                            <Path Data="{StaticResource IconHeadphones}" Fill="#F5F4F0" Width="11" Height="11" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <Border Width="24" Height="24" CornerRadius="4" Background="{DynamicResource BrushElevated}" BorderBrush="{DynamicResource BrushControlBorder}" BorderThickness="1" Margin="0,0,8,0">
+                                            <Path Data="{StaticResource IconHeadphones}" Fill="{DynamicResource BrushTextPrimary}" Width="11" Height="11" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                            <TextBlock Text="OUTPUT ROUTE" FontSize="8.5" FontWeight="SemiBold" Foreground="#8E8D89"/>
-                                            <TextBlock x:Name="MediaOutputRouteText" Text="AUX" FontSize="10.8" FontWeight="SemiBold" Foreground="#F5F4F0" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="OUTPUT ROUTE" FontSize="8.5" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextMuted}"/>
+                                            <TextBlock x:Name="MediaOutputRouteText" Text="AUX" FontSize="10.8" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" TextTrimming="CharacterEllipsis"/>
                                         </StackPanel>
                                         <Button Grid.Column="2" Style="{StaticResource GlassActionButtonStyle}" Padding="8,3.5" Click="SwapButton_Click">
                                             <StackPanel Orientation="Horizontal">
-                                                <Path Data="{StaticResource IconSwap}" Fill="#F5F4F0" Width="10" Height="10" Stretch="Uniform" Margin="0,0,5,0"/>
+                                                <Path Data="{StaticResource IconSwap}" Fill="{DynamicResource BrushTextPrimary}" Width="10" Height="10" Stretch="Uniform" Margin="0,0,5,0"/>
                                                 <TextBlock Text="Swap" FontSize="9.5"/>
                                             </StackPanel>
                                         </Button>
@@ -1084,19 +1082,19 @@
                         <StackPanel x:Name="BatteryIslandPage" Visibility="Collapsed">
                             <Border Style="{StaticResource GlassCardStyle}" Margin="0,0,0,6">
                                 <StackPanel>
-                                    <Border BorderBrush="#242427" BorderThickness="0,0,0,1" Padding="9,8">
+                                    <Border BorderBrush="{DynamicResource BrushDivider}" BorderThickness="0,0,0,1" Padding="9,8">
                                         <StackPanel>
-                                            <TextBlock Text="POWER &amp; DEVICES" FontSize="9.2" FontWeight="SemiBold" Foreground="#8E8D89" Margin="0,0,0,7"/>
+                                            <TextBlock Text="POWER &amp; DEVICES" FontSize="9.2" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextMuted}" Margin="0,0,0,7"/>
                                             <WrapPanel HorizontalAlignment="Center">
                                                 <StackPanel x:Name="LaptopRingCard" Width="82" Margin="3,0,3,2" HorizontalAlignment="Center">
                                                     <controls:CircularGauge x:Name="DeckLaptopRing"
                                                                             Width="52" Height="52"
                                                                             RingThickness="3.8"
                                                                             GlyphData="{StaticResource IconLaptop}"
-                                                                            RingBrush="#F5F4F0"
+                                                                            RingBrush="{DynamicResource BrushTextPrimary}"
                                                                             HorizontalAlignment="Center"/>
-                                                    <TextBlock x:Name="DeckLaptopStateText" Text="Laptop" FontSize="9.8" FontWeight="SemiBold" Foreground="#F5F4F0" HorizontalAlignment="Center" Margin="0,4,0,0"/>
-                                                    <TextBlock x:Name="DeckLaptopSubText" Text="Checking..." FontSize="8.8" Foreground="#8E8D89" HorizontalAlignment="Center"/>
+                                                    <TextBlock x:Name="DeckLaptopStateText" Text="Laptop" FontSize="9.8" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                                                    <TextBlock x:Name="DeckLaptopSubText" Text="Checking..." FontSize="8.8" Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Center"/>
                                                 </StackPanel>
 
                                                 <ItemsControl x:Name="DeckBtBatteryRings">
@@ -1111,10 +1109,10 @@
                                                                                         Percent="{Binding Percent}"
                                                                                         DisplayText="{Binding PercentText}"
                                                                                         GlyphData="{StaticResource IconHeadphones}"
-                                                                                        RingBrush="#FF4D29"
+                                                                                        RingBrush="{DynamicResource BrushAccent}"
                                                                                         HorizontalAlignment="Center"/>
-                                                                <TextBlock Text="{Binding Name}" FontSize="9.8" FontWeight="SemiBold" Foreground="#F5F4F0" TextTrimming="CharacterEllipsis" MaxWidth="78" HorizontalAlignment="Center" Margin="0,4,0,0"/>
-                                                                <TextBlock Text="BLUETOOTH" FontSize="8.4" Foreground="#8E8D89" HorizontalAlignment="Center"/>
+                                                                <TextBlock Text="{Binding Name}" FontSize="9.8" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" TextTrimming="CharacterEllipsis" MaxWidth="78" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                                                                <TextBlock Text="BLUETOOTH" FontSize="8.4" Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Center"/>
                                                             </StackPanel>
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
@@ -1131,18 +1129,18 @@
                                         </Grid.ColumnDefinitions>
 
                                         <StackPanel Margin="0,0,10,0" HorizontalAlignment="Center">
-                                            <controls:CircularGauge x:Name="DeckRamRing" Width="46" Height="46" RingThickness="3.6" GlyphData="{StaticResource IconChip}" RingBrush="#D4D3CE"/>
-                                            <TextBlock Text="RAM" FontSize="9" FontWeight="SemiBold" Foreground="#8E8D89" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                                            <controls:CircularGauge x:Name="DeckRamRing" Width="46" Height="46" RingThickness="3.6" GlyphData="{StaticResource IconChip}" RingBrush="{DynamicResource BrushTextSecondary}"/>
+                                            <TextBlock Text="RAM" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Center" Margin="0,3,0,0"/>
                                         </StackPanel>
 
                                         <StackPanel Grid.Column="1" Margin="0,0,10,0" HorizontalAlignment="Center">
-                                            <controls:CircularGauge x:Name="DeckCpuRing" Width="46" Height="46" RingThickness="3.6" GlyphData="{StaticResource IconBolt}" RingBrush="#FF4D29"/>
-                                            <TextBlock Text="CPU" FontSize="9" FontWeight="SemiBold" Foreground="#8E8D89" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                                            <controls:CircularGauge x:Name="DeckCpuRing" Width="46" Height="46" RingThickness="3.6" GlyphData="{StaticResource IconBolt}" RingBrush="{DynamicResource BrushAccent}"/>
+                                            <TextBlock Text="CPU" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Center" Margin="0,3,0,0"/>
                                         </StackPanel>
 
                                         <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
-                                            <TextBlock x:Name="DeckClockText" Text="12:00 PM" FontSize="16" FontWeight="Bold" Typography.NumeralAlignment="Tabular" Foreground="#F5F4F0" HorizontalAlignment="Right"/>
-                                            <TextBlock x:Name="DeckDateText" Text="Today" FontSize="9.5" Foreground="#8E8D89" HorizontalAlignment="Right"/>
+                                            <TextBlock x:Name="DeckClockText" Text="12:00 PM" FontSize="16" FontWeight="Bold" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource BrushTextPrimary}" HorizontalAlignment="Right"/>
+                                            <TextBlock x:Name="DeckDateText" Text="Today" FontSize="9.5" Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Right"/>
                                         </StackPanel>
                                     </Grid>
                                 </StackPanel>
@@ -1157,48 +1155,80 @@
                         </StackPanel.RenderTransform>
 
                         <Border Style="{StaticResource GlassCardStyle}" Margin="0,0,0,7">
-                            <StackPanel>
-                                <Border BorderBrush="#242427" BorderThickness="0,0,0,1" Padding="9,7">
-                                    <StackPanel>
-                                        <TextBlock Text="MODULES" FontSize="9.2" FontWeight="SemiBold" Foreground="#8E8D89" Margin="0,0,0,5"/>
-                                        <CheckBox x:Name="OptMediaPlayerCheck" Content="Spotify / YT Music Island" FontSize="10" Margin="0,0,0,3" Checked="CustomizeOption_Changed" Unchecked="CustomizeOption_Changed"/>
-                                        <CheckBox x:Name="OptHideSpotifyTrayCheck" Content="Keep Spotify / YT Music in hidden tray" FontSize="10" Margin="0,0,0,3" Checked="CustomizeOption_Changed" Unchecked="CustomizeOption_Changed"/>
-                                        <CheckBox x:Name="OptLaptopBatCheck" Content="Battery &amp; System Island" FontSize="10" Margin="0,0,0,3" Checked="CustomizeOption_Changed" Unchecked="CustomizeOption_Changed"/>
-                                        <CheckBox x:Name="OptBtBatCheck" Content="Bluetooth Headset Battery Rings" FontSize="10" Margin="0,0,0,3" Checked="CustomizeOption_Changed" Unchecked="CustomizeOption_Changed"/>
-                                        <CheckBox x:Name="OptSysStatsCheck" Content="Clock, RAM &amp; CPU Rings" FontSize="10" Margin="0,0,0,3" Checked="CustomizeOption_Changed" Unchecked="CustomizeOption_Changed"/>
-                                        <CheckBox x:Name="OptSpeakersCheck" Content="Laptop Speakers Row" FontSize="10" Margin="0,0,0,3" Checked="CustomizeOption_Changed" Unchecked="CustomizeOption_Changed"/>
-                                        <CheckBox x:Name="OptMultiOutputCheck" Content="Multi-Output Checkboxes" FontSize="10" Checked="CustomizeOption_Changed" Unchecked="CustomizeOption_Changed"/>
-                                    </StackPanel>
-                                </Border>
+                            <ScrollViewer MaxHeight="355" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel>
+                                    <!-- APPEARANCE: Surface Theme & Signal Accent -->
+                                    <Border BorderBrush="{DynamicResource BrushDivider}" BorderThickness="0,0,0,1" Padding="9,7">
+                                        <StackPanel>
+                                            <TextBlock Text="APPEARANCE" FontSize="9.2" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextMuted}" Margin="0,0,0,5"/>
+                                            <UniformGrid Columns="4" Margin="0,0,0,6">
+                                                <Button x:Name="ThemeObsidianBtn" Tag="MatteObsidian" Content="Obsidian" FontSize="9" Padding="2,4" Margin="0,0,3,0" Style="{StaticResource GlassActionButtonStyle}" Click="ThemePresetBtn_Click"/>
+                                                <Button x:Name="ThemeOledBtn" Tag="PureOled" Content="OLED" FontSize="9" Padding="2,4" Margin="1.5,0" Style="{StaticResource GlassActionButtonStyle}" Click="ThemePresetBtn_Click"/>
+                                                <Button x:Name="ThemeBraunBtn" Tag="WarmBraun" Content="Braun" FontSize="9" Padding="2,4" Margin="1.5,0" Style="{StaticResource GlassActionButtonStyle}" Click="ThemePresetBtn_Click"/>
+                                                <Button x:Name="ThemeGraphiteBtn" Tag="GraphiteStudio" Content="Graphite" FontSize="9" Padding="2,4" Margin="3,0,0,0" Style="{StaticResource GlassActionButtonStyle}" Click="ThemePresetBtn_Click"/>
+                                            </UniformGrid>
+                                            <UniformGrid Columns="5">
+                                                <Button x:Name="AccentVermilionBtn" Tag="Vermilion" ToolTip="Vermilion Accent" Padding="4,5" Margin="0,0,3,0" Style="{StaticResource GlassActionButtonStyle}" Click="AccentPresetBtn_Click">
+                                                    <Border Width="16" Height="7" CornerRadius="2" Background="#FF4D29"/>
+                                                </Button>
+                                                <Button x:Name="AccentGreenBtn" Tag="PhosphorGreen" ToolTip="Phosphor Green Accent" Padding="4,5" Margin="1.5,0" Style="{StaticResource GlassActionButtonStyle}" Click="AccentPresetBtn_Click">
+                                                    <Border Width="16" Height="7" CornerRadius="2" Background="#22C55E"/>
+                                                </Button>
+                                                <Button x:Name="AccentAmberBtn" Tag="Amber" ToolTip="Amber Accent" Padding="4,5" Margin="1.5,0" Style="{StaticResource GlassActionButtonStyle}" Click="AccentPresetBtn_Click">
+                                                    <Border Width="16" Height="7" CornerRadius="2" Background="#F59E0B"/>
+                                                </Button>
+                                                <Button x:Name="AccentCobaltBtn" Tag="Cobalt" ToolTip="Cobalt Accent" Padding="4,5" Margin="1.5,0" Style="{StaticResource GlassActionButtonStyle}" Click="AccentPresetBtn_Click">
+                                                    <Border Width="16" Height="7" CornerRadius="2" Background="#3B82F6"/>
+                                                </Button>
+                                                <Button x:Name="AccentMonoBtn" Tag="Monochrome" ToolTip="Monochrome Accent" Padding="4,5" Margin="3,0,0,0" Style="{StaticResource GlassActionButtonStyle}" Click="AccentPresetBtn_Click">
+                                                    <Border Width="16" Height="7" CornerRadius="2" Background="{DynamicResource BrushTextPrimary}"/>
+                                                </Button>
+                                            </UniformGrid>
+                                        </StackPanel>
+                                    </Border>
 
-                                <Border BorderBrush="#242427" BorderThickness="0,0,0,1" Padding="9,7">
-                                    <StackPanel>
-                                        <TextBlock Text="HOVER TELEMETRY BAR" FontSize="9.2" FontWeight="SemiBold" Foreground="#8E8D89" Margin="0,0,0,5"/>
-                                        <CheckBox x:Name="OptPillEqCheck" Content="Live Audio Equalizer Bars" FontSize="10" Margin="0,0,0,3" Checked="CustomizeOption_Changed" Unchecked="CustomizeOption_Changed"/>
-                                        <CheckBox x:Name="OptPillMediaCheck" Content="Sync Active Song on Pill Switch" FontSize="10" Margin="0,0,0,3" Checked="CustomizeOption_Changed" Unchecked="CustomizeOption_Changed"/>
-                                        <CheckBox x:Name="OptPillBatCheck" Content="Show Mini Rings on Battery Pill" FontSize="10" Checked="CustomizeOption_Changed" Unchecked="CustomizeOption_Changed"/>
-                                    </StackPanel>
-                                </Border>
+                                    <Border BorderBrush="{DynamicResource BrushDivider}" BorderThickness="0,0,0,1" Padding="9,7">
+                                        <StackPanel>
+                                            <TextBlock Text="MODULES" FontSize="9.2" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextMuted}" Margin="0,0,0,5"/>
+                                            <CheckBox x:Name="OptMediaPlayerCheck" Content="Spotify / YT Music Island" FontSize="10" Margin="0,0,0,3" Checked="CustomizeOption_Changed" Unchecked="CustomizeOption_Changed"/>
+                                            <CheckBox x:Name="OptHideSpotifyTrayCheck" Content="Keep Spotify / YT Music in hidden tray" FontSize="10" Margin="0,0,0,3" Checked="CustomizeOption_Changed" Unchecked="CustomizeOption_Changed"/>
+                                            <CheckBox x:Name="OptLaptopBatCheck" Content="Battery &amp; System Island" FontSize="10" Margin="0,0,0,3" Checked="CustomizeOption_Changed" Unchecked="CustomizeOption_Changed"/>
+                                            <CheckBox x:Name="OptBtBatCheck" Content="Bluetooth Headset Battery Rings" FontSize="10" Margin="0,0,0,3" Checked="CustomizeOption_Changed" Unchecked="CustomizeOption_Changed"/>
+                                            <CheckBox x:Name="OptSysStatsCheck" Content="Clock, RAM &amp; CPU Rings" FontSize="10" Margin="0,0,0,3" Checked="CustomizeOption_Changed" Unchecked="CustomizeOption_Changed"/>
+                                            <CheckBox x:Name="OptSpeakersCheck" Content="Laptop Speakers Row" FontSize="10" Margin="0,0,0,3" Checked="CustomizeOption_Changed" Unchecked="CustomizeOption_Changed"/>
+                                            <CheckBox x:Name="OptMultiOutputCheck" Content="Multi-Output Checkboxes" FontSize="10" Checked="CustomizeOption_Changed" Unchecked="CustomizeOption_Changed"/>
+                                        </StackPanel>
+                                    </Border>
 
-                                <Border x:Name="CustomizeUpdateCard" Padding="9,7">
-                                    <StackPanel>
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel VerticalAlignment="Center">
-                                                <TextBlock x:Name="CustomizeUpdateTitle" Text="App Updates" FontSize="10.8" FontWeight="SemiBold" Foreground="#F5F4F0" TextTrimming="CharacterEllipsis"/>
-                                                <TextBlock x:Name="CustomizeUpdateStatus" Text="Check GitHub Releases" FontSize="9.2" Foreground="#8E8D89" TextTrimming="CharacterEllipsis"/>
-                                            </StackPanel>
-                                            <Button x:Name="CheckUpdatesBtn" Grid.Column="1" Content="Check" FontSize="9.6" FontWeight="SemiBold" Padding="10,3.5" Style="{StaticResource GlassActionButtonStyle}" Click="CheckUpdatesBtn_Click"/>
-                                        </Grid>
-                                        <Border x:Name="CustomizeUpdateProgressTrack" Visibility="Collapsed" Height="3" CornerRadius="1" Background="#252529" Margin="0,6,0,0" ClipToBounds="True">
-                                            <Border x:Name="CustomizeUpdateProgressFill" CornerRadius="1" Background="#FF4D29" HorizontalAlignment="Left" Width="0"/>
-                                        </Border>
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
+                                    <Border BorderBrush="{DynamicResource BrushDivider}" BorderThickness="0,0,0,1" Padding="9,7">
+                                        <StackPanel>
+                                            <TextBlock Text="HOVER TELEMETRY BAR" FontSize="9.2" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextMuted}" Margin="0,0,0,5"/>
+                                            <CheckBox x:Name="OptPillEqCheck" Content="Live Audio Equalizer Bars" FontSize="10" Margin="0,0,0,3" Checked="CustomizeOption_Changed" Unchecked="CustomizeOption_Changed"/>
+                                            <CheckBox x:Name="OptPillMediaCheck" Content="Sync Active Song on Pill Switch" FontSize="10" Margin="0,0,0,3" Checked="CustomizeOption_Changed" Unchecked="CustomizeOption_Changed"/>
+                                            <CheckBox x:Name="OptPillBatCheck" Content="Show Mini Rings on Battery Pill" FontSize="10" Checked="CustomizeOption_Changed" Unchecked="CustomizeOption_Changed"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border x:Name="CustomizeUpdateCard" Padding="9,7">
+                                        <StackPanel>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock x:Name="CustomizeUpdateTitle" Text="App Updates" FontSize="10.8" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock x:Name="CustomizeUpdateStatus" Text="Check GitHub Releases" FontSize="9.2" Foreground="{DynamicResource BrushTextMuted}" TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                                <Button x:Name="CheckUpdatesBtn" Grid.Column="1" Content="Check" FontSize="9.6" FontWeight="SemiBold" Padding="10,3.5" Style="{StaticResource GlassActionButtonStyle}" Click="CheckUpdatesBtn_Click"/>
+                                            </Grid>
+                                            <Border x:Name="CustomizeUpdateProgressTrack" Visibility="Collapsed" Height="3" CornerRadius="1" Background="{DynamicResource BrushTrackBg}" Margin="0,6,0,0" ClipToBounds="True">
+                                                <Border x:Name="CustomizeUpdateProgressFill" CornerRadius="1" Background="{DynamicResource BrushAccent}" HorizontalAlignment="Left" Width="0"/>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </ScrollViewer>
                         </Border>
 
                         <Grid>
@@ -1207,7 +1237,7 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <Button Content="Reset" FontSize="10" Padding="10,4" Style="{StaticResource GlassActionButtonStyle}" HorizontalAlignment="Left" Click="ResetCustomizeBtn_Click"/>
-                            <Button Grid.Column="1" Content="Done" FontSize="10" Padding="14,4" Style="{StaticResource GlassActionButtonStyle}" Background="#FF4D29" BorderBrush="#FF6E50" Foreground="#0D0D0E" Click="CustomizeDoneBtn_Click"/>
+                            <Button Grid.Column="1" Content="Done" FontSize="10" Padding="14,4" Style="{StaticResource GlassActionButtonStyle}" Background="{DynamicResource BrushAccent}" BorderBrush="{DynamicResource BrushAccentBorder}" Foreground="{DynamicResource BrushAccentOnText}" Click="CustomizeDoneBtn_Click"/>
                         </Grid>
                     </StackPanel>
                 </StackPanel>

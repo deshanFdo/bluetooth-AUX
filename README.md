@@ -6,9 +6,9 @@
 > Don't. WaveDock docks an iOS-inspired Dynamic Island at the top edge of your screen so you can switch AUX, Bluetooth headsets, speakers, and microphones in a single click — without touching a cable.
 
 - **Live Website & Download:** https://audio-switch.vercel.app
-- **Windows Download (`v1.4.1`, 74.5 MB, Self-Contained):** https://audio-switch.vercel.app/download
-- **Ubuntu / Debian `.deb` (`v1.4.1`, 36.3 MB, Self-Contained):** https://audio-switch.vercel.app/download-deb
-- **Linux Generic `.tar.gz` (`v1.4.1`, 36.3 MB):** https://audio-switch.vercel.app/download-linux
+- **Windows Download (`v1.5.0`, 74.5 MB, Self-Contained):** https://audio-switch.vercel.app/download
+- **Ubuntu / Debian `.deb` (`v1.5.0`, 36.3 MB, Self-Contained):** https://audio-switch.vercel.app/download-deb
+- **Linux Generic `.tar.gz` (`v1.5.0`, 36.3 MB):** https://audio-switch.vercel.app/download-linux
 - **Architecture Deep Dive:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ---
@@ -19,6 +19,7 @@
   - **Rest (`~0%` idle CPU when paused):** Top-edge bar adopts your active song's album-art dominant color and expands outward from center toward both sides in sync with live audio peaks (`IAudioMeterInformation`), parking at `~0%` CPU the instant playback pauses.
   - **Hover (`308×36 px` matte telemetry bar):** Clean `#0D0D0E` hardware strip showing active route glyph, single vermilion `#FF4D29` status indicator, monochrome EQ bars, mini battery gauges, or active track progress.
   - **Click / Slide (`348 px` machined rack dock):** Unified `1px` rack-divided layout (no glassy gradients or nested floating boxes) to switch cleanly between **Audio** (`Outputs`, `Microphones`, `Apps`), **Media (Spotify / YT Music)**, and **Power & System**.
+- **Customizable Surface Themes & Signal Accents (`Customize ⚙`)** — Switch live between **Matte Obsidian**, **Pure OLED**, **Warm Braun (Light)**, and **Graphite Studio** finishes with **Vermilion**, **Phosphor Green**, **Amber**, **Cobalt**, or **Monochrome** accents across the dock, setup UI, and tray menu.
 - **Zero-Unplug Output & Microphone Switching**
   - Sub-millisecond playback and capture switching between **3.5mm AUX Wired Headphones**, **Bluetooth Headsets**, and **Laptop Speakers** (`IPolicyConfig` Core Audio COM on Windows; PipeWire/PulseAudio `pactl` on Linux) with optional idle-device auto-mute and per-device gain sliders.
 - **Per-App Split Audio (`Apps` tab)** — Play songs through wired AUX while Discord calls stay on your Bluetooth headset and microphone simultaneously (`AudioPolicyConfig` across child PIDs on Windows; `sink-inputs` / `source-outputs` routing on Linux).
@@ -56,7 +57,7 @@ dotnet test WaveDock.sln -c Release
 
 ```powershell
 dotnet publish src/AudioSwitch/AudioSwitch.csproj -c Release -r win-x64 -o dist
-.\dist\WaveDock-1.4.1.exe --diag
+.\dist\WaveDock-1.5.0.exe --diag
 ```
 
 ### Ubuntu / Debian Linux (`linux-x64`)
@@ -66,13 +67,13 @@ dotnet publish src/AudioSwitch.Linux/AudioSwitch.Linux.csproj -c Release -r linu
 python3 packaging/linux/build_packages.py
 
 # Install .deb or standalone tarball:
-sudo apt install ./dist-linux/wavedock_1.4.1_amd64.deb
+sudo apt install ./dist-linux/wavedock_1.5.0_amd64.deb
 ```
 
-### Artifact SHA-256 Checksums (`v1.4.1`)
+### Artifact SHA-256 Checksums (`v1.5.0`)
 
 ```text
-FAC12E59B259836BD5173475ED13D230E8EAFDF277A881545CB44B6F6FDDB3B8  WaveDock-1.4.1.exe (Windows v1.4.1)
-30D74EF97FB3D137D5581683ADDAF78D3F73917A849D4C926B61C5AB0027CC99  wavedock_1.4.1_amd64.deb (Linux v1.4.1)
-FCF3303C7C7B0FA1D3DA8F5189FD92C96A0C80458EBE7E3007A9474A1CC9FDF5  WaveDock-linux-x64.tar.gz (Linux v1.4.1)
+A4ABD164840925F80D97D5164FF73C644569C7DDF24F1FF2B58B586B9311E479  WaveDock-1.5.0.exe (Windows v1.5.0)
+48D946EE862B53A24C1957BDDC616B6B3A576C41601710ED62D850C39DBEDE47  wavedock_1.5.0_amd64.deb (Linux v1.5.0)
+3456E715EA7669320532C8CD12F824561CF7E3BB77A6181A9CAE1E25B13614C9  WaveDock-linux-x64.tar.gz (Linux v1.5.0)
 ```

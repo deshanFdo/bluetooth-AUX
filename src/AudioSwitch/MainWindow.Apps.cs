@@ -19,7 +19,7 @@ public partial class MainWindow
         public string ProcessName { get; init; } = string.Empty;
         public string DisplayName { get; init; } = string.Empty;
         public string SubtitleText { get; init; } = string.Empty;
-        public Brush SubtitleBrush { get; init; } = new SolidColorBrush(Color.FromRgb(0x8E, 0x8D, 0x89));
+        public Brush SubtitleBrush { get; init; } = ThemeManager.Current.TextMutedBrush;
         public IReadOnlyList<AppEndpointOption> EndpointOptions { get; init; } = Array.Empty<AppEndpointOption>();
         public int SelectedOptionIndex { get; init; }
     }
@@ -248,12 +248,11 @@ public partial class MainWindow
                     ProcessName = app.ProcessName,
                     DisplayName = app.DisplayName,
                     SubtitleText = sub,
-                    SubtitleBrush = new SolidColorBrush(
-                        isCustomRouted
-                            ? Color.FromRgb(0xFF, 0x4D, 0x29)
-                            : app.IsAudioActive
-                                ? Color.FromRgb(0xF5, 0xF4, 0xF0)
-                                : Color.FromRgb(0x8E, 0x8D, 0x89)),
+                    SubtitleBrush = isCustomRouted
+                        ? ThemeManager.Current.AccentBrush
+                        : app.IsAudioActive
+                            ? ThemeManager.Current.TextPrimaryBrush
+                            : ThemeManager.Current.TextMutedBrush,
                     EndpointOptions = options,
                     SelectedOptionIndex = selectedIdx
                 });

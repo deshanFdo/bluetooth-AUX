@@ -82,6 +82,8 @@ public partial class App : System.Windows.Application
         if (InstallerService.IsLaunchedAsSetup(e.Args))
         {
             base.OnStartup(e);
+            var setupSettings = IslandSettings.Load();
+            ThemeManager.Apply(Resources, setupSettings.Theme, setupSettings.Accent);
             var setupWindow = new SetupWindow();
             MainWindow = setupWindow;
             setupWindow.Show();
@@ -121,6 +123,9 @@ public partial class App : System.Windows.Application
         }
 
         base.OnStartup(e);
+
+        var initialSettings = IslandSettings.Load();
+        ThemeManager.Apply(Resources, initialSettings.Theme, initialSettings.Accent);
 
         var window = new MainWindow();
         MainWindow = window;

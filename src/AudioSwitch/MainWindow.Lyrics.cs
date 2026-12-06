@@ -8,11 +8,6 @@ namespace AudioSwitch;
 /// <summary>Inline synced-lyrics panel inside the Media card (on-demand, LRCLIB).</summary>
 public partial class MainWindow
 {
-    private static readonly SolidColorBrush LyricIdleBrush = Frozen(new SolidColorBrush(Color.FromArgb(0x96, 0xB5, 0xB4, 0xAF)));
-    private static readonly SolidColorBrush LyricPlainBrush = Frozen(new SolidColorBrush(Color.FromRgb(0xE4, 0xE3, 0xDF)));
-    private static readonly SolidColorBrush LyricActiveBrush = Frozen(new SolidColorBrush(Color.FromRgb(0xFF, 0x4D, 0x29)));
-    private static readonly SolidColorBrush LyricsBtnOnBrush = Frozen(new SolidColorBrush(Color.FromRgb(0xFF, 0x4D, 0x29)));
-
     private readonly LyricsService _lyrics = new();
     private CancellationTokenSource? _lyricsCts;
     private bool _lyricsOpen;
@@ -21,17 +16,32 @@ public partial class MainWindow
     private readonly List<TextBlock> _lyricBlocks = new();
     private int _lyricsActiveIndex = -1;
 
-    private static SolidColorBrush Frozen(SolidColorBrush b)
+    private void RefreshLyricsThemeColors()
     {
-        b.Freeze();
-        return b;
+        var p = ThemeManager.Current;
+        MediaLyricsBtn.Foreground = _lyricsOpen ? p.AccentBrush : p.TextPrimaryBrush;
+        if (_lyricsResult is not { Found: true } result) return;
+
+        for (int i = 0; i < _lyricBlocks.Count; i++)
+        {
+            if (result.Synced)
+            {
+                _lyricBlocks[i].Foreground = i == _lyricsActiveIndex ? p.AccentBrush : p.TextMutedBrush;
+            }
+            else
+            {
+                _lyricBlocks[i].Foreground = p.TextSecondaryBrush;
+            }
+        }
     }
 
     private void MediaLyricsBtn_Click(object sender, RoutedEventArgs e)
     {
         _lyricsOpen = !_lyricsOpen;
         MediaLyricsPanel.Visibility = _lyricsOpen ? Visibility.Visible : Visibility.Collapsed;
-        MediaLyricsBtn.Foreground = _lyricsOpen ? LyricsBtnOnBrush : new SolidColorBrush(Color.FromRgb(0xF5, 0xF4, 0xF0));
+        MediaLyricsBtn.Foreground = _lyricsOpen
+            ? ThemeManager.Current.AccentBrush
+            : ThemeManager.Current.TextPrimaryBrush;
 
         if (_lyricsOpen)
         {
@@ -123,6 +133,7 @@ public partial class MainWindow
         _lyricsActiveIndex = -1;
         MediaLyricsMessage.Visibility = Visibility.Collapsed;
 
+        var p = ThemeManager.Current;
         foreach (var line in result.Lines)
         {
             var tb = new TextBlock
@@ -132,7 +143,7 @@ public partial class MainWindow
                 TextWrapping = TextWrapping.Wrap,
                 TextAlignment = TextAlignment.Center,
                 Margin = new Thickness(0, 2.5, 0, 2.5),
-                Foreground = result.Synced ? LyricIdleBrush : LyricPlainBrush,
+                Foreground = result.Synced ? p.TextMutedBrush : p.TextSecondaryBrush,
                 FontWeight = FontWeights.Normal
             };
             _lyricBlocks.Add(tb);
@@ -165,10 +176,11 @@ public partial class MainWindow
         int idx = LyricsService.FindActiveLine(result.Lines, position);
         if (idx == _lyricsActiveIndex) return;
 
+        var p = ThemeManager.Current;
         if (_lyricsActiveIndex >= 0 && _lyricsActiveIndex < _lyricBlocks.Count)
         {
             var old = _lyricBlocks[_lyricsActiveIndex];
-            old.Foreground = LyricIdleBrush;
+            old.Foreground = p.TextMutedBrush;
             old.FontWeight = FontWeights.Normal;
         }
 
@@ -180,7 +192,7 @@ public partial class MainWindow
         }
 
         var cur = _lyricBlocks[idx];
-        cur.Foreground = LyricActiveBrush;
+        cur.Foreground = p.AccentBrush;
         cur.FontWeight = FontWeights.SemiBold;
 
         MediaLyricsLines.UpdateLayout();

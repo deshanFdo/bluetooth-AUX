@@ -24,14 +24,14 @@ const PUBLIC_PASSTHROUGH_PATHS = new Set([
   "/a8f4d9c2e1b7403892c5f1a6e3d8b402.txt",
 ]);
 
-const HOME_MARKDOWN = `# WaveDock — Tactile Top-Edge Audio & Media Dock (v1.4.1)
+const HOME_MARKDOWN = `# WaveDock — Tactile Top-Edge Audio & Media Dock (v1.5.0)
 
-Still unplugging your 3.5mm AUX cable just to hear an already-connected Bluetooth headset? Don't. Switch from the top edge in one click — plus per-app Dual Split audio, Spotify/YT Music handoff, inline synced lyrics, audio-reactive resting bar, and one-click Windows updates.
+Still unplugging your 3.5mm AUX cable just to hear an already-connected Bluetooth headset? Don't. Switch from the top edge in one click — plus live custom Surface Themes & Signal Accents, per-app Dual Split audio, Spotify/YT Music handoff, inline synced lyrics, audio-reactive resting bar, and one-click Windows updates.
 
 - **Homepage:** https://audio-switch.vercel.app
-- **Windows Download (\`v1.4.1\`, 74.5 MB, Self-Contained):** https://audio-switch.vercel.app/download
-- **Ubuntu / Debian \`.deb\` (\`v1.4.1\`, 36.3 MB):** https://audio-switch.vercel.app/download-deb
-- **Linux \`.tar.gz\` (\`v1.4.1\`, 36.3 MB):** https://audio-switch.vercel.app/download-linux
+- **Windows Download (\`v1.5.0\`, 74.5 MB, Self-Contained):** https://audio-switch.vercel.app/download
+- **Ubuntu / Debian \`.deb\` (\`v1.5.0\`, 36.3 MB):** https://audio-switch.vercel.app/download-deb
+- **Linux \`.tar.gz\` (\`v1.5.0\`, 36.3 MB):** https://audio-switch.vercel.app/download-linux
 - **Source Code (GitHub):** https://github.com/deshanFdo/bluetooth-AUX
 - **Machine-Readable Summary:** https://audio-switch.vercel.app/llms.txt
 
