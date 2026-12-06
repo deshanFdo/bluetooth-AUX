@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Media;
 using AudioSwitch;
 using AudioSwitch.AudioCore;
 using AudioSwitch.Controls;
@@ -168,6 +169,85 @@ public sealed class UiIntegrityTests
         Assert.Equal(SurfaceTheme.MatteObsidian, migrated!.Theme);
         Assert.Equal(AccentPreset.Vermilion, migrated.Accent);
         Assert.True(migrated.UseYouTubeMusicDefault);
+    }
+
+    [Fact]
+    public void ComputeSegmentSlotOffset_AlignsToMeasuredAndFallbackStripWidths()
+    {
+        double expectedStrip = 348.0 - AudioSwitch.MainWindow.ExpandedStripHorizontalChrome; // 318.0
+        Assert.Equal(0.0, AudioSwitch.MainWindow.ComputeSegmentSlotOffset(0, 0, expectedStrip, 3), 2);
+        Assert.Equal(106.0, AudioSwitch.MainWindow.ComputeSegmentSlotOffset(1, 0, expectedStrip, 3), 2);
+        Assert.Equal(212.0, AudioSwitch.MainWindow.ComputeSegmentSlotOffset(2, 0, expectedStrip, 3), 2);
+        Assert.Equal(159.0, AudioSwitch.MainWindow.ComputeSegmentSlotOffset(1, 0, expectedStrip, 2), 2);
+        Assert.Equal(212.0, AudioSwitch.MainWindow.ComputeSegmentSlotOffset(2, 106.0, expectedStrip, 3), 2);
+    }
+
+    [Fact]
+    public void NavigationIndicators_AlignExactlyAcrossExpandedLayoutAndHoverStyle()
+    {
+        RunInSta(() =>
+        {
+            var main = new AudioSwitch.MainWindow();
+            var shell = Assert.IsType<Border>(main.FindName("IslandShell"));
+            var expanded = Assert.IsType<StackPanel>(main.FindName("ExpandedDeckView"));
+            var navInd = Assert.IsType<Border>(main.FindName("IslandNavIndicator"));
+            var tabInd = Assert.IsType<Border>(main.FindName("TabIndicator"));
+            var navBtnStyle = Assert.IsType<Style>(main.Resources["IslandNavPillBtnStyle"]);
+            var subTabStyle = Assert.IsType<Style>(System.Windows.Application.Current.Resources["SegmentTabButtonStyle"]);
+
+            Assert.Contains(navBtnStyle.Setters.OfType<Setter>(), s =>
+                s.Property == FrameworkElement.HeightProperty && s.Value is double h && Math.Abs(h - 22.0) < 0.01);
+            Assert.Contains(subTabStyle.Setters.OfType<Setter>(), s =>
+                s.Property == FrameworkElement.HeightProperty && s.Value is double h && Math.Abs(h - 21.0) < 0.01);
+
+            shell.BorderThickness = new Thickness(1);
+            shell.Width = 348;
+            expanded.Visibility = Visibility.Visible;
+            shell.Measure(new System.Windows.Size(444, 760));
+            shell.Arrange(new Rect(0, 0, 444, 760));
+            shell.UpdateLayout();
+
+            Assert.Equal(106.0, navInd.ActualWidth, 1);
+            Assert.Equal(106.0, tabInd.ActualWidth, 1);
+
+            var navSlide = Assert.IsType<TranslateTransform>(main.FindName("IslandNavSlide"));
+            var tabSlide = Assert.IsType<TranslateTransform>(main.FindName("TabIndicatorSlide"));
+            Assert.Equal(0.0, navSlide.X, 1);
+            Assert.Equal(0.0, tabSlide.X, 1);
+
+            // Switch to Power (column 2), simulate collapse shrink (156px) and re-expand (348px)
+            var navBatteryBtn = Assert.IsType<System.Windows.Controls.Button>(main.FindName("NavBatteryBtn"));
+            navBatteryBtn.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            shell.Width = 156;
+            shell.Measure(new System.Windows.Size(444, 760));
+            shell.Arrange(new Rect(0, 0, 444, 760));
+            shell.UpdateLayout();
+
+            shell.Width = 348;
+            shell.Measure(new System.Windows.Size(444, 760));
+            shell.Arrange(new Rect(0, 0, 444, 760));
+            shell.UpdateLayout();
+
+            Assert.Equal(106.0, navInd.ActualWidth, 1);
+            Assert.Equal(212.0, navSlide.X, 1);
+
+            // Switch sub-tab to Microphones (column 1), verify tab indicator stays aligned across width resize
+            var micTabBtn = Assert.IsType<System.Windows.Controls.Button>(main.FindName("MicTabBtn"));
+            micTabBtn.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            shell.Width = 282;
+            shell.Measure(new System.Windows.Size(444, 760));
+            shell.Arrange(new Rect(0, 0, 444, 760));
+            shell.UpdateLayout();
+            shell.Width = 348;
+            shell.Measure(new System.Windows.Size(444, 760));
+            shell.Arrange(new Rect(0, 0, 444, 760));
+            shell.UpdateLayout();
+
+            Assert.Equal(106.0, tabInd.ActualWidth, 1);
+            Assert.Equal(106.0, tabSlide.X, 1);
+
+            main.Close();
+        });
     }
 
     [Fact]

@@ -35,6 +35,7 @@ public partial class MainWindow : Window
     private const double PillWidth = 282;
     private const double PillHeight = 40;
     private const double ExpandedWidth = 348;
+    internal const double ExpandedStripHorizontalChrome = 30.0;
 
     private readonly AudioRouterService _router = new();
     private readonly AudioMirrorService _mirror = new();
@@ -822,7 +823,8 @@ public partial class MainWindow : Window
 
         ExpandedDeckView.Measure(new Size(ExpandedWidth - 2, double.PositiveInfinity));
         double targetHeight = Math.Clamp(ExpandedDeckView.DesiredSize.Height + 6, 170, 520);
-        UpdatePageIndicatorVisuals();
+        UpdatePageIndicatorVisuals(animateSlide: false);
+        UpdateSubTabIndicatorPosition(animate: false);
 
         double curH = double.IsNaN(IslandShell.Height) ? IslandShell.ActualHeight : IslandShell.Height;
         if (curH <= 0) curH = PillHeight;
@@ -1544,10 +1546,7 @@ public partial class MainWindow : Window
         int direction = (int)targetTab > (int)_activeAudioSubTab ? 1 : -1;
         _activeAudioSubTab = targetTab;
 
-        double targetX = TabIndicator.ActualWidth * (int)targetTab;
-        var quart = new QuarticEase { EasingMode = EasingMode.EaseOut };
-        TabIndicatorSlide.BeginAnimation(TranslateTransform.XProperty, SmoothAnim(targetX, 165, quart));
-
+        UpdateSubTabIndicatorPosition(animate: true);
         UpdateAudioSubTabVisuals();
 
         OutputsPanel.Visibility = targetTab == AudioSubTab.Outputs ? Visibility.Visible : Visibility.Collapsed;
@@ -2106,6 +2105,20 @@ public partial class MainWindow : Window
         StartSpringLoop();
     }
 
+    internal static double ComputeSegmentSlotOffset(
+        int slotIndex,
+        double actualCellWidth,
+        double fallbackStripWidth,
+        int visibleColumnCount)
+    {
+        int cols = Math.Max(1, visibleColumnCount);
+        int slot = Math.Clamp(slotIndex, 0, cols - 1);
+        double cellWidth = actualCellWidth > 1.0
+            ? actualCellWidth
+            : Math.Max(40.0, fallbackStripWidth / cols);
+        return slot * cellWidth;
+    }
+
     private void UpdateAudioSubTabVisuals()
     {
         var p = ThemeManager.Current;
@@ -2114,7 +2127,57 @@ public partial class MainWindow : Window
         AppsTabBtn.Foreground = _activeAudioSubTab == AudioSubTab.Apps ? p.TextPrimaryBrush : p.TextMutedBrush;
     }
 
-    private void UpdatePageIndicatorVisuals()
+    private void UpdateSubTabIndicatorPosition(bool animate)
+    {
+        double settledCellW = Math.Abs(IslandShell.ActualWidth - ExpandedWidth) <= 1.5 && TabIndicator.ActualWidth > 1.0
+            ? TabIndicator.ActualWidth
+            : 0;
+        double targetX = ComputeSegmentSlotOffset(
+            (int)_activeAudioSubTab,
+            settledCellW,
+            ExpandedWidth - ExpandedStripHorizontalChrome,
+            3);
+
+        if (animate && TabIndicator.IsVisible && TabIndicator.ActualWidth > 1.0)
+        {
+            TabIndicatorSlide.BeginAnimation(
+                TranslateTransform.XProperty,
+                SmoothAnim(targetX, 165, new QuarticEase { EasingMode = EasingMode.EaseOut }));
+        }
+        else
+        {
+            TabIndicatorSlide.BeginAnimation(TranslateTransform.XProperty, null);
+            TabIndicatorSlide.X = targetX;
+        }
+    }
+
+    private void TabIndicator_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (Math.Abs(e.NewSize.Width - e.PreviousSize.Width) <= 0.25) return;
+        double x = ComputeSegmentSlotOffset(
+            (int)_activeAudioSubTab,
+            e.NewSize.Width,
+            ExpandedWidth - ExpandedStripHorizontalChrome,
+            3);
+        TabIndicatorSlide.BeginAnimation(TranslateTransform.XProperty, null);
+        TabIndicatorSlide.X = x;
+    }
+
+    private void IslandNavIndicator_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (Math.Abs(e.NewSize.Width - e.PreviousSize.Width) <= 0.25) return;
+        var pages = GetEnabledPages();
+        int visualSlot = Math.Max(0, pages.IndexOf(_activePage));
+        double x = ComputeSegmentSlotOffset(
+            visualSlot,
+            e.NewSize.Width,
+            ExpandedWidth - ExpandedStripHorizontalChrome,
+            pages.Count);
+        IslandNavSlide.BeginAnimation(TranslateTransform.XProperty, null);
+        IslandNavSlide.X = x;
+    }
+
+    private void UpdatePageIndicatorVisuals(bool animateSlide = true)
     {
         var p = ThemeManager.Current;
         var activeFill = p.TextPrimaryBrush;
@@ -2138,12 +2201,27 @@ public partial class MainWindow : Window
         }
 
         int visualSlot = Math.Max(0, pages.IndexOf(_activePage));
-        double cellW = IslandNavIndicator.ActualWidth > 0
-            ? IslandNavIndicator.ActualWidth
-            : Math.Max(70, (ExpandedWidth - 32) / Math.Max(1, cols));
-        IslandNavSlide.BeginAnimation(
-            TranslateTransform.XProperty,
-            SmoothAnim(visualSlot * cellW, 175, new QuarticEase { EasingMode = EasingMode.EaseOut }));
+        bool isSettledExpanded = ExpandedDeckView.IsVisible
+                                 && IslandNavIndicator.ActualWidth > 1.0
+                                 && Math.Abs(IslandShell.ActualWidth - ExpandedWidth) <= 1.5;
+        double measuredCellW = isSettledExpanded ? IslandNavIndicator.ActualWidth : 0;
+        double targetX = ComputeSegmentSlotOffset(
+            visualSlot,
+            measuredCellW,
+            ExpandedWidth - ExpandedStripHorizontalChrome,
+            cols);
+
+        if (animateSlide && _state == IslandState.ExpandedDeck && IslandNavIndicator.IsVisible && IslandNavIndicator.ActualWidth > 1.0)
+        {
+            IslandNavSlide.BeginAnimation(
+                TranslateTransform.XProperty,
+                SmoothAnim(targetX, 175, new QuarticEase { EasingMode = EasingMode.EaseOut }));
+        }
+        else
+        {
+            IslandNavSlide.BeginAnimation(TranslateTransform.XProperty, null);
+            IslandNavSlide.X = targetX;
+        }
 
         var activeTxt = p.TextPrimaryBrush;
         var idleTxt = p.TextMutedBrush;
