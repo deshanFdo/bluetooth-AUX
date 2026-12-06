@@ -2,6 +2,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace AudioSwitch.AudioCore;
 
@@ -40,12 +41,20 @@ internal sealed class IslandSettings
     public bool UseYouTubeMusicDefault { get; set; } = false;
     public string LastYtMusicWatchUrl { get; set; } = string.Empty;
     public DateTime LastUpdateCheckUtc { get; set; } = DateTime.MinValue;
+    public SurfaceTheme Theme { get; set; } = SurfaceTheme.MatteObsidian;
+    public AccentPreset Accent { get; set; } = AccentPreset.Vermilion;
 
     private static readonly JsonSerializerOptions SafeJsonOptions = new()
     {
         MaxDepth = 16,
         AllowTrailingCommas = false,
-        ReadCommentHandling = JsonCommentHandling.Disallow
+        ReadCommentHandling = JsonCommentHandling.Disallow,
+        Converters = { new JsonStringEnumConverter() }
+    };
+
+    private static readonly JsonSerializerOptions WriteJsonOptions = new()
+    {
+        Converters = { new JsonStringEnumConverter() }
     };
 
     public static IslandSettings Load()
@@ -92,7 +101,7 @@ internal sealed class IslandSettings
         try
         {
             Directory.CreateDirectory(SettingsDir);
-            byte[] plain = JsonSerializer.SerializeToUtf8Bytes(this);
+            byte[] plain = JsonSerializer.SerializeToUtf8Bytes(this, WriteJsonOptions);
             byte[]? protectedBytes = ProtectBytes(plain);
             if (protectedBytes != null)
             {

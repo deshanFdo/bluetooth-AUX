@@ -12,12 +12,7 @@ namespace AudioSwitch;
 /// </summary>
 public partial class MainWindow
 {
-    private static readonly Color ThinLineTrackEdge = Color.FromRgb(0x18, 0x18, 0x1B);
-    private static readonly Color ThinLineTrackCenter = Color.FromRgb(0x2E, 0x2E, 0x35);
-    private static readonly Color ThinLineHaloDefault = Color.FromArgb(0x66, 0x32, 0x32, 0x38);
-    private static readonly Color ThinLineDefaultBeam = Color.FromRgb(0xFF, 0x4D, 0x29);
-
-    private Color _thinLineRouteColor = ThinLineDefaultBeam;
+    private Color _thinLineRouteColor = ThemeManager.Current.AccentColor;
     private Color _thinLineSongColor;
     private string _thinLineColorKey = string.Empty;
     private bool _thinLineAudioActive;
@@ -27,6 +22,28 @@ public partial class MainWindow
     private void SetThinLineRouteColor(Color color)
     {
         _thinLineRouteColor = color;
+    }
+
+    private void RefreshThinLineThemeColors()
+    {
+        var p = ThemeManager.Current;
+        if (!_thinLineAudioActive)
+        {
+            ThinLineAccentStop.Color = p.ThinLineTrackCenter;
+            ThinLineEdgeStopL.Color = p.ThinLineTrackEdge;
+            ThinLineEdgeStopR.Color = p.ThinLineTrackEdge;
+            ThinLineHalo.BorderBrush = p.ThinLineHaloBrush;
+            Color idleAccent = p.AccentColor;
+            ThinLineBeamCore.Color = p.ThinLineBeamCore;
+            var wing = Color.FromArgb(0xB8, idleAccent.R, idleAccent.G, idleAccent.B);
+            ThinLineBeamEdgeL.Color = wing;
+            ThinLineBeamEdgeR.Color = wing;
+        }
+        else
+        {
+            _thinLineColorKey = string.Empty;
+            UpdateThinLineSongVisuals();
+        }
     }
 
     private void UpdateThinLineSongVisuals()
@@ -92,8 +109,9 @@ public partial class MainWindow
     private void ApplyThinLineBeamColor(Color beam, bool animateColor)
     {
         _thinLineAudioActive = true;
+        var p = ThemeManager.Current;
 
-        var coreColor = Color.FromRgb(0xF5, 0xF4, 0xF0);
+        var coreColor = p.ThinLineBeamCore;
         var wingColor = Color.FromArgb(0xE8, beam.R, beam.G, beam.B);
         var trackMid = Color.FromArgb(0x45, beam.R, beam.G, beam.B);
         var halo = Color.FromArgb(0x66, beam.R, beam.G, beam.B);
@@ -104,8 +122,8 @@ public partial class MainWindow
             var ease = new SineEase { EasingMode = EasingMode.EaseInOut };
             var dur = TimeSpan.FromMilliseconds(360);
             ThinLineAccentStop.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(trackMid, dur) { EasingFunction = ease });
-            ThinLineEdgeStopL.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(ThinLineTrackEdge, dur) { EasingFunction = ease });
-            ThinLineEdgeStopR.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(ThinLineTrackEdge, dur) { EasingFunction = ease });
+            ThinLineEdgeStopL.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(p.ThinLineTrackEdge, dur) { EasingFunction = ease });
+            ThinLineEdgeStopR.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(p.ThinLineTrackEdge, dur) { EasingFunction = ease });
             ThinLineBeamCore.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(coreColor, dur) { EasingFunction = ease });
             ThinLineBeamEdgeL.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(wingColor, dur) { EasingFunction = ease });
             ThinLineBeamEdgeR.BeginAnimation(GradientStop.ColorProperty, new ColorAnimation(wingColor, dur) { EasingFunction = ease });
@@ -114,8 +132,8 @@ public partial class MainWindow
         {
             ClearThinLineColorAnimations();
             ThinLineAccentStop.Color = trackMid;
-            ThinLineEdgeStopL.Color = ThinLineTrackEdge;
-            ThinLineEdgeStopR.Color = ThinLineTrackEdge;
+            ThinLineEdgeStopL.Color = p.ThinLineTrackEdge;
+            ThinLineEdgeStopR.Color = p.ThinLineTrackEdge;
             ThinLineBeamCore.Color = coreColor;
             ThinLineBeamEdgeL.Color = wingColor;
             ThinLineBeamEdgeR.Color = wingColor;
@@ -124,6 +142,7 @@ public partial class MainWindow
 
     private void StartThinLineIdleBreathing()
     {
+        var p = ThemeManager.Current;
         if (!SystemParameters.ClientAreaAnimation)
         {
             ThinLineReactiveBeam.Visibility = Visibility.Visible;
@@ -136,13 +155,14 @@ public partial class MainWindow
         _thinLineIdleBreathing = true;
 
         ClearThinLineColorAnimations();
-        ThinLineAccentStop.Color = ThinLineTrackCenter;
-        ThinLineEdgeStopL.Color = ThinLineTrackEdge;
-        ThinLineEdgeStopR.Color = ThinLineTrackEdge;
-        ThinLineHalo.BorderBrush = new SolidColorBrush(ThinLineHaloDefault);
+        ThinLineAccentStop.Color = p.ThinLineTrackCenter;
+        ThinLineEdgeStopL.Color = p.ThinLineTrackEdge;
+        ThinLineEdgeStopR.Color = p.ThinLineTrackEdge;
+        ThinLineHalo.BorderBrush = p.ThinLineHaloBrush;
 
-        Color wing = Color.FromArgb(0xB8, _thinLineRouteColor.R, _thinLineRouteColor.G, _thinLineRouteColor.B);
-        ThinLineBeamCore.Color = Color.FromRgb(0xF5, 0xF4, 0xF0);
+        Color idleAccent = p.AccentColor;
+        Color wing = Color.FromArgb(0xB8, idleAccent.R, idleAccent.G, idleAccent.B);
+        ThinLineBeamCore.Color = p.ThinLineBeamCore;
         ThinLineBeamEdgeL.Color = wing;
         ThinLineBeamEdgeR.Color = wing;
 
@@ -196,10 +216,11 @@ public partial class MainWindow
         _thinLineColorKey = string.Empty;
 
         ClearThinLineColorAnimations();
-        ThinLineAccentStop.Color = ThinLineTrackCenter;
-        ThinLineEdgeStopL.Color = ThinLineTrackEdge;
-        ThinLineEdgeStopR.Color = ThinLineTrackEdge;
-        ThinLineHalo.BorderBrush = new SolidColorBrush(ThinLineHaloDefault);
+        var p = ThemeManager.Current;
+        ThinLineAccentStop.Color = p.ThinLineTrackCenter;
+        ThinLineEdgeStopL.Color = p.ThinLineTrackEdge;
+        ThinLineEdgeStopR.Color = p.ThinLineTrackEdge;
+        ThinLineHalo.BorderBrush = p.ThinLineHaloBrush;
         ThinLineReactiveScale.ScaleX = 0.22;
         ThinLineBar.Opacity = 0.96;
     }

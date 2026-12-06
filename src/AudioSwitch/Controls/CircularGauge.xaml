@@ -5,9 +5,9 @@
              Height="66">
     <Grid>
         <!-- Machined Track Circle -->
-        <Ellipse Stroke="#26262A"
+        <Ellipse Stroke="{DynamicResource BrushBorder}"
                  StrokeThickness="{Binding RingThickness, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                 Fill="#141416"/>
+                 Fill="{DynamicResource BrushWell}"/>
 
         <!-- Progress Arc -->
         <Path x:Name="ProgressArc"
@@ -32,7 +32,7 @@
                        FontSize="11.5"
                        FontWeight="SemiBold"
                        Typography.NumeralAlignment="Tabular"
-                       Foreground="#F5F4F0"
+                       Foreground="{DynamicResource BrushTextPrimary}"
                        HorizontalAlignment="Center"/>
         </StackPanel>
     </Grid>
