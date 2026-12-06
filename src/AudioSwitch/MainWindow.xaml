@@ -45,14 +45,20 @@
             <Setter Property="Foreground" Value="{DynamicResource BrushTextMuted}"/>
             <Setter Property="FontSize" Value="11"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Height" Value="24"/>
+            <Setter Property="Height" Value="22"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="Transparent">
+                        <Grid Background="Transparent">
+                            <Border x:Name="HoverBg" CornerRadius="4" Background="Transparent" Opacity="0.42"/>
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="HoverBg" Property="Background" Value="{DynamicResource BrushControlHover}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -403,7 +409,8 @@
                                     Background="{DynamicResource BrushSegmentActive}"
                                     BorderBrush="{DynamicResource BrushSegmentActiveBorder}"
                                     BorderThickness="1"
-                                    Height="22">
+                                    Height="22"
+                                    SizeChanged="IslandNavIndicator_SizeChanged">
                                 <Border.RenderTransform>
                                     <TranslateTransform x:Name="IslandNavSlide" X="0"/>
                                 </Border.RenderTransform>
@@ -473,7 +480,7 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
 
-                                    <Border x:Name="TabIndicator" Grid.Column="0" CornerRadius="4" Height="21" Background="{DynamicResource BrushSegmentActive}" BorderBrush="{DynamicResource BrushSegmentActiveBorder}" BorderThickness="1">
+                                    <Border x:Name="TabIndicator" Grid.Column="0" CornerRadius="4" Height="21" Background="{DynamicResource BrushSegmentActive}" BorderBrush="{DynamicResource BrushSegmentActiveBorder}" BorderThickness="1" SizeChanged="TabIndicator_SizeChanged">
                                         <Border.RenderTransform>
                                             <TranslateTransform x:Name="TabIndicatorSlide" X="0"/>
                                         </Border.RenderTransform>
