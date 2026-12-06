@@ -14,8 +14,8 @@
 
     <Border Margin="14"
             CornerRadius="12"
-            Background="#FA0D0D0E"
-            BorderBrush="#2C2C30"
+            Background="{DynamicResource BrushChassis}"
+            BorderBrush="{DynamicResource BrushChassisBorder}"
             BorderThickness="1"
             MouseLeftButtonDown="Window_MouseLeftButtonDown">
         <Border.Effect>
@@ -31,16 +31,16 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <Border Width="38" Height="38" CornerRadius="6" Background="#161619" BorderBrush="#2C2C30" BorderThickness="1" Margin="0,0,12,0">
+                <Border Width="38" Height="38" CornerRadius="6" Background="{DynamicResource BrushWell}" BorderBrush="{DynamicResource BrushChassisBorder}" BorderThickness="1" Margin="0,0,12,0">
                     <Grid>
-                        <Path Data="{StaticResource IconHeadphones}" Fill="#F5F4F0" Width="18" Height="18" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        <Border Width="5" Height="5" CornerRadius="1.5" Background="#FF4D29" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4"/>
+                        <Path Data="{StaticResource IconHeadphones}" Fill="{DynamicResource BrushTextPrimary}" Width="18" Height="18" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border Width="5" Height="5" CornerRadius="1.5" Background="{DynamicResource BrushAccent}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4"/>
                     </Grid>
                 </Border>
 
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="WAVEDOCK" FontSize="15.5" FontWeight="Bold" Foreground="#F5F4F0"/>
-                    <TextBlock x:Name="SubtitleText" Text="HARDWARE AUDIO DOCK · v1.4.1 (WIN64)" FontSize="10" Foreground="#8E8D89"/>
+                    <TextBlock Text="WAVEDOCK" FontSize="15.5" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}"/>
+                    <TextBlock x:Name="SubtitleText" Text="HARDWARE AUDIO DOCK · v1.5.0 (WIN64)" FontSize="10" Foreground="{DynamicResource BrushTextMuted}"/>
                 </StackPanel>
 
                 <Button Grid.Column="2" Style="{StaticResource IconButtonStyle}" ToolTip="Close" Click="CloseBtn_Click">
@@ -49,20 +49,20 @@
             </Grid>
 
             <!-- Unified Rack Panel -->
-            <Border CornerRadius="8" Background="#131315" BorderBrush="#262629" BorderThickness="1" Margin="0,0,0,14">
+            <Border CornerRadius="8" Background="{DynamicResource BrushRack}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" Margin="0,0,0,14">
                 <StackPanel>
-                    <Border Padding="12,10" BorderBrush="#232327" BorderThickness="0,0,0,1">
+                    <Border Padding="12,10" BorderBrush="{DynamicResource BrushDivider}" BorderThickness="0,0,0,1">
                         <StackPanel>
-                            <TextBlock Text="INSTALL TARGET" FontSize="9.5" FontWeight="SemiBold" Foreground="#8E8D89" Margin="0,0,0,3"/>
-                            <TextBlock x:Name="InstallPathText" Text="%LocalAppData%\Programs\WaveDock" FontSize="11" Foreground="#F5F4F0" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="INSTALL TARGET" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource BrushTextMuted}" Margin="0,0,0,3"/>
+                            <TextBlock x:Name="InstallPathText" Text="%LocalAppData%\Programs\WaveDock" FontSize="11" Foreground="{DynamicResource BrushTextPrimary}" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Border>
 
                     <Border x:Name="OptionsCard" Padding="12,10">
                         <StackPanel>
-                            <CheckBox x:Name="StartMenuCheck" IsChecked="True" Content="Add Start Menu shortcut" Foreground="#E4E3DF" FontSize="11.2" Margin="0,0,0,7"/>
-                            <CheckBox x:Name="DesktopCheck" IsChecked="True" Content="Create Desktop shortcut" Foreground="#E4E3DF" FontSize="11.2" Margin="0,0,0,7"/>
-                            <CheckBox x:Name="StartupCheck" IsChecked="True" Content="Start automatically with Windows (~0% idle CPU tray)" Foreground="#E4E3DF" FontSize="11.2"/>
+                            <CheckBox x:Name="StartMenuCheck" IsChecked="True" Content="Add Start Menu shortcut" Foreground="{DynamicResource BrushTextSecondary}" FontSize="11.2" Margin="0,0,0,7"/>
+                            <CheckBox x:Name="DesktopCheck" IsChecked="True" Content="Create Desktop shortcut" Foreground="{DynamicResource BrushTextSecondary}" FontSize="11.2" Margin="0,0,0,7"/>
+                            <CheckBox x:Name="StartupCheck" IsChecked="True" Content="Start automatically with Windows (~0% idle CPU tray)" Foreground="{DynamicResource BrushTextSecondary}" FontSize="11.2"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -70,9 +70,9 @@
 
             <!-- Progress -->
             <StackPanel x:Name="ProgressPanel" Margin="0,0,0,12" Visibility="Collapsed">
-                <TextBlock x:Name="ProgressLabel" Text="Installing..." FontSize="10.8" Foreground="#E4E3DF" Margin="0,0,0,6"/>
-                <Border Height="4" CornerRadius="1" Background="#242428" ClipToBounds="True">
-                    <Border x:Name="ProgressFill" Background="#FF4D29" CornerRadius="1" HorizontalAlignment="Stretch" RenderTransformOrigin="0,0.5">
+                <TextBlock x:Name="ProgressLabel" Text="Installing..." FontSize="10.8" Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,6"/>
+                <Border Height="4" CornerRadius="1" Background="{DynamicResource BrushTrackBg}" ClipToBounds="True">
+                    <Border x:Name="ProgressFill" Background="{DynamicResource BrushAccent}" CornerRadius="1" HorizontalAlignment="Stretch" RenderTransformOrigin="0,0.5">
                         <Border.RenderTransform>
                             <ScaleTransform x:Name="ProgressScale" ScaleX="0" ScaleY="1"/>
                         </Border.RenderTransform>
@@ -93,9 +93,9 @@
                         Content="Uninstall"
                         Visibility="Collapsed"
                         Style="{StaticResource GlassActionButtonStyle}"
-                        Background="#241313"
-                        BorderBrush="#592828"
-                        Foreground="#FCA5A5"
+                        Background="{DynamicResource BrushAccentBadgeBg}"
+                        BorderBrush="{DynamicResource BrushAccentBadgeBorder}"
+                        Foreground="{DynamicResource BrushAccent}"
                         HorizontalAlignment="Right"
                         Margin="0,0,8,0"
                         Padding="12,7"
@@ -104,9 +104,9 @@
                         Grid.Column="2"
                         Content="Install WaveDock"
                         Style="{StaticResource GlassActionButtonStyle}"
-                        Background="#FF4D29"
-                        BorderBrush="#FF6E50"
-                        Foreground="#0D0D0E"
+                        Background="{DynamicResource BrushAccent}"
+                        BorderBrush="{DynamicResource BrushAccentBorder}"
+                        Foreground="{DynamicResource BrushAccentOnText}"
                         FontWeight="SemiBold"
                         Padding="18,7.5"
                         Click="PrimaryActionBtn_Click"/>
