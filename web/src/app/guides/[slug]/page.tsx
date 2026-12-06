@@ -71,7 +71,7 @@ export default async function GuideDetailPage({
         "@type": "HowTo",
         name: guide.title,
         description: guide.description,
-        tool: [{ "@type": "HowToTool", name: "WaveDock v1.5.1 (Free, Windows & Linux)" }],
+        tool: [{ "@type": "HowToTool", name: "WaveDock v1.5.2 (Free, Windows & Linux)" }],
         step: guide.steps.map((s, idx) => ({
           "@type": "HowToStep",
           position: idx + 1,
@@ -164,7 +164,7 @@ export default async function GuideDetailPage({
           <div className="mt-4 flex flex-wrap gap-3">
             <a
               href={WIN_DOWNLOAD_URL}
-              download="WaveDock-1.5.1.exe"
+              download="WaveDock-1.5.2.exe"
               className="inline-flex items-center gap-2 rounded-[4px] bg-[#141416] px-4 py-2.5 text-xs font-semibold text-[#f3f2ee] transition hover:bg-[#27272a]"
             >
               <ArrowDownToLine className="h-3.5 w-3.5 text-[#ff4d29]" />
@@ -172,7 +172,7 @@ export default async function GuideDetailPage({
             </a>
             <a
               href={DEB_DOWNLOAD_URL}
-              download="wavedock_1.5.1_amd64.deb"
+              download="wavedock_1.5.2_amd64.deb"
               className="inline-flex items-center gap-2 rounded-[4px] border border-[#141416] bg-[#f3f2ee] px-4 py-2.5 text-xs font-medium text-[#141416] transition hover:bg-white"
             >
               <Terminal className="h-3.5 w-3.5" />

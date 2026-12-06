@@ -169,11 +169,20 @@ public partial class MainWindow
             CustomizeUpdateProgressFill.Width = CustomizeUpdateProgressTrack.ActualWidth;
 
             bool upgradeInstalled = InstallerService.IsAlreadyInstalled();
+            string? currentExe = Environment.ProcessPath;
             string launchTarget = staged;
-            if (!upgradeInstalled)
+            string launchArgs;
+
+            if (upgradeInstalled)
             {
-                // Standalone run outside LocalAppData: save verified newer binary beside current exe if writable.
-                string? curDir = Path.GetDirectoryName(Environment.ProcessPath);
+                launchArgs = !string.IsNullOrWhiteSpace(currentExe) && !InstallerService.IsRunningFromInstallDir()
+                    ? $"--apply-update --cleanup-old \"{currentExe}\""
+                    : "--apply-update";
+            }
+            else
+            {
+                // Standalone run outside LocalAppData: replace old sibling exe cleanly via --cleanup-old.
+                string? curDir = Path.GetDirectoryName(currentExe);
                 if (!string.IsNullOrWhiteSpace(curDir))
                 {
                     try
@@ -184,13 +193,16 @@ public partial class MainWindow
                     }
                     catch { }
                 }
+                launchArgs = !string.IsNullOrWhiteSpace(currentExe)
+                    ? $"--cleanup-old \"{currentExe}\""
+                    : string.Empty;
             }
 
             Process.Start(new ProcessStartInfo
             {
                 FileName = launchTarget,
-                Arguments = upgradeInstalled ? "--apply-update" : string.Empty,
-                UseShellExecute = !upgradeInstalled,
+                Arguments = launchArgs,
+                UseShellExecute = false,
                 WorkingDirectory = Path.GetDirectoryName(launchTarget) ?? string.Empty
             });
 
