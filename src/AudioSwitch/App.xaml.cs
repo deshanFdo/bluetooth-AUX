@@ -63,12 +63,14 @@ public partial class App : System.Windows.Application
             return;
         }
 
+        string? cleanupOldPath = InstallerService.TryExtractCleanupOldPath(e.Args);
+
         if (e.Args.Contains("--apply-update", StringComparer.OrdinalIgnoreCase)
             && !InstallerService.IsPackagedMsix())
         {
             try
             {
-                await InstallerService.ApplyUpdateAsync();
+                await InstallerService.ApplyUpdateAsync(cleanupOldPath);
             }
             catch
             {
@@ -105,22 +107,81 @@ public partial class App : System.Windows.Application
             }
         }
 
+        Version currentVersion = UpdateService.CurrentVersion;
         _instanceMutex = new Mutex(true, MutexName, out bool createdNew);
         if (!createdNew)
         {
-            try
+            var (otherMaxVer, otherPaths) = InstallerService.GetOtherRunningInstances();
+            if (!InstallerService.IsRunningFromInstallDir()
+                && otherMaxVer != null
+                && otherMaxVer < currentVersion)
             {
-                using var client = new NamedPipeClientStream(".", WakePipeName, PipeDirection.Out);
-                client.Connect(400);
-            }
-            catch
-            {
-                // Ignore if existing instance is closing
-            }
+                // A newer WaveDock version was downloaded/launched while an older version is still running:
+                // stop the older process, delete its binary, and take over cleanly.
+                _instanceMutex.Dispose();
+                await InstallerService.StopOlderInstancesAsync();
+                foreach (string oldPath in otherPaths)
+                {
+                    InstallerService.CleanupSupersededBinaries(currentVersion, oldPath);
+                }
 
-            Shutdown(0);
-            return;
+                _instanceMutex = new Mutex(true, MutexName, out createdNew);
+                if (!createdNew)
+                {
+                    Shutdown(0);
+                    return;
+                }
+            }
+            else
+            {
+                try
+                {
+                    using var client = new NamedPipeClientStream(".", WakePipeName, PipeDirection.Out);
+                    client.Connect(400);
+                }
+                catch
+                {
+                    // Ignore if existing instance is closing
+                }
+
+                Shutdown(0);
+                return;
+            }
         }
+
+        // If user launched a downloaded newer WaveDock-*.exe while an older installed copy exists, auto-upgrade it.
+        if (!InstallerService.IsPackagedMsix()
+            && !InstallerService.IsRunningFromInstallDir()
+            && !InstallerService.IsDevOrBuildPath(Environment.ProcessPath)
+            && InstallerService.IsAlreadyInstalled())
+        {
+            Version? installedVer = InstallerService.GetExecutableVersion(InstallerService.DefaultExePath);
+            if (installedVer != null && installedVer < currentVersion)
+            {
+                _instanceMutex.Dispose();
+                _instanceMutex = null;
+                try
+                {
+                    await InstallerService.ApplyUpdateAsync(Environment.ProcessPath);
+                    Shutdown(0);
+                    return;
+                }
+                catch
+                {
+                    _instanceMutex = new Mutex(true, MutexName, out _);
+                }
+            }
+        }
+
+        // Background cleanup of previous standalone executables, staging cache, and older Downloads copies
+        _ = Task.Run(async () =>
+        {
+            if (!string.IsNullOrWhiteSpace(cleanupOldPath))
+            {
+                await Task.Delay(700);
+            }
+            InstallerService.CleanupSupersededBinaries(currentVersion, cleanupOldPath);
+        });
 
         base.OnStartup(e);
 

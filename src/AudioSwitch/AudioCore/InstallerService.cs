@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using Microsoft.Win32;
 
 namespace AudioSwitch.AudioCore;
@@ -17,7 +18,7 @@ internal sealed record InstallOptions(
 internal static class InstallerService
 {
     public const string AppDisplayName = "WaveDock";
-    public const string AppVersion = "1.5.1";
+    public const string AppVersion = "1.5.2";
     public const string PublisherName = "WaveDock Labs";
     public const string RepoUrl = "https://github.com/deshanFdo/bluetooth-AUX";
 
@@ -135,6 +136,9 @@ internal static class InstallerService
         }
 
         SealInstalledBinary(targetExe);
+        CleanupSupersededBinaries(
+            Version.TryParse(AppVersion, out var curVer) ? curVer : new Version(0, 0, 0),
+            additionalScanDirs: null);
 
         progress?.Report((65, "Creating shortcuts..."));
         try { if (File.Exists(LegacyStartMenuShortcutPath)) File.Delete(LegacyStartMenuShortcutPath); } catch { }
@@ -474,9 +478,10 @@ internal static class InstallerService
 
     /// <summary>
     /// Silent in-place upgrade used by the in-app updater: keeps the user's existing shortcut/startup choices and
-    /// settings, replaces the installed binary with the (already SHA-256 verified) running exe, then relaunches.
+    /// settings, replaces the installed binary with the (already SHA-256 verified) running exe, removes superseded
+    /// older binaries, then relaunches.
     /// </summary>
-    public static async Task ApplyUpdateAsync()
+    public static async Task ApplyUpdateAsync(string? previousExePath = null)
     {
         bool startMenu = File.Exists(StartMenuShortcutPath);
         bool desktop = File.Exists(DesktopShortcutPath);
@@ -492,9 +497,306 @@ internal static class InstallerService
         }
 
         await InstallAsync(new InstallOptions(startMenu, desktop, startup, LaunchAfterInstall: true));
+        Version curVer = Version.TryParse(AppVersion, out var parsed) ? parsed : new Version(0, 0, 0);
+        CleanupSupersededBinaries(curVer, previousExePath);
         LaunchInstalledApp();
         ScheduleStagedUpdateCleanup();
     }
+
+    private static readonly Regex VersionedExeRegex = new(
+        @"^(?:WaveDock|AudioSwitch)-(\d+\.\d+\.\d+(?:\.\d+)?)(?:\s*\(\d+\))?\.exe$",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static readonly Regex LegacyAudioSwitchExeRegex = new(
+        @"^AudioSwitch(?:-\d+\.\d+\.\d+(?:\.\d+)?)?(?:\s*\(\d+\))?\.exe$",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    internal static string? TryExtractCleanupOldPath(string[] args)
+    {
+        for (int i = 0; i < args.Length; i++)
+        {
+            string a = args[i];
+            if (a.Equals("--cleanup-old", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+            {
+                return args[i + 1];
+            }
+            const string prefix = "--cleanup-old=";
+            if (a.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            {
+                return a[prefix.Length..].Trim('"');
+            }
+        }
+        return null;
+    }
+
+    internal static bool TryParseInstallerFileVersion(string? fileName, out Version version)
+    {
+        version = new Version(0, 0, 0);
+        if (string.IsNullOrWhiteSpace(fileName)) return false;
+
+        var m = VersionedExeRegex.Match(Path.GetFileName(fileName.Trim()));
+        return m.Success && Version.TryParse(m.Groups[1].Value, out version!);
+    }
+
+    internal static bool IsDevOrBuildPath(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return false;
+        string normalized = path.Replace('/', '\\');
+        string[] protectedSegments = ["\\src\\", "\\bin\\", "\\obj\\", "\\dist\\", "\\dist-linux\\", "\\artifacts\\", "\\.git\\"];
+        foreach (string seg in protectedSegments)
+        {
+            if (normalized.Contains(seg, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    internal static Version? GetExecutableVersion(string exePath)
+    {
+        if (string.IsNullOrWhiteSpace(exePath) || !File.Exists(exePath)) return null;
+
+        try
+        {
+            var info = FileVersionInfo.GetVersionInfo(exePath);
+            string? raw = !string.IsNullOrWhiteSpace(info.ProductVersion) ? info.ProductVersion : info.FileVersion;
+            if (!string.IsNullOrWhiteSpace(raw))
+            {
+                int plusIdx = raw.IndexOf('+');
+                if (plusIdx > 0) raw = raw[..plusIdx];
+                if (Version.TryParse(raw.Trim(), out var parsed) && (parsed.Major > 0 || parsed.Minor > 0 || parsed.Build > 0))
+                {
+                    return parsed;
+                }
+            }
+        }
+        catch { }
+
+        return TryParseInstallerFileVersion(Path.GetFileName(exePath), out var fromName) ? fromName : null;
+    }
+
+    internal static (Version? MaxVersion, List<string> ExePaths) GetOtherRunningInstances()
+    {
+        int myPid = Environment.ProcessId;
+        string installDirPrefix = Path.GetFullPath(DefaultInstallDir).TrimEnd('\\') + Path.DirectorySeparatorChar;
+        Version? maxVer = null;
+        var paths = new List<string>();
+
+        foreach (var proc in Process.GetProcesses())
+        {
+            try
+            {
+                if (proc.Id == myPid) continue;
+
+                bool isWaveDock = proc.ProcessName.Equals("WaveDock", StringComparison.OrdinalIgnoreCase)
+                                || proc.ProcessName.Equals("AudioSwitch", StringComparison.OrdinalIgnoreCase);
+
+                string? path = null;
+                try { path = proc.MainModule?.FileName; } catch { }
+
+                if (!isWaveDock && !string.IsNullOrWhiteSpace(path))
+                {
+                    isWaveDock = Path.GetFullPath(path).StartsWith(installDirPrefix, StringComparison.OrdinalIgnoreCase);
+                }
+
+                if (!isWaveDock) continue;
+
+                if (!string.IsNullOrWhiteSpace(path))
+                {
+                    paths.Add(path);
+                    var ver = GetExecutableVersion(path);
+                    if (ver != null && (maxVer == null || ver > maxVer))
+                    {
+                        maxVer = ver;
+                    }
+                }
+            }
+            catch { }
+            finally
+            {
+                proc.Dispose();
+            }
+        }
+
+        return (maxVer, paths);
+    }
+
+    internal static int CleanupSupersededBinaries(
+        Version currentVersion,
+        string? explicitPreviousExe = null,
+        IEnumerable<string>? additionalScanDirs = null,
+        bool includeDefaultUserDirs = true)
+    {
+        int deleted = 0;
+        string? selfExe = Environment.ProcessPath != null ? Path.GetFullPath(Environment.ProcessPath) : null;
+
+        // 1. Delete explicit previous running executable if passed via --cleanup-old and safe
+        if (!string.IsNullOrWhiteSpace(explicitPreviousExe))
+        {
+            TryDeleteIfSuperseded(explicitPreviousExe, currentVersion, selfExe, allowUnversionedIfLegacyOrExplicit: true, ref deleted);
+        }
+
+        if (includeDefaultUserDirs)
+        {
+            // 2. Clean %TEMP%\WaveDock-Update staging artifacts (leave self if currently executing from there)
+            try
+            {
+                string stagingDir = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "WaveDock-Update"));
+                if (Directory.Exists(stagingDir))
+                {
+                    foreach (string file in Directory.EnumerateFiles(stagingDir, "*", SearchOption.TopDirectoryOnly))
+                    {
+                        if (selfExe != null && string.Equals(Path.GetFullPath(file), selfExe, StringComparison.OrdinalIgnoreCase))
+                        {
+                            continue;
+                        }
+                        if (TryDeleteFileWithRetries(file, attempts: 6)) deleted++;
+                    }
+                    if (!Directory.EnumerateFileSystemEntries(stagingDir).Any())
+                    {
+                        try { Directory.Delete(stagingDir, recursive: false); } catch { }
+                    }
+                }
+            }
+            catch { }
+
+            // 3. Remove legacy AudioSwitch install dir if still present
+            try
+            {
+                if (Directory.Exists(LegacyInstallDir))
+                {
+                    ClearReadOnlyRecursive(LegacyInstallDir);
+                    Directory.Delete(LegacyInstallDir, recursive: true);
+                }
+            }
+            catch { }
+        }
+
+        // 4. Sweep Downloads & standalone folder (plus any caller-specified scan dirs) for strictly older releases
+        var scanDirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (additionalScanDirs != null)
+        {
+            foreach (string d in additionalScanDirs)
+            {
+                if (!string.IsNullOrWhiteSpace(d)) scanDirs.Add(Path.GetFullPath(d));
+            }
+        }
+
+        if (includeDefaultUserDirs)
+        {
+            string? downloads = GetDownloadsDirectory();
+            if (!string.IsNullOrWhiteSpace(downloads)) scanDirs.Add(Path.GetFullPath(downloads));
+
+            string? selfDir = !string.IsNullOrWhiteSpace(selfExe) ? Path.GetDirectoryName(selfExe) : null;
+            if (!string.IsNullOrWhiteSpace(selfDir)
+                && !string.Equals(Path.GetFullPath(selfDir).TrimEnd('\\'), Path.GetFullPath(DefaultInstallDir).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)
+                && !IsDevOrBuildPath(selfDir + Path.DirectorySeparatorChar))
+            {
+                scanDirs.Add(Path.GetFullPath(selfDir));
+            }
+        }
+
+        foreach (string dir in scanDirs)
+        {
+            if (!Directory.Exists(dir) || IsDevOrBuildPath(dir + Path.DirectorySeparatorChar)) continue;
+
+            try
+            {
+                foreach (string file in Directory.EnumerateFiles(dir, "*.exe", SearchOption.TopDirectoryOnly))
+                {
+                    TryDeleteIfSuperseded(file, currentVersion, selfExe, allowUnversionedIfLegacyOrExplicit: false, ref deleted);
+                }
+            }
+            catch { }
+        }
+
+        return deleted;
+    }
+
+    private static void TryDeleteIfSuperseded(
+        string candidatePath,
+        Version currentVersion,
+        string? selfExe,
+        bool allowUnversionedIfLegacyOrExplicit,
+        ref int deletedCount)
+    {
+        try
+        {
+            string full = Path.GetFullPath(candidatePath);
+            if (!File.Exists(full)) return;
+            if (selfExe != null && string.Equals(full, selfExe, StringComparison.OrdinalIgnoreCase)) return;
+            if (IsDevOrBuildPath(full)) return;
+
+            string fileName = Path.GetFileName(full);
+            bool isOlder = false;
+            if (TryParseInstallerFileVersion(fileName, out var nameVer))
+            {
+                isOlder = nameVer < currentVersion;
+            }
+            else if (LegacyAudioSwitchExeRegex.IsMatch(fileName))
+            {
+                isOlder = true;
+            }
+            else if (allowUnversionedIfLegacyOrExplicit &&
+                     (fileName.Equals("WaveDock.exe", StringComparison.OrdinalIgnoreCase)
+                      || fileName.Equals("AudioSwitch.exe", StringComparison.OrdinalIgnoreCase)))
+            {
+                Version? peVer = GetExecutableVersion(full);
+                isOlder = peVer != null && peVer < currentVersion;
+            }
+
+            if (!isOlder) return;
+
+            if (TryDeleteFileWithRetries(full, attempts: 12))
+            {
+                deletedCount++;
+            }
+        }
+        catch { }
+    }
+
+    private static bool TryDeleteFileWithRetries(string path, int attempts)
+    {
+        for (int i = 0; i < attempts; i++)
+        {
+            try
+            {
+                ClearReadOnly(path);
+                File.Delete(path);
+                return !File.Exists(path);
+            }
+            catch (IOException) when (i < attempts - 1)
+            {
+                Thread.Sleep(200);
+            }
+            catch (UnauthorizedAccessException) when (i < attempts - 1)
+            {
+                Thread.Sleep(200);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+        return false;
+    }
+
+    private static string? GetDownloadsDirectory()
+    {
+        try
+        {
+            string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            if (!string.IsNullOrWhiteSpace(userProfile))
+            {
+                return Path.Combine(userProfile, "Downloads");
+            }
+        }
+        catch { }
+        return null;
+    }
+
+    internal static async Task StopOlderInstancesAsync() => await StopOtherAudioSwitchInstancesAsync();
 
     private static void ScheduleStagedUpdateCleanup()
     {
