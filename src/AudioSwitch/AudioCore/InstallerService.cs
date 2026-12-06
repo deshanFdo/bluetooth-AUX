@@ -626,15 +626,17 @@ internal static class InstallerService
         Version currentVersion,
         string? explicitPreviousExe = null,
         IEnumerable<string>? additionalScanDirs = null,
-        bool includeDefaultUserDirs = true)
+        bool includeDefaultUserDirs = true,
+        string? protectedInstallExe = null)
     {
         int deleted = 0;
         string? selfExe = Environment.ProcessPath != null ? Path.GetFullPath(Environment.ProcessPath) : null;
+        string managedInstallExe = Path.GetFullPath(protectedInstallExe ?? DefaultExePath);
 
         // 1. Delete explicit previous running executable if passed via --cleanup-old and safe
         if (!string.IsNullOrWhiteSpace(explicitPreviousExe))
         {
-            TryDeleteIfSuperseded(explicitPreviousExe, currentVersion, selfExe, allowUnversionedIfLegacyOrExplicit: true, ref deleted);
+            TryDeleteIfSuperseded(explicitPreviousExe, currentVersion, selfExe, managedInstallExe, allowUnversionedIfLegacyOrExplicit: true, ref deleted);
         }
 
         if (includeDefaultUserDirs)
@@ -705,7 +707,7 @@ internal static class InstallerService
             {
                 foreach (string file in Directory.EnumerateFiles(dir, "*.exe", SearchOption.TopDirectoryOnly))
                 {
-                    TryDeleteIfSuperseded(file, currentVersion, selfExe, allowUnversionedIfLegacyOrExplicit: false, ref deleted);
+                    TryDeleteIfSuperseded(file, currentVersion, selfExe, managedInstallExe, allowUnversionedIfLegacyOrExplicit: false, ref deleted);
                 }
             }
             catch { }
@@ -718,6 +720,7 @@ internal static class InstallerService
         string candidatePath,
         Version currentVersion,
         string? selfExe,
+        string managedInstallExe,
         bool allowUnversionedIfLegacyOrExplicit,
         ref int deletedCount)
     {
@@ -726,6 +729,8 @@ internal static class InstallerService
             string full = Path.GetFullPath(candidatePath);
             if (!File.Exists(full)) return;
             if (selfExe != null && string.Equals(full, selfExe, StringComparison.OrdinalIgnoreCase)) return;
+            // Managed install binary is upgraded atomically by InstallAsync/ApplyUpdateAsync, never deleted prematurely.
+            if (string.Equals(full, managedInstallExe, StringComparison.OrdinalIgnoreCase)) return;
             if (IsDevOrBuildPath(full)) return;
 
             string fileName = Path.GetFileName(full);

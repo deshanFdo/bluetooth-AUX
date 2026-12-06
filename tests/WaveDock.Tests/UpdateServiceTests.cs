@@ -201,4 +201,34 @@ public sealed class UpdateServiceTests
             try { Directory.Delete(tempRoot, recursive: true); } catch { }
         }
     }
+
+    [Fact]
+    public void CleanupSupersededBinaries_PreservesManagedInstallExeForAtomicUpgrade()
+    {
+        string tempRoot = Path.Combine(Path.GetTempPath(), "WaveDock_ManagedTest_" + Guid.NewGuid().ToString("N"));
+        string installDir = Path.Combine(tempRoot, "Programs", "WaveDock");
+        Directory.CreateDirectory(installDir);
+
+        try
+        {
+            string managedExe = Path.Combine(installDir, "WaveDock.exe");
+            // Even if explicitPreviousExe points to the older installed WaveDock.exe or LegacyAudioSwitch path,
+            // CleanupSupersededBinaries must preserve the managed install target for ApplyUpdateAsync/InstallAsync.
+            File.Copy(typeof(UpdateServiceTests).Assembly.Location, managedExe, overwrite: true);
+
+            int removed = InstallerService.CleanupSupersededBinaries(
+                new Version(99, 0, 0),
+                explicitPreviousExe: managedExe,
+                additionalScanDirs: [installDir],
+                includeDefaultUserDirs: false,
+                protectedInstallExe: managedExe);
+
+            Assert.Equal(0, removed);
+            Assert.True(File.Exists(managedExe));
+        }
+        finally
+        {
+            try { Directory.Delete(tempRoot, recursive: true); } catch { }
+        }
+    }
 }
