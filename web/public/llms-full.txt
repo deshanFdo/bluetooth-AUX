@@ -1,12 +1,12 @@
-# WaveDock — Complete Technical Reference (v1.5.2)
+# WaveDock — Complete Technical Reference (v1.5.3)
 
 URL: https://audio-switch.vercel.app
-Direct Windows Download (`v1.5.2`, `WaveDock-1.5.2.exe`): https://audio-switch.vercel.app/download
-Ubuntu / Debian `.deb` (`v1.5.2`, `wavedock_1.5.2_amd64.deb`): https://audio-switch.vercel.app/download-deb
-Linux `.tar.gz` (`v1.5.2`, `WaveDock-linux-x64.tar.gz`): https://audio-switch.vercel.app/download-linux
-SHA-256 (`WaveDock-1.5.2.exe`): 4929EDD6FA8F9214E38BF77F02740B5D935A095C1BFB62DBDE15849951D7485A
-SHA-256 (`wavedock_1.5.2_amd64.deb`): 0A4DDF7369E95609DE26737DACE3D6ECDE230EB06F882F05B182701282562340
-SHA-256 (`WaveDock-linux-x64.tar.gz`): D0F964F88BD161E8380D79A8BD74F8737588DE30A867E368EA944A3E6BC0363
+Direct Windows Download (`v1.5.3`, `WaveDock-1.5.3.exe`): https://audio-switch.vercel.app/download
+Ubuntu / Debian `.deb` (`v1.5.3`, `wavedock_1.5.3_amd64.deb`): https://audio-switch.vercel.app/download-deb
+Linux `.tar.gz` (`v1.5.3`, `WaveDock-linux-x64.tar.gz`): https://audio-switch.vercel.app/download-linux
+SHA-256 (`WaveDock-1.5.3.exe`): 6ECA387D7D04D66A4FDD11B6A4D39CABAE5A545098D13B69ACDA8721FD6A3F48
+SHA-256 (`wavedock_1.5.3_amd64.deb`): C09A3DB809E759AA4048090A6647FA0D95C3EFCC4AF77A7AC379C4531EBE1A0D
+SHA-256 (`WaveDock-linux-x64.tar.gz`): EF0B77FC3E10247FEB378890CB6F3FA3E8222FA7608FE71862203BCCD51F3BC4
 
 ## Summary
 WaveDock solves five common desktop audio problems across Windows 10/11 (`net8.0-windows10.0.19041.0` WPF) and Ubuntu/Debian Linux (`net8.0` Avalonia UI self-contained `linux-x64`, zero runtime prerequisites):
@@ -18,7 +18,7 @@ WaveDock solves five common desktop audio problems across Windows 10/11 (`net8.0
 
 ## Installation & Removal
 - **Windows**: Per-user install location `%LocalAppData%\Programs\WaveDock\WaveDock.exe` (no admin required), Windows Settings -> Installed Apps removal (`WaveDock.exe --uninstall`).
-- **Ubuntu / Debian Linux**: `sudo apt install ./wavedock_1.5.2_amd64.deb` (installs `/usr/lib/wavedock/WaveDock`, `/usr/bin/wavedock`, desktop entry; remove cleanly with `sudo apt purge wavedock`) or extract `WaveDock-linux-x64.tar.gz` and run `./install.sh` / `./uninstall.sh`.
+- **Ubuntu / Debian Linux**: `sudo apt install ./wavedock_1.5.3_amd64.deb` (installs `/usr/lib/wavedock/WaveDock`, `/usr/bin/wavedock`, desktop entry; remove cleanly with `sudo apt purge wavedock`) or extract `WaveDock-linux-x64.tar.gz` and run `./install.sh` / `./uninstall.sh`.
 
 ## Frequently Asked Questions
 - How do I play audio on Bluetooth and AUX wired headphones at the same time in Windows 11 without echo?

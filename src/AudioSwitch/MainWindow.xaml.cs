@@ -68,6 +68,10 @@ public partial class MainWindow : Window
 
     private MediaSessionSnapshot _lastMedia = new(false, string.Empty, string.Empty, string.Empty, false, null, TimeSpan.Zero, TimeSpan.Zero, DateTimeOffset.MinValue, 1.0);
     private bool _telemetryRefreshInFlight;
+    private bool _isScrubbingMedia;
+    private bool _isHoveringMediaScrubber;
+    private TimeSpan _scrubPreviewPosition;
+    private double _scrubPreviewRatio;
     private Color _currentAudioAccent = ThemeManager.Current.AccentColor;
     private string _lastRouteIcon = "AUX";
     private string _lastRouteLabel = "AUX";
@@ -2320,8 +2324,10 @@ public partial class MainWindow : Window
                 return;
             }
 
-            // Dragging anywhere inside the Expanded Island body (outside buttons/sliders/combos/checkboxes) slides between Islands
-            if (!_isCustomizing && !IsInteractiveControl(dep, includeCheckBox: true))
+            // Dragging anywhere inside the Expanded Island body (outside buttons/sliders/combos/checkboxes/scrubber) slides between Islands
+            if (!_isCustomizing
+                && !IsDescendantOf(dep, MediaProgressScrubber)
+                && !IsInteractiveControl(dep, includeCheckBox: true))
             {
                 _pillPressPoint = e.GetPosition(IslandShell);
                 _pillPressTracking = true;
@@ -2831,31 +2837,134 @@ public partial class MainWindow : Window
         {
             MediaProgressScale.ScaleX = 0;
             PillMediaProgressScale.ScaleX = 0;
+            MediaScrubThumbTranslate.X = 0;
+            MediaScrubThumb.Opacity = 0;
             MediaElapsedText.Text = "0:00";
             MediaDurationText.Text = _lastMedia.HasSession ? "Live" : "--:--";
             return;
         }
 
-        TimeSpan pos = _lastMedia.Position;
-        if (_lastMedia.IsPlaying && _lastMedia.LastUpdatedTime != DateTimeOffset.MinValue)
+        if (_isScrubbingMedia)
         {
-            TimeSpan elapsedSinceUpdate = DateTimeOffset.UtcNow - _lastMedia.LastUpdatedTime;
-            if (elapsedSinceUpdate > TimeSpan.Zero)
-            {
-                double rate = _lastMedia.PlaybackRate > 0 ? _lastMedia.PlaybackRate : 1.0;
-                pos += TimeSpan.FromTicks((long)(elapsedSinceUpdate.Ticks * rate));
-            }
+            ApplyScrubberPreviewVisuals(_scrubPreviewRatio, _scrubPreviewPosition);
+            return;
         }
 
-        if (pos < TimeSpan.Zero) pos = TimeSpan.Zero;
-        if (pos > _lastMedia.Duration) pos = _lastMedia.Duration;
-
+        TimeSpan pos = MediaTimelineHelper.GetEffectivePosition(_lastMedia, DateTimeOffset.UtcNow);
         double ratio = Math.Clamp(pos.TotalSeconds / _lastMedia.Duration.TotalSeconds, 0.0, 1.0);
         MediaProgressScale.ScaleX = ratio;
         PillMediaProgressScale.ScaleX = ratio;
+        MediaScrubThumbTranslate.X = MediaTimelineHelper.ComputeThumbOffsetX(ratio, MediaProgressScrubber.ActualWidth, MediaScrubThumb.Width);
         MediaElapsedText.Text = FormatMediaTime(pos);
         MediaDurationText.Text = FormatMediaTime(_lastMedia.Duration);
         UpdateLyricsHighlight(pos);
+    }
+
+    private void ApplyScrubberPreviewVisuals(double ratio, TimeSpan previewPos)
+    {
+        double clamped = Math.Clamp(ratio, 0.0, 1.0);
+        MediaProgressScale.ScaleX = clamped;
+        PillMediaProgressScale.ScaleX = clamped;
+        MediaScrubThumbTranslate.X = MediaTimelineHelper.ComputeThumbOffsetX(clamped, MediaProgressScrubber.ActualWidth, MediaScrubThumb.Width);
+        MediaElapsedText.Text = FormatMediaTime(previewPos);
+        MediaDurationText.Text = FormatMediaTime(_lastMedia.Duration);
+        UpdateLyricsHighlight(previewPos);
+    }
+
+    private void UpdateScrubberChromeState()
+    {
+        bool canScrub = _lastMedia.HasSession && _lastMedia.Duration > TimeSpan.Zero;
+        bool active = canScrub && (_isHoveringMediaScrubber || _isScrubbingMedia);
+        MediaProgressTrack.Height = active ? 4.5 : 3.0;
+        MediaScrubThumb.Opacity = active ? 1.0 : 0.0;
+    }
+
+    private void MediaProgressScrubber_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        _isHoveringMediaScrubber = true;
+        UpdateScrubberChromeState();
+    }
+
+    private void MediaProgressScrubber_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        _isHoveringMediaScrubber = false;
+        UpdateScrubberChromeState();
+    }
+
+    private void MediaProgressScrubber_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        double ratio = _isScrubbingMedia ? _scrubPreviewRatio : MediaProgressScale.ScaleX;
+        MediaScrubThumbTranslate.X = MediaTimelineHelper.ComputeThumbOffsetX(ratio, MediaProgressScrubber.ActualWidth, MediaScrubThumb.Width);
+    }
+
+    private void MediaProgressScrubber_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        e.Handled = true;
+        if (!_lastMedia.HasSession || _lastMedia.Duration <= TimeSpan.Zero) return;
+
+        var pt = e.GetPosition(MediaProgressScrubber);
+        var (ratio, pos) = MediaTimelineHelper.ComputeSeekPosition(pt.X, MediaProgressScrubber.ActualWidth, _lastMedia.Duration);
+        _isScrubbingMedia = true;
+        _scrubPreviewRatio = ratio;
+        _scrubPreviewPosition = pos;
+        MediaProgressScrubber.CaptureMouse();
+        UpdateScrubberChromeState();
+        ApplyScrubberPreviewVisuals(ratio, pos);
+    }
+
+    private void MediaProgressScrubber_MouseMove(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (!_isScrubbingMedia || e.LeftButton != MouseButtonState.Pressed) return;
+        e.Handled = true;
+
+        if (!_lastMedia.HasSession || _lastMedia.Duration <= TimeSpan.Zero) return;
+        var pt = e.GetPosition(MediaProgressScrubber);
+        var (ratio, pos) = MediaTimelineHelper.ComputeSeekPosition(pt.X, MediaProgressScrubber.ActualWidth, _lastMedia.Duration);
+        _scrubPreviewRatio = ratio;
+        _scrubPreviewPosition = pos;
+        ApplyScrubberPreviewVisuals(ratio, pos);
+    }
+
+    private async void MediaProgressScrubber_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!_isScrubbingMedia) return;
+        e.Handled = true;
+
+        if (MediaProgressScrubber.IsMouseCaptured)
+        {
+            MediaProgressScrubber.ReleaseMouseCapture();
+        }
+
+        _isScrubbingMedia = false;
+        UpdateScrubberChromeState();
+
+        if (!_lastMedia.HasSession || _lastMedia.Duration <= TimeSpan.Zero) return;
+        var pt = e.GetPosition(MediaProgressScrubber);
+        var (ratio, targetPos) = MediaTimelineHelper.ComputeSeekPosition(pt.X, MediaProgressScrubber.ActualWidth, _lastMedia.Duration);
+        _scrubPreviewRatio = ratio;
+        _scrubPreviewPosition = targetPos;
+
+        // Optimistically advance _lastMedia so visuals stay locked at target while SMTC settles.
+        _lastMedia = _lastMedia with
+        {
+            Position = targetPos,
+            LastUpdatedTime = DateTimeOffset.UtcNow,
+            IsPlaying = true
+        };
+        ApplyScrubberPreviewVisuals(ratio, targetPos);
+        SetPlayIcons(true);
+        MediaStatusTag.Text = "PLAYING";
+        UpdateMediaProgressState();
+
+        await _media.SeekPreferredAsync(_settings.UseYouTubeMusicDefault, targetPos);
+    }
+
+    private void MediaProgressScrubber_LostMouseCapture(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (!_isScrubbingMedia) return;
+        _isScrubbingMedia = false;
+        UpdateScrubberChromeState();
+        UpdateMediaProgressVisuals();
     }
 
     private static string FormatMediaTime(TimeSpan ts)

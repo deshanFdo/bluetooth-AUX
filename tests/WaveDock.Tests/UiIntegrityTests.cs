@@ -280,6 +280,14 @@ public sealed class UiIntegrityTests
             Assert.Equal(Visibility.Visible, beam.Visibility);
             Assert.Equal(new System.Windows.Point(0.5, 0.5), beam.RenderTransformOrigin);
 
+            var scrubber = Assert.IsType<Grid>(main.FindName("MediaProgressScrubber"));
+            Assert.Equal(16.0, scrubber.Height, 1);
+            Assert.Equal(System.Windows.Input.Cursors.Hand, scrubber.Cursor);
+            var thumb = Assert.IsType<System.Windows.Shapes.Ellipse>(main.FindName("MediaScrubThumb"));
+            Assert.Equal(10.0, thumb.Width, 1);
+            Assert.False(thumb.IsHitTestVisible);
+            Assert.NotNull(main.FindName("MediaScrubThumbTranslate"));
+
             main.Close();
         });
     }

@@ -17,7 +17,8 @@ internal sealed record LinuxMediaSnapshot(
     string Artist,
     bool IsPlaying,
     long PositionMicros,
-    long LengthMicros);
+    long LengthMicros,
+    string TrackId = "");
 
 internal sealed class MprisMediaService : IDisposable
 {
@@ -139,6 +140,66 @@ internal sealed class MprisMediaService : IDisposable
         ]);
     }
 
+    public bool SetPosition(long targetMicros)
+    {
+        string? bus = ResolveTargetBus();
+        if (string.IsNullOrEmpty(bus)) return false;
+
+        long length = Current.LengthMicros;
+        long clamped = length > 0
+            ? Math.Clamp(targetMicros, 0L, length)
+            : Math.Max(0L, targetMicros);
+
+        bool sought = false;
+        if (!string.IsNullOrWhiteSpace(Current.TrackId) && Current.TrackId.StartsWith('/'))
+        {
+            var (code, _, _) = LinuxCommandRunner.Run("gdbus",
+            [
+                "call", "--session", "--dest", bus,
+                "--object-path", "/org/mpris/MediaPlayer2",
+                "--method", "org.mpris.MediaPlayer2.Player.SetPosition",
+                Current.TrackId,
+                clamped.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            ]);
+            sought = code == 0;
+        }
+
+        if (!sought)
+        {
+            long offset = clamped - Current.PositionMicros;
+            var (code, _, _) = LinuxCommandRunner.Run("gdbus",
+            [
+                "call", "--session", "--dest", bus,
+                "--object-path", "/org/mpris/MediaPlayer2",
+                "--method", "org.mpris.MediaPlayer2.Player.Seek",
+                offset.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            ]);
+            sought = code == 0;
+        }
+
+        if (!Current.IsPlaying)
+        {
+            LinuxCommandRunner.Run("gdbus",
+            [
+                "call", "--session", "--dest", bus,
+                "--object-path", "/org/mpris/MediaPlayer2",
+                "--method", "org.mpris.MediaPlayer2.Player.Play"
+            ]);
+        }
+
+        if (sought)
+        {
+            Current = Current with
+            {
+                PositionMicros = clamped,
+                IsPlaying = true
+            };
+            MediaUpdated?.Invoke(Current);
+        }
+
+        return sought;
+    }
+
     public LinuxMediaSnapshot RefreshSnapshot()
     {
         var buses = ListMprisBusNames();
@@ -216,15 +277,17 @@ internal sealed class MprisMediaService : IDisposable
         var artistM = Regex.Match(outStr, @"'xesam:artist':\s*<\['((?:\\.|[^'])*)'");
         var posM = Regex.Match(outStr, @"'Position':\s*<(?:int64\s+)?(\d+)>");
         var lenM = Regex.Match(outStr, @"'mpris:length':\s*<(?:uint64|int64)?\s*(\d+)>");
+        var trackM = Regex.Match(outStr, @"'mpris:trackid':\s*<(?:objectpath\s+)?'([^']+)'>");
 
         string title = titleM.Success ? UnescapeGVariant(titleM.Groups[1].Value) : string.Empty;
         string artist = artistM.Success ? UnescapeGVariant(artistM.Groups[1].Value) : string.Empty;
         long pos = posM.Success && long.TryParse(posM.Groups[1].Value, out long p) ? p : 0;
         long len = lenM.Success && long.TryParse(lenM.Groups[1].Value, out long l) ? l : 0;
+        string trackId = trackM.Success ? trackM.Groups[1].Value : string.Empty;
 
         string source = FormatSourceName(busName);
         bool hasTrack = !string.IsNullOrWhiteSpace(title) || isPlaying;
-        return new LinuxMediaSnapshot(hasTrack, busName, source, title, artist, isPlaying, pos, len);
+        return new LinuxMediaSnapshot(hasTrack, busName, source, title, artist, isPlaying, pos, len, trackId);
     }
 
     private static string FormatSourceName(string busName)
