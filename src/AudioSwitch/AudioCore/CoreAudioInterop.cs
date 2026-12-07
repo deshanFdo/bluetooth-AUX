@@ -196,6 +196,19 @@ internal interface IMMNotificationClient
     void OnPropertyValueChanged([MarshalAs(UnmanagedType.LPWStr)] string pwstrDeviceId, PropertyKey key);
 }
 
+[StructLayout(LayoutKind.Sequential)]
+internal struct AudioVolumeNotificationData
+{
+    public Guid guidEventContext;
+
+    [MarshalAs(UnmanagedType.Bool)]
+    public bool bMuted;
+
+    public float fMasterVolume;
+    public uint nChannels;
+    public float afChannelVolumes;
+}
+
 [ComImport]
 [Guid("657804FA-D6AD-4496-8A60-352752AF4F89")]
 [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
