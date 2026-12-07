@@ -74,6 +74,7 @@ public partial class MainWindow : Window
         _telemetryTimer.Tick += (_, _) => RefreshTelemetry();
 
         _mpris.MediaUpdated += snap => Dispatcher.UIThread.Post(() => ApplyMediaSnapshot(snap));
+        _audio.AudioStateChanged += () => Dispatcher.UIThread.Post(RefreshDevices);
 
         Opened += (_, _) =>
         {
@@ -87,6 +88,7 @@ public partial class MainWindow : Window
 
             _mpris.SetPreferredProvider(_settings.UseYouTubeMusicDefault);
             _mpris.StartMonitoring();
+            _audio.StartMonitoring();
             PositionTopCenter();
             RefreshDevices();
             UpdateMusicProviderButtons();
@@ -103,6 +105,7 @@ public partial class MainWindow : Window
         Closed += (_, _) =>
         {
             _audio.StopMirror();
+            _audio.Dispose();
             _mpris.Dispose();
             _collapseTimer.Stop();
             _telemetryTimer.Stop();
