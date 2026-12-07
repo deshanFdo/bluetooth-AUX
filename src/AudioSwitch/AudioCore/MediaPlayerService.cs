@@ -16,6 +16,53 @@ internal sealed record MediaSessionSnapshot(
     DateTimeOffset LastUpdatedTime,
     double PlaybackRate);
 
+internal static class MediaTimelineHelper
+{
+    public static (double Ratio, TimeSpan Position) ComputeSeekPosition(double pointerX, double trackWidth, TimeSpan duration)
+    {
+        if (trackWidth <= 0 || duration <= TimeSpan.Zero || double.IsNaN(pointerX) || double.IsInfinity(pointerX))
+        {
+            return (0.0, TimeSpan.Zero);
+        }
+
+        double ratio = Math.Clamp(pointerX / trackWidth, 0.0, 1.0);
+        long targetTicks = (long)Math.Round(duration.Ticks * ratio);
+        var pos = TimeSpan.FromTicks(Math.Clamp(targetTicks, 0L, duration.Ticks));
+        return (ratio, pos);
+    }
+
+    public static TimeSpan GetEffectivePosition(MediaSessionSnapshot snapshot, DateTimeOffset utcNow)
+    {
+        if (!snapshot.HasSession || snapshot.Duration <= TimeSpan.Zero)
+        {
+            return TimeSpan.Zero;
+        }
+
+        TimeSpan pos = snapshot.Position;
+        if (snapshot.IsPlaying && snapshot.LastUpdatedTime != DateTimeOffset.MinValue)
+        {
+            TimeSpan elapsedSinceUpdate = utcNow - snapshot.LastUpdatedTime;
+            if (elapsedSinceUpdate > TimeSpan.Zero)
+            {
+                double rate = snapshot.PlaybackRate > 0 ? snapshot.PlaybackRate : 1.0;
+                pos += TimeSpan.FromTicks((long)(elapsedSinceUpdate.Ticks * rate));
+            }
+        }
+
+        if (pos < TimeSpan.Zero) return TimeSpan.Zero;
+        if (pos > snapshot.Duration) return snapshot.Duration;
+        return pos;
+    }
+
+    public static double ComputeThumbOffsetX(double ratio, double trackWidth, double thumbWidth = 10.0)
+    {
+        if (trackWidth <= 0 || double.IsNaN(ratio) || double.IsInfinity(ratio)) return 0.0;
+        double clampedRatio = Math.Clamp(ratio, 0.0, 1.0);
+        double maxTravel = Math.Max(0.0, trackWidth - Math.Max(0.0, thumbWidth));
+        return clampedRatio * maxTravel;
+    }
+}
+
 /// <summary>
 /// Event-driven Windows SMTC client supporting Spotify, Chrome/YouTube, Edge, VLC, etc.
 /// Consumes 0% CPU when idle.
@@ -27,6 +74,7 @@ internal sealed class MediaPlayerService : IDisposable
     private readonly SemaphoreSlim _syncLock = new(1, 1);
     private CancellationTokenSource? _exclusivityCts;
     private long _exclusivityUntilTicks;
+    private long _seekHoldUntilTicks;
     private bool _preferYouTubeMusic;
     private bool _disposed;
 
@@ -251,6 +299,7 @@ internal sealed class MediaPlayerService : IDisposable
     public async Task NextPreferredAsync(bool preferYouTubeMusic)
     {
         if (_manager == null) return;
+        _seekHoldUntilTicks = 0;
         var session = FindSessionForProvider(_manager.GetSessions(), preferYouTubeMusic)
                       ?? (IsSessionMatchingProvider(_currentSession, preferYouTubeMusic, allowAnyBrowserFallback: false) ? _currentSession : null);
         if (session == null) return;
@@ -260,10 +309,69 @@ internal sealed class MediaPlayerService : IDisposable
     public async Task PreviousPreferredAsync(bool preferYouTubeMusic)
     {
         if (_manager == null) return;
+        _seekHoldUntilTicks = 0;
         var session = FindSessionForProvider(_manager.GetSessions(), preferYouTubeMusic)
                       ?? (IsSessionMatchingProvider(_currentSession, preferYouTubeMusic, allowAnyBrowserFallback: false) ? _currentSession : null);
         if (session == null) return;
         try { await session.TrySkipPreviousAsync(); } catch { }
+    }
+
+    public async Task<bool> SeekPreferredAsync(bool preferYouTubeMusic, TimeSpan relativePosition)
+    {
+        if (_manager == null) return false;
+
+        var session = FindSessionForProvider(_manager.GetSessions(), preferYouTubeMusic)
+                      ?? (IsSessionMatchingProvider(_currentSession, preferYouTubeMusic, allowAnyBrowserFallback: true) ? _currentSession : null)
+                      ?? _currentSession
+                      ?? _manager.GetCurrentSession();
+        if (session == null) return false;
+
+        try
+        {
+            var timeline = session.GetTimelineProperties();
+            TimeSpan start = timeline?.StartTime ?? TimeSpan.Zero;
+            TimeSpan end = timeline?.EndTime ?? TimeSpan.Zero;
+            TimeSpan duration = end > start ? end - start : Current.Duration;
+            if (duration <= TimeSpan.Zero) return false;
+
+            TimeSpan clamped = relativePosition < TimeSpan.Zero
+                ? TimeSpan.Zero
+                : (relativePosition > duration ? duration : relativePosition);
+
+            var playback = session.GetPlaybackInfo();
+            bool wasPlaying = playback.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
+            double rate = playback.PlaybackRate ?? (Current.PlaybackRate > 0 ? Current.PlaybackRate : 1.0);
+            if (rate <= 0) rate = 1.0;
+
+            long requestedTicks = (start + clamped).Ticks;
+            bool ok = await session.TryChangePlaybackPositionAsync(requestedTicks);
+
+            if (!wasPlaying)
+            {
+                try { await session.TryPlayAsync(); } catch { }
+            }
+
+            if (ok)
+            {
+                _seekHoldUntilTicks = Environment.TickCount64 + 900;
+                Current = Current with
+                {
+                    HasSession = true,
+                    IsPlaying = true,
+                    Position = clamped,
+                    Duration = duration,
+                    LastUpdatedTime = DateTimeOffset.UtcNow,
+                    PlaybackRate = rate
+                };
+                MediaUpdated?.Invoke(Current);
+            }
+
+            return ok;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     private async void Manager_CurrentSessionChanged(
@@ -413,6 +521,21 @@ internal sealed class MediaPlayerService : IDisposable
             string title = props?.Title ?? string.Empty;
             string artist = props?.Artist ?? string.Empty;
             string source = FormatSourceName(session.SourceAppUserModelId);
+
+            // Prevent delayed pre-seek SMTC timeline events from snapping the scrubber back right after a seek.
+            if (Environment.TickCount64 < _seekHoldUntilTicks
+                && Current.HasSession
+                && string.Equals(title, Current.Title, StringComparison.Ordinal)
+                && string.Equals(artist, Current.Artist, StringComparison.Ordinal))
+            {
+                TimeSpan expected = MediaTimelineHelper.GetEffectivePosition(Current, DateTimeOffset.UtcNow);
+                if (Math.Abs((relPos - expected).TotalSeconds) > 1.5)
+                {
+                    relPos = expected;
+                    lastUpdated = DateTimeOffset.UtcNow;
+                    isPlaying = Current.IsPlaying;
+                }
+            }
 
             if (string.IsNullOrWhiteSpace(title) && string.IsNullOrWhiteSpace(artist))
             {

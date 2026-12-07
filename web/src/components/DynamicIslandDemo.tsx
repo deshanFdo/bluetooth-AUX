@@ -212,8 +212,10 @@ export default function DynamicIslandDemo() {
   const [playing, setPlaying] = useState(true);
   const [showLyrics, setShowLyrics] = useState(false);
   const [sec, setSec] = useState(84);
+  const [scrubbing, setScrubbing] = useState(false);
   const [dragX, setDragX] = useState(0);
   const dragStart = useRef<number | null>(null);
+  const scrubberRef = useRef<HTMLDivElement | null>(null);
 
   const totalSec = 248;
 
@@ -247,18 +249,28 @@ export default function DynamicIslandDemo() {
   } as React.CSSProperties;
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || scrubbing) return;
     const timer = setInterval(() => setSec((s) => (s + 1 >= totalSec ? 0 : s + 1)), 1000);
     return () => clearInterval(timer);
-  }, [playing]);
+  }, [playing, scrubbing]);
+
+  const seekFromClientX = (clientX: number) => {
+    const el = scrubberRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    setSec(Math.round(ratio * totalSec));
+  };
 
   const shiftPage = (delta: number) => {
     setPage((prev) => (((prev + delta + 3) % 3) as Page));
   };
 
   const onPointerDown = (e: React.PointerEvent) => {
-    const tag = (e.target as HTMLElement).tagName.toLowerCase();
-    if (["button", "input", "select", "option"].includes(tag)) return;
+    const targetEl = e.target as HTMLElement;
+    const tag = targetEl.tagName.toLowerCase();
+    if (["button", "input", "select", "option"].includes(tag) || targetEl.closest("[data-scrubber='true']")) return;
     dragStart.current = e.clientX;
   };
   const onPointerMove = (e: React.PointerEvent) => {
@@ -959,12 +971,62 @@ export default function DynamicIslandDemo() {
                           </div>
                         </div>
 
-                        <div className="h-[3px] w-full overflow-hidden rounded-[1px] bg-[var(--dock-track)]">
+                        <div
+                          ref={scrubberRef}
+                          data-scrubber="true"
+                          role="slider"
+                          aria-label="Seek song timeline"
+                          aria-valuemin={0}
+                          aria-valuemax={totalSec}
+                          aria-valuenow={sec}
+                          tabIndex={0}
+                          onKeyDown={(e) => {
+                            if (e.key === "ArrowLeft") setSec((s) => Math.max(0, s - 5));
+                            if (e.key === "ArrowRight") setSec((s) => Math.min(totalSec, s + 5));
+                          }}
+                          onPointerDown={(e) => {
+                            e.stopPropagation();
+                            setScrubbing(true);
+                            e.currentTarget.setPointerCapture(e.pointerId);
+                            seekFromClientX(e.clientX);
+                          }}
+                          onPointerMove={(e) => {
+                            if (!scrubbing) return;
+                            e.stopPropagation();
+                            seekFromClientX(e.clientX);
+                          }}
+                          onPointerUp={(e) => {
+                            if (!scrubbing) return;
+                            e.stopPropagation();
+                            seekFromClientX(e.clientX);
+                            setScrubbing(false);
+                            setPlaying(true);
+                          }}
+                          onPointerCancel={() => setScrubbing(false)}
+                          className="group relative flex h-4 w-full cursor-pointer touch-none items-center"
+                          title="Click or drag to play from any point"
+                        >
                           <div
-                            className="h-full transition-all duration-500"
+                            className={`w-full overflow-hidden rounded-[1.5px] bg-[var(--dock-track)] transition-[height] duration-150 ${
+                              scrubbing ? "h-[4.5px]" : "h-[3px] group-hover:h-[4.5px]"
+                            }`}
+                          >
+                            <div
+                              className={`h-full ${scrubbing ? "" : "transition-all duration-300"}`}
+                              style={{
+                                width: `${(sec / totalSec) * 100}%`,
+                                backgroundColor: "var(--dock-accent)",
+                              }}
+                            />
+                          </div>
+                          <span
+                            className={`pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 rounded-full border-[1.5px] shadow transition-opacity duration-150 ${
+                              scrubbing ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                            }`}
                             style={{
-                              width: `${(sec / totalSec) * 100}%`,
-                              backgroundColor: "var(--dock-accent)",
+                              left: `${Math.max(2, Math.min(98, (sec / totalSec) * 100))}%`,
+                              backgroundColor: "var(--dock-text)",
+                              borderColor: "var(--dock-accent)",
                             }}
                           />
                         </div>
