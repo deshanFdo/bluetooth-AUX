@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 
 namespace AudioSwitch.Linux.LinuxCore;
@@ -27,13 +28,25 @@ internal sealed record LinuxAudioStreamApp(
     string CurrentSinkOrSourceName,
     bool IsCapture);
 
-internal sealed class PipeWireAudioService
+internal sealed class PipeWireAudioService : IDisposable
 {
     private readonly List<int> _mirrorModuleIds = new();
     private readonly HashSet<string> _pinnedSinks = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _pinnedSources = new(StringComparer.OrdinalIgnoreCase);
+    private readonly CancellationTokenSource _cts = new();
+    private Process? _subscribeProc;
+    private long _suppressAudioEventsUntilTicks;
+    private long _lastNotifyTicks;
+
+    public event Action? AudioStateChanged;
 
     public bool IsMirroring => _mirrorModuleIds.Count > 0;
+
+    public void StartMonitoring()
+    {
+        if (_subscribeProc != null) return;
+        _ = Task.Run(() => SubscribeLoop(_cts.Token));
+    }
 
     public IReadOnlyList<LinuxAudioEndpoint> GetSinks()
     {
@@ -118,6 +131,7 @@ internal sealed class PipeWireAudioService
 
     public void SetVolume(string name, int percent, bool isSource = false)
     {
+        _suppressAudioEventsUntilTicks = Environment.TickCount64 + 350;
         int clamped = Math.Clamp(percent, 0, 150);
         string cmd = isSource ? "set-source-volume" : "set-sink-volume";
         LinuxCommandRunner.Run("pactl", [cmd, name, $"{clamped}%"]);
@@ -125,6 +139,7 @@ internal sealed class PipeWireAudioService
 
     public void SetMute(string name, bool mute, bool isSource = false)
     {
+        _suppressAudioEventsUntilTicks = Environment.TickCount64 + 350;
         string cmd = isSource ? "set-source-mute" : "set-sink-mute";
         LinuxCommandRunner.Run("pactl", [cmd, name, mute ? "1" : "0"]);
     }
@@ -441,5 +456,59 @@ internal sealed class PipeWireAudioService
         }
 
         return LinuxAudioCategory.Other;
+    }
+
+    private void SubscribeLoop(CancellationToken ct)
+    {
+        try
+        {
+            var psi = new ProcessStartInfo
+            {
+                FileName = "pactl",
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true
+            };
+            psi.ArgumentList.Add("subscribe");
+
+            _subscribeProc = Process.Start(psi);
+            if (_subscribeProc == null) return;
+
+            while (!ct.IsCancellationRequested && !_subscribeProc.HasExited)
+            {
+                string? line = _subscribeProc.StandardOutput.ReadLine();
+                if (line == null) break;
+                if (!line.Contains(" on sink", StringComparison.OrdinalIgnoreCase)
+                    && !line.Contains(" on source", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                long now = Environment.TickCount64;
+                if (now < _suppressAudioEventsUntilTicks || now - _lastNotifyTicks < 110) continue;
+                _lastNotifyTicks = now;
+                AudioStateChanged?.Invoke();
+            }
+        }
+        catch
+        {
+            // pactl unavailable or shutting down
+        }
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        try
+        {
+            if (_subscribeProc != null && !_subscribeProc.HasExited)
+            {
+                _subscribeProc.Kill(true);
+            }
+        }
+        catch { }
+        _subscribeProc?.Dispose();
+        _cts.Dispose();
     }
 }

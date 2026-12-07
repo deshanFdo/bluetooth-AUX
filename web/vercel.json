@@ -50,22 +50,22 @@
   "redirects": [
     {
       "source": "/download",
-      "destination": "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.5.3/WaveDock-1.5.3.exe",
+      "destination": "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.5.4/WaveDock-1.5.4.exe",
       "permanent": false
     },
     {
       "source": "/portable",
-      "destination": "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.5.3/WaveDock-1.5.3.exe",
+      "destination": "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.5.4/WaveDock-1.5.4.exe",
       "permanent": false
     },
     {
       "source": "/download-deb",
-      "destination": "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.5.3/wavedock_1.5.3_amd64.deb",
+      "destination": "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.5.4/wavedock_1.5.4_amd64.deb",
       "permanent": false
     },
     {
       "source": "/download-linux",
-      "destination": "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.5.3/WaveDock-linux-x64.tar.gz",
+      "destination": "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.5.4/WaveDock-linux-x64.tar.gz",
       "permanent": false
     }
   ]
