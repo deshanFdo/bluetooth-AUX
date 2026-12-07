@@ -287,6 +287,14 @@ public sealed class UiIntegrityTests
             Assert.Equal(10.0, thumb.Width, 1);
             Assert.False(thumb.IsHitTestVisible);
             Assert.NotNull(main.FindName("MediaScrubThumbTranslate"));
+            Assert.NotNull(main.FindName("PillMicBadge"));
+            Assert.NotNull(main.FindName("AuxVolumeSlider"));
+            Assert.NotNull(main.FindName("BtVolumeSlider"));
+            Assert.NotNull(main.FindName("SpeakersVolumeSlider"));
+
+            Assert.Equal("VOL 34%", AudioSwitch.MainWindow.FormatVolumeHudBadge(34, isMuted: false));
+            Assert.Equal("MUTED · 0%", AudioSwitch.MainWindow.FormatVolumeHudBadge(80, isMuted: true));
+            Assert.Equal("VOL 0%", AudioSwitch.MainWindow.FormatVolumeHudBadge(-5, isMuted: false));
 
             main.Close();
         });

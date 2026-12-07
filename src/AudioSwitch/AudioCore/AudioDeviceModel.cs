@@ -24,8 +24,8 @@ internal sealed class AudioEndpointInfo
     public bool IsVirtual { get; init; }
     public bool IsDefaultPlayback { get; init; }
     public bool IsDefaultCommunications { get; init; }
-    public int VolumePercent { get; init; }
-    public bool IsMuted { get; init; }
+    public int VolumePercent { get; set; }
+    public bool IsMuted { get; set; }
 
     public bool IsActive => State == DeviceState.Active;
     public bool IsDisabled => State == DeviceState.Disabled;

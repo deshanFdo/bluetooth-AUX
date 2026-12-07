@@ -56,6 +56,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _refreshDebounceTimer = new();
     private readonly DispatcherTimer _telemetryTimer = new();
     private readonly DispatcherTimer _mediaProgressTimer = new();
+    private readonly DispatcherTimer _pillVolumeHudTimer = new();
     private Forms.NotifyIcon? _trayIcon;
     private Drawing.Icon? _trayIconHandle;
 
@@ -75,6 +76,8 @@ public partial class MainWindow : Window
     private Color _currentAudioAccent = ThemeManager.Current.AccentColor;
     private string _lastRouteIcon = "AUX";
     private string _lastRouteLabel = "AUX";
+    private string? _pillVolumeHudText;
+    private bool _isPillVolumePeek;
 
     private const int GwlExStyle = -20;
     private const int WsExToolWindow = 0x00000080;
@@ -227,6 +230,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         _router.AudioStateChanged += OnAudioStateChanged;
+        _router.EndpointVolumeChanged += OnEndpointVolumeChanged;
         _peakSampler.OutputAudioActivityChanged += OnOutputAudioActivityChanged;
 
         _meterTimer.Interval = TimeSpan.FromMilliseconds(28);
@@ -254,6 +258,9 @@ public partial class MainWindow : Window
 
         _mediaProgressTimer.Interval = TimeSpan.FromMilliseconds(500);
         _mediaProgressTimer.Tick += (_, _) => UpdateMediaProgressVisuals();
+
+        _pillVolumeHudTimer.Interval = TimeSpan.FromMilliseconds(1450);
+        _pillVolumeHudTimer.Tick += (_, _) => ClearPillVolumeHud(collapseIfPeek: true);
 
         _musicApp = new MusicAppControllerService(
             Dispatcher,
@@ -320,6 +327,7 @@ public partial class MainWindow : Window
             _refreshDebounceTimer.Stop();
             _telemetryTimer.Stop();
             _mediaProgressTimer.Stop();
+            _pillVolumeHudTimer.Stop();
             if (_trayIcon != null)
             {
                 _trayIcon.Visible = false;
@@ -735,6 +743,7 @@ public partial class MainWindow : Window
     private void IslandShell_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
     {
         _collapseTimer.Stop();
+        _isPillVolumePeek = false;
         if (_state == IslandState.ThinLine)
         {
             RevealCompactPill();
@@ -752,7 +761,7 @@ public partial class MainWindow : Window
 
     private bool ShouldStayVisible()
     {
-        if (_isPinnedOpen || _isDragging) return true;
+        if (_isPinnedOpen || _isDragging || _isPillVolumePeek) return true;
         if (IslandShell.IsMouseOver) return true;
         if (BtDeviceSelector.IsDropDownOpen || BtMicSelector.IsDropDownOpen || OtherMicSelector.IsDropDownOpen || _isAppRouteComboOpen) return true;
         if (Mouse.LeftButton == MouseButtonState.Pressed && Mouse.Captured != null) return true;
@@ -811,6 +820,7 @@ public partial class MainWindow : Window
 
     private void ExpandToDeck()
     {
+        _isPillVolumePeek = false;
         if (_state == IslandState.ExpandedDeck) return;
         _state = IslandState.ExpandedDeck;
         _collapseTimer.Stop();
@@ -887,6 +897,7 @@ public partial class MainWindow : Window
         {
             _telemetryTimer.Stop();
             _mediaProgressTimer.Stop();
+            _pillVolumeHudTimer.Stop();
             if (_beaconRunning && Resources["BeaconPulseStoryboard"] is Storyboard pulse)
             {
                 pulse.Stop(this);
@@ -948,6 +959,153 @@ public partial class MainWindow : Window
             _refreshDebounceTimer.Stop();
             _refreshDebounceTimer.Start();
         });
+    }
+
+    internal static string FormatVolumeHudBadge(int volumePercent, bool isMuted)
+        => isMuted ? "MUTED · 0%" : $"VOL {Math.Clamp(volumePercent, 0, 100)}%";
+
+    private void OnEndpointVolumeChanged(string deviceId, int volumePercent, bool isMuted)
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (!IsLoaded) return;
+
+            bool matched = false;
+            bool affectedActiveOut = false;
+
+            void ApplyTo(AudioEndpointInfo? ep)
+            {
+                if (ep == null || !string.Equals(ep.Id, deviceId, StringComparison.OrdinalIgnoreCase)) return;
+                ep.VolumePercent = volumePercent;
+                ep.IsMuted = isMuted;
+                matched = true;
+                if (ep.DataFlow == EDataFlow.Render && (ep.IsDefaultPlayback || _mirror.IsRunning))
+                {
+                    affectedActiveOut = true;
+                }
+            }
+
+            ApplyTo(_auxEndpoint);
+            ApplyTo(_selectedBtEndpoint);
+            ApplyTo(_speakersEndpoint);
+            ApplyTo(_auxMicEndpoint);
+            ApplyTo(_selectedBtMicEndpoint);
+            ApplyTo(_builtInMicEndpoint);
+            ApplyTo(_selectedOtherMicEndpoint);
+            foreach (var ep in _btEndpoints) ApplyTo(ep);
+            foreach (var ep in _btMicEndpoints) ApplyTo(ep);
+            foreach (var ep in _otherMicEndpoints) ApplyTo(ep);
+
+            if (!matched)
+            {
+                OnAudioStateChanged();
+                return;
+            }
+
+            _isUpdatingUi = true;
+            try
+            {
+                UpdateAuxCard();
+                UpdateBluetoothCard();
+                UpdateSpeakersCard();
+                UpdateAuxMicCard();
+                UpdateBtMicCard();
+                UpdateBuiltInMicCard();
+                UpdateOtherMicCard();
+            }
+            finally
+            {
+                _isUpdatingUi = false;
+            }
+
+            if (affectedActiveOut)
+            {
+                if (isMuted || volumePercent == 0)
+                {
+                    _smoothedOutLevel = 0.0;
+                }
+                else
+                {
+                    double scaledTarget = _peakSampler.LatestOutPeak;
+                    if (scaledTarget < _smoothedOutLevel)
+                    {
+                        _smoothedOutLevel = scaledTarget;
+                    }
+                }
+
+                UpdatePeakSamplerTargets();
+                RenderCurrentOutMeterVisuals();
+                ShowPillVolumeHud(volumePercent, isMuted);
+            }
+        });
+    }
+
+    private void ShowPillVolumeHud(int volumePercent, bool isMuted)
+    {
+        _pillVolumeHudText = FormatVolumeHudBadge(volumePercent, isMuted);
+        var tp = ThemeManager.Current;
+        PillMicBadge.Text = _pillVolumeHudText;
+        PillMicBadge.Foreground = isMuted ? tp.TextMutedBrush : tp.AccentBrush;
+        PillBeaconDot.Background = !isMuted ? tp.AccentBrush : tp.StepIdleBrush;
+
+        if (_state == IslandState.ThinLine && IsVisible)
+        {
+            _isPillVolumePeek = true;
+            RevealCompactPill();
+        }
+
+        _pillVolumeHudTimer.Stop();
+        _pillVolumeHudTimer.Start();
+    }
+
+    private void ClearPillVolumeHud(bool collapseIfPeek)
+    {
+        _pillVolumeHudTimer.Stop();
+        _pillVolumeHudText = null;
+        PillMicBadge.Foreground = ThemeManager.Current.TextMutedBrush;
+
+        var activeMic = GetActiveCaptureEndpoint();
+        string micLabel = activeMic == null
+            ? "MIC OFF"
+            : activeMic.Category switch
+            {
+                AudioCategory.AuxWired => "AUX MIC",
+                AudioCategory.Bluetooth => $"MIC · {activeMic.ShortName}",
+                AudioCategory.BuiltInSpeakers => "SPK",
+                _ => "OUT"
+            };
+        PillMicBadge.Text = activeMic?.IsMuted == true ? $"{micLabel} · MUTED" : micLabel;
+
+        bool wasPeek = _isPillVolumePeek;
+        _isPillVolumePeek = false;
+        if (collapseIfPeek && wasPeek && !ShouldStayVisible() && _state == IslandState.CompactPill)
+        {
+            CollapseToThinLine();
+        }
+    }
+
+    private void RenderCurrentOutMeterVisuals()
+    {
+        if (_state == IslandState.ThinLine)
+        {
+            UpdateThinLineReactivePeak(_smoothedOutLevel);
+            return;
+        }
+
+        if (_state == IslandState.CompactPill)
+        {
+            double level = _smoothedOutLevel;
+            EqBar1.ScaleY = 0.22 + Math.Min(0.78, level * 1.15);
+            EqBar2.ScaleY = 0.28 + Math.Min(0.72, Math.Pow(level, 0.85) * 1.05);
+            EqBar3.ScaleY = 0.20 + Math.Min(0.80, level * 0.92);
+            return;
+        }
+
+        if (_activeAudioSubTab == AudioSubTab.Outputs)
+        {
+            AuxMeterScale.ScaleX = (_auxEndpoint is { IsActive: true, IsDefaultPlayback: true, IsMuted: false }) ? _smoothedOutLevel : 0.0;
+            BtMeterScale.ScaleX = (_selectedBtEndpoint is { IsActive: true, IsDefaultPlayback: true, IsMuted: false }) ? _smoothedOutLevel : 0.0;
+        }
     }
 
     private void MeterTimer_Tick(object? sender, EventArgs e)
@@ -1235,7 +1393,11 @@ public partial class MainWindow : Window
                 AudioCategory.BuiltInSpeakers => "SPK",
                 _ => "OUT"
             };
-        PillMicBadge.Text = micEp?.IsMuted == true ? $"{micLabel} · MUTED" : micLabel;
+        if (string.IsNullOrEmpty(_pillVolumeHudText))
+        {
+            PillMicBadge.Text = micEp?.IsMuted == true ? $"{micLabel} · MUTED" : micLabel;
+            PillMicBadge.Foreground = ThemeManager.Current.TextMutedBrush;
+        }
         MediaOutputRouteText.Text = _lastRouteLabel;
 
         var p = ThemeManager.Current;

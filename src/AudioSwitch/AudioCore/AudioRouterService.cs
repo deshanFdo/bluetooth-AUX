@@ -4,16 +4,94 @@ using Windows.Media.Audio;
 
 namespace AudioSwitch.AudioCore;
 
+internal static class AudioLevelHelper
+{
+    /// <summary>
+    /// Converts a Windows scalar [0..1] endpoint volume to an integer percentage [0..100].
+    /// </summary>
+    public static int NormalizeVolumePercent(float volumeScalar)
+    {
+        if (float.IsNaN(volumeScalar) || float.IsInfinity(volumeScalar)) return 0;
+        return (int)Math.Round(Math.Clamp(volumeScalar, 0f, 1f) * 100f);
+    }
+
+    /// <summary>
+    /// Applies endpoint master volume &amp; mute attenuation to raw pre-fader WASAPI peak levels so
+    /// visual sound waves and meters shrink when volume is turned down or muted via hardware keys.
+    /// </summary>
+    public static float ScalePeakByVolume(float rawPeak, float volumeScalar, bool isMuted)
+    {
+        if (isMuted
+            || float.IsNaN(rawPeak) || float.IsInfinity(rawPeak)
+            || float.IsNaN(volumeScalar) || float.IsInfinity(volumeScalar))
+        {
+            return 0f;
+        }
+
+        float clampedPeak = Math.Clamp(rawPeak, 0f, 1f);
+        float clampedVol = Math.Clamp(volumeScalar, 0f, 1f);
+        if (clampedPeak <= 0.0001f || clampedVol <= 0.001f)
+        {
+            return 0f;
+        }
+
+        float perceptualGain = MathF.Pow(clampedVol, 0.72f);
+        return Math.Clamp(clampedPeak * perceptualGain, 0f, 1f);
+    }
+}
+
 internal sealed class AudioRouterService : IMMNotificationClient, IDisposable
 {
     private static readonly Guid EventContextGuid = new("D9B8B46E-4D1F-4A2D-9E71-0A3B7D3A2101");
 
+    private sealed class EndpointVolumeListener : IAudioEndpointVolumeCallback, IDisposable
+    {
+        private readonly AudioRouterService _owner;
+        private readonly string _deviceId;
+        private readonly IAudioEndpointVolume _endpointVolume;
+        private bool _disposed;
+
+        public EndpointVolumeListener(AudioRouterService owner, string deviceId, IAudioEndpointVolume endpointVolume)
+        {
+            _owner = owner;
+            _deviceId = deviceId;
+            _endpointVolume = endpointVolume;
+            _endpointVolume.RegisterControlChangeNotify(this);
+        }
+
+        public void OnNotify(IntPtr pNotifyData)
+        {
+            if (_disposed || pNotifyData == IntPtr.Zero) return;
+            try
+            {
+                var data = Marshal.PtrToStructure<AudioVolumeNotificationData>(pNotifyData);
+                if (data.guidEventContext == EventContextGuid) return;
+                _owner.NotifyEndpointVolumeChanged(_deviceId, data.fMasterVolume, data.bMuted);
+            }
+            catch
+            {
+                // Ignore malformed or teardown COM notification payloads
+            }
+        }
+
+        public void Dispose()
+        {
+            if (_disposed) return;
+            _disposed = true;
+            try { _endpointVolume.UnregisterControlChangeNotify(this); } catch { }
+            try { Marshal.ReleaseComObject(_endpointVolume); } catch { }
+        }
+    }
+
     private readonly IMMDeviceEnumerator _enumerator;
     private readonly PolicyConfigClient _policyConfig = new();
+    private readonly Dictionary<string, EndpointVolumeListener> _volumeListeners = new(StringComparer.OrdinalIgnoreCase);
+    private readonly object _volumeListenerLock = new();
     private readonly object _lock = new();
     private bool _disposed;
 
     public event Action? AudioStateChanged;
+    public event Action<string, int, bool>? EndpointVolumeChanged;
 
     public AudioRouterService()
     {
@@ -72,7 +150,54 @@ internal sealed class AudioRouterService : IMMNotificationClient, IDisposable
             Marshal.ReleaseComObject(collection);
         }
 
+        SyncVolumeListeners(list.Where(e => e.IsActive).Select(e => e.Id));
         return list;
+    }
+
+    private void SyncVolumeListeners(IEnumerable<string> activeDeviceIds)
+    {
+        lock (_lock)
+        {
+            if (_disposed) return;
+        }
+
+        var desired = new HashSet<string>(activeDeviceIds, StringComparer.OrdinalIgnoreCase);
+        lock (_volumeListenerLock)
+        {
+            var staleIds = _volumeListeners.Keys.Where(id => !desired.Contains(id)).ToList();
+            foreach (string id in staleIds)
+            {
+                if (_volumeListeners.Remove(id, out var old))
+                {
+                    old.Dispose();
+                }
+            }
+
+            foreach (string id in desired)
+            {
+                if (_volumeListeners.ContainsKey(id)) continue;
+                try
+                {
+                    if (_enumerator.GetDevice(id, out IMMDevice? dev) != 0 || dev == null) continue;
+                    try
+                    {
+                        Guid iid = ComIds.IID_IAudioEndpointVolume;
+                        if (dev.Activate(ref iid, ComIds.CLSCTX_ALL, IntPtr.Zero, out object? obj) == 0 && obj != null)
+                        {
+                            _volumeListeners[id] = new EndpointVolumeListener(this, id, (IAudioEndpointVolume)obj);
+                        }
+                    }
+                    finally
+                    {
+                        Marshal.ReleaseComObject(dev);
+                    }
+                }
+                catch
+                {
+                    // Ignore inaccessible endpoints during hot-plug transitions
+                }
+            }
+        }
     }
 
     public (bool Success, int HResult, string Message) SwitchToEndpoint(
@@ -482,12 +607,31 @@ internal sealed class AudioRouterService : IMMNotificationClient, IDisposable
         AudioStateChanged?.Invoke();
     }
 
+    private void NotifyEndpointVolumeChanged(string deviceId, float volumeScalar, bool isMuted)
+    {
+        lock (_lock)
+        {
+            if (_disposed) return;
+        }
+        int pct = AudioLevelHelper.NormalizeVolumePercent(volumeScalar);
+        EndpointVolumeChanged?.Invoke(deviceId, pct, isMuted);
+    }
+
     public void Dispose()
     {
         lock (_lock)
         {
             if (_disposed) return;
             _disposed = true;
+        }
+
+        lock (_volumeListenerLock)
+        {
+            foreach (var listener in _volumeListeners.Values)
+            {
+                listener.Dispose();
+            }
+            _volumeListeners.Clear();
         }
 
         try
@@ -560,6 +704,7 @@ internal sealed class BackgroundPeakSampler : IDisposable
         IMMDeviceEnumerator? enumerator = null;
         string? cachedOutId = null;
         IAudioMeterInformation? cachedOutMeter = null;
+        IAudioEndpointVolume? cachedOutVol = null;
         string? cachedMicId = null;
         IAudioMeterInformation? cachedMicMeter = null;
 
@@ -580,7 +725,16 @@ internal sealed class BackgroundPeakSampler : IDisposable
                 string? outId = Volatile.Read(ref _targetOutId);
                 string? micId = _active ? Volatile.Read(ref _targetMicId) : null;
 
-                float peak = ReadPeakCached(enumerator, outId, ref cachedOutId, ref cachedOutMeter);
+                float rawPeak = ReadOutPeakAndVolumeCached(
+                    enumerator,
+                    outId,
+                    ref cachedOutId,
+                    ref cachedOutMeter,
+                    ref cachedOutVol,
+                    out float volScalar,
+                    out bool isMuted);
+
+                float peak = AudioLevelHelper.ScalePeakByVolume(rawPeak, volScalar, isMuted);
                 _outPeak = peak;
                 _micPeak = _active ? ReadPeakCached(enumerator, micId, ref cachedMicId, ref cachedMicMeter) : 0f;
 
@@ -594,7 +748,7 @@ internal sealed class BackgroundPeakSampler : IDisposable
                         OutputAudioActivityChanged?.Invoke();
                     }
                 }
-                else if (_hasRecentOutAudio && now - Volatile.Read(ref _lastOutAudioTicks) > 1500)
+                else if (_hasRecentOutAudio && ((isMuted || volScalar <= 0.001f) || (now - Volatile.Read(ref _lastOutAudioTicks) > 1500)))
                 {
                     _hasRecentOutAudio = false;
                     OutputAudioActivityChanged?.Invoke();
@@ -614,12 +768,101 @@ internal sealed class BackgroundPeakSampler : IDisposable
         }
         finally
         {
-            ReleaseCached(ref cachedOutId, ref cachedOutMeter);
+            ReleaseCachedOut(ref cachedOutId, ref cachedOutMeter, ref cachedOutVol);
             ReleaseCached(ref cachedMicId, ref cachedMicMeter);
             if (enumerator != null)
             {
                 Marshal.ReleaseComObject(enumerator);
             }
+        }
+    }
+
+    private static float ReadOutPeakAndVolumeCached(
+        IMMDeviceEnumerator enumerator,
+        string? targetId,
+        ref string? cachedId,
+        ref IAudioMeterInformation? cachedMeter,
+        ref IAudioEndpointVolume? cachedVol,
+        out float volumeScalar,
+        out bool isMuted)
+    {
+        volumeScalar = 1f;
+        isMuted = false;
+
+        if (string.IsNullOrEmpty(targetId))
+        {
+            ReleaseCachedOut(ref cachedId, ref cachedMeter, ref cachedVol);
+            return 0f;
+        }
+
+        if (!string.Equals(targetId, cachedId, StringComparison.OrdinalIgnoreCase) || cachedMeter == null)
+        {
+            ReleaseCachedOut(ref cachedId, ref cachedMeter, ref cachedVol);
+            if (enumerator.GetDevice(targetId, out IMMDevice? dev) == 0 && dev != null)
+            {
+                try
+                {
+                    Guid meterIid = ComIds.IID_IAudioMeterInformation;
+                    if (dev.Activate(ref meterIid, ComIds.CLSCTX_ALL, IntPtr.Zero, out object? meterObj) == 0 && meterObj != null)
+                    {
+                        cachedMeter = (IAudioMeterInformation)meterObj;
+                    }
+
+                    Guid volIid = ComIds.IID_IAudioEndpointVolume;
+                    if (dev.Activate(ref volIid, ComIds.CLSCTX_ALL, IntPtr.Zero, out object? volObj) == 0 && volObj != null)
+                    {
+                        cachedVol = (IAudioEndpointVolume)volObj;
+                    }
+
+                    if (cachedMeter != null)
+                    {
+                        cachedId = targetId;
+                    }
+                }
+                finally
+                {
+                    Marshal.ReleaseComObject(dev);
+                }
+            }
+        }
+
+        if (cachedVol != null)
+        {
+            try
+            {
+                if (cachedVol.GetMasterVolumeLevelScalar(out float scalar) == 0) volumeScalar = Math.Clamp(scalar, 0f, 1f);
+                if (cachedVol.GetMute(out bool muted) == 0) isMuted = muted;
+            }
+            catch
+            {
+                try { Marshal.ReleaseComObject(cachedVol); } catch { }
+                cachedVol = null;
+            }
+        }
+
+        if (cachedMeter == null) return 0f;
+
+        try
+        {
+            return cachedMeter.GetPeakValue(out float peak) == 0 ? Math.Clamp(peak, 0f, 1f) : 0f;
+        }
+        catch
+        {
+            ReleaseCachedOut(ref cachedId, ref cachedMeter, ref cachedVol);
+            return 0f;
+        }
+    }
+
+    private static void ReleaseCachedOut(
+        ref string? id,
+        ref IAudioMeterInformation? meter,
+        ref IAudioEndpointVolume? vol)
+    {
+        ReleaseCached(ref id, ref meter);
+        if (vol != null)
+        {
+            try { Marshal.ReleaseComObject(vol); } catch { }
+            vol = null;
         }
     }
 
