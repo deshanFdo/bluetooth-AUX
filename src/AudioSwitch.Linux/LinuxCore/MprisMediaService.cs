@@ -177,7 +177,7 @@ internal sealed class MprisMediaService : IDisposable
             sought = code == 0;
         }
 
-        if (!Current.IsPlaying)
+        if (sought && !Current.IsPlaying)
         {
             LinuxCommandRunner.Run("gdbus",
             [

@@ -2956,7 +2956,11 @@ public partial class MainWindow : Window
         MediaStatusTag.Text = "PLAYING";
         UpdateMediaProgressState();
 
-        await _media.SeekPreferredAsync(_settings.UseYouTubeMusicDefault, targetPos);
+        bool sought = await _media.SeekPreferredAsync(_settings.UseYouTubeMusicDefault, targetPos);
+        if (!sought)
+        {
+            UpdateMediaUi(_media.Current);
+        }
     }
 
     private void MediaProgressScrubber_LostMouseCapture(object sender, System.Windows.Input.MouseEventArgs e)
