@@ -263,7 +263,40 @@
                                         <TextBlock x:Name="MediaArtistText" Text="Click ▶ to launch &amp; play" FontSize="10.5" Foreground="#CBD5E1" TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
 
-                                    <ProgressBar x:Name="MediaProgress" Minimum="0" Maximum="100" Value="0" Height="4" Foreground="#22C55E" Background="#24FFFFFF"/>
+                                    <StackPanel Spacing="3">
+                                        <Border x:Name="MediaProgressScrubber"
+                                                Height="16"
+                                                Background="Transparent"
+                                                Cursor="Hand"
+                                                ToolTip.Tip="Click or drag to play from any point"
+                                                PointerEntered="MediaProgressScrubber_PointerEntered"
+                                                PointerExited="MediaProgressScrubber_PointerExited"
+                                                PointerPressed="MediaProgressScrubber_PointerPressed"
+                                                PointerMoved="MediaProgressScrubber_PointerMoved"
+                                                PointerReleased="MediaProgressScrubber_PointerReleased"
+                                                PointerCaptureLost="MediaProgressScrubber_PointerCaptureLost"
+                                                SizeChanged="MediaProgressScrubber_SizeChanged">
+                                            <Grid>
+                                                <Border x:Name="MediaProgressTrack" Height="4" VerticalAlignment="Center" CornerRadius="2" Background="#24FFFFFF" ClipToBounds="True">
+                                                    <Border x:Name="MediaProgressFill" HorizontalAlignment="Left" Width="0" CornerRadius="2" Background="#22C55E"/>
+                                                </Border>
+                                                <Ellipse x:Name="MediaScrubThumb"
+                                                         Width="10"
+                                                         Height="10"
+                                                         HorizontalAlignment="Left"
+                                                         VerticalAlignment="Center"
+                                                         IsHitTestVisible="False"
+                                                         Opacity="0"
+                                                         Fill="#F8FAFC"
+                                                         Stroke="#22C55E"
+                                                         StrokeThickness="1.5"/>
+                                            </Grid>
+                                        </Border>
+                                        <Grid>
+                                            <TextBlock x:Name="MediaElapsedText" Text="0:00" FontSize="9.5" Foreground="#94A3B8" HorizontalAlignment="Left"/>
+                                            <TextBlock x:Name="MediaDurationText" Text="--:--" FontSize="9.5" Foreground="#94A3B8" HorizontalAlignment="Right"/>
+                                        </Grid>
+                                    </StackPanel>
 
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12">
                                         <Button Classes="glassBtn" Content="⏮" Width="34" Height="34" CornerRadius="17" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="MediaPrevBtn_Click"/>

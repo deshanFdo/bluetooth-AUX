@@ -1004,20 +1004,52 @@
 
                                             <!-- Timeline Scrubber Track -->
                                             <StackPanel Margin="0,0,0,8">
-                                                <Border Height="3" CornerRadius="1" Background="{DynamicResource BrushTrackBg}" ClipToBounds="True">
-                                                    <Border x:Name="MediaProgressFill" CornerRadius="1" RenderTransformOrigin="0,0.5">
-                                                        <Border.Background>
-                                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                                <GradientStop x:Name="MediaProgressStart" Color="#FF4D29" Offset="0"/>
-                                                                <GradientStop x:Name="MediaProgressEnd" Color="#F5F4F0" Offset="1"/>
-                                                            </LinearGradientBrush>
-                                                        </Border.Background>
-                                                        <Border.RenderTransform>
-                                                            <ScaleTransform x:Name="MediaProgressScale" ScaleX="0" ScaleY="1"/>
-                                                        </Border.RenderTransform>
+                                                <Grid x:Name="MediaProgressScrubber"
+                                                      Height="16"
+                                                      Background="Transparent"
+                                                      Cursor="Hand"
+                                                      ToolTip="Click or drag to play from any point"
+                                                      MouseEnter="MediaProgressScrubber_MouseEnter"
+                                                      MouseLeave="MediaProgressScrubber_MouseLeave"
+                                                      MouseLeftButtonDown="MediaProgressScrubber_MouseLeftButtonDown"
+                                                      MouseMove="MediaProgressScrubber_MouseMove"
+                                                      MouseLeftButtonUp="MediaProgressScrubber_MouseLeftButtonUp"
+                                                      LostMouseCapture="MediaProgressScrubber_LostMouseCapture"
+                                                      SizeChanged="MediaProgressScrubber_SizeChanged">
+                                                    <Border x:Name="MediaProgressTrack"
+                                                            Height="3"
+                                                            VerticalAlignment="Center"
+                                                            CornerRadius="1.5"
+                                                            Background="{DynamicResource BrushTrackBg}"
+                                                            ClipToBounds="True">
+                                                        <Border x:Name="MediaProgressFill" CornerRadius="1.5" RenderTransformOrigin="0,0.5">
+                                                            <Border.Background>
+                                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                                    <GradientStop x:Name="MediaProgressStart" Color="#FF4D29" Offset="0"/>
+                                                                    <GradientStop x:Name="MediaProgressEnd" Color="#F5F4F0" Offset="1"/>
+                                                                </LinearGradientBrush>
+                                                            </Border.Background>
+                                                            <Border.RenderTransform>
+                                                                <ScaleTransform x:Name="MediaProgressScale" ScaleX="0" ScaleY="1"/>
+                                                            </Border.RenderTransform>
+                                                        </Border>
                                                     </Border>
-                                                </Border>
-                                                <Grid Margin="0,3,0,0">
+                                                    <Ellipse x:Name="MediaScrubThumb"
+                                                             Width="10"
+                                                             Height="10"
+                                                             HorizontalAlignment="Left"
+                                                             VerticalAlignment="Center"
+                                                             IsHitTestVisible="False"
+                                                             Opacity="0"
+                                                             Fill="{DynamicResource BrushTextPrimary}"
+                                                             Stroke="{DynamicResource BrushAccent}"
+                                                             StrokeThickness="1.8">
+                                                        <Ellipse.RenderTransform>
+                                                            <TranslateTransform x:Name="MediaScrubThumbTranslate" X="0"/>
+                                                        </Ellipse.RenderTransform>
+                                                    </Ellipse>
+                                                </Grid>
+                                                <Grid Margin="0,1,0,0">
                                                     <TextBlock x:Name="MediaElapsedText" Text="0:00" FontSize="9" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Left"/>
                                                     <TextBlock x:Name="MediaDurationText" Text="--:--" FontSize="9" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Right"/>
                                                 </Grid>
