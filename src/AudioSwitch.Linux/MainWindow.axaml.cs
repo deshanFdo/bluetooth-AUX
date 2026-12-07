@@ -53,6 +53,11 @@ public partial class MainWindow : Window
     private LinuxAudioEndpoint? _builtInMic;
 
     private bool _isUpdatingUi;
+    private bool _isScrubbingMedia;
+    private bool _isHoveringMediaScrubber;
+    private double _scrubPreviewRatio;
+    private long _lastLengthMicros;
+    private long _seekHoldUntilTicks;
 
     public MainWindow()
     {
@@ -474,6 +479,8 @@ public partial class MainWindow : Window
     private void ApplyMediaSnapshot(LinuxMediaSnapshot snap)
     {
         string providerLabel = _settings.UseYouTubeMusicDefault ? "YouTube Music" : "Spotify";
+        _lastLengthMicros = snap.LengthMicros;
+
         if (!snap.HasSession)
         {
             MediaStatusText.Text = "Ready";
@@ -482,7 +489,7 @@ public partial class MainWindow : Window
             MediaPlayPauseBtn.Content = "▶";
             PillPlayBtn.Content = "▶";
             PillSubText.Text = $"Play {providerLabel}";
-            MediaProgress.Value = 0;
+            ApplyLinuxScrubberVisuals(0, 0, 0);
         }
         else
         {
@@ -492,15 +499,23 @@ public partial class MainWindow : Window
             MediaPlayPauseBtn.Content = snap.IsPlaying ? "⏸" : "▶";
             PillPlayBtn.Content = snap.IsPlaying ? "⏸" : "▶";
             PillSubText.Text = MediaTitleText.Text;
-            MediaProgress.Value = snap.LengthMicros > 0
-                ? Math.Clamp(snap.PositionMicros * 100.0 / snap.LengthMicros, 0, 100)
-                : 0;
+
+            if (!_isScrubbingMedia && Environment.TickCount64 >= _seekHoldUntilTicks)
+            {
+                double ratio = snap.LengthMicros > 0
+                    ? Math.Clamp((double)snap.PositionMicros / snap.LengthMicros, 0.0, 1.0)
+                    : 0.0;
+                ApplyLinuxScrubberVisuals(ratio, snap.PositionMicros, snap.LengthMicros);
+            }
         }
 
         bool isYt = snap.HasSession
             ? snap.SourceApp.Contains("YouTube", StringComparison.OrdinalIgnoreCase)
             : _settings.UseYouTubeMusicDefault;
-        MediaProgress.Foreground = SolidColorBrush.Parse(isYt ? "#EF4444" : "#22C55E");
+        var accent = SolidColorBrush.Parse(isYt ? "#EF4444" : "#22C55E");
+        MediaProgressFill.Background = accent;
+        MediaScrubThumb.Stroke = accent;
+        UpdateLinuxScrubberChrome(snap.HasSession && snap.LengthMicros > 0);
         UpdateMusicProviderButtons();
     }
 
@@ -559,8 +574,123 @@ public partial class MainWindow : Window
         StatusBanner.Text = msg;
     }
 
-    private void MediaPrevBtn_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => _mpris.Previous();
-    private void MediaNextBtn_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => _mpris.Next();
+    private void MediaPrevBtn_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        _seekHoldUntilTicks = 0;
+        _mpris.Previous();
+    }
+
+    private void MediaNextBtn_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        _seekHoldUntilTicks = 0;
+        _mpris.Next();
+    }
+
+    private void ApplyLinuxScrubberVisuals(double ratio, long positionMicros, long lengthMicros)
+    {
+        double clamped = Math.Clamp(ratio, 0.0, 1.0);
+        double trackWidth = MediaProgressScrubber.Bounds.Width;
+        if (trackWidth > 0)
+        {
+            MediaProgressFill.Width = clamped * trackWidth;
+            double maxTravel = Math.Max(0.0, trackWidth - MediaScrubThumb.Width);
+            MediaScrubThumb.Margin = new Thickness(clamped * maxTravel, 0, 0, 0);
+        }
+
+        MediaElapsedText.Text = FormatLinuxTime(positionMicros);
+        MediaDurationText.Text = lengthMicros > 0 ? FormatLinuxTime(lengthMicros) : "--:--";
+    }
+
+    private static string FormatLinuxTime(long micros)
+    {
+        if (micros <= 0) return "0:00";
+        var ts = TimeSpan.FromTicks(micros * 10L);
+        return ts.TotalHours >= 1.0
+            ? $"{(int)ts.TotalHours}:{ts.Minutes:D2}:{ts.Seconds:D2}"
+            : $"{(int)ts.TotalMinutes}:{ts.Seconds:D2}";
+    }
+
+    private void UpdateLinuxScrubberChrome(bool canScrub)
+    {
+        bool active = canScrub && (_isHoveringMediaScrubber || _isScrubbingMedia);
+        MediaProgressTrack.Height = active ? 5 : 4;
+        MediaScrubThumb.Opacity = active ? 1.0 : 0.0;
+    }
+
+    private void MediaProgressScrubber_PointerEntered(object? sender, PointerEventArgs e)
+    {
+        _isHoveringMediaScrubber = true;
+        UpdateLinuxScrubberChrome(_mpris.Current.HasSession && _lastLengthMicros > 0);
+    }
+
+    private void MediaProgressScrubber_PointerExited(object? sender, PointerEventArgs e)
+    {
+        _isHoveringMediaScrubber = false;
+        UpdateLinuxScrubberChrome(_mpris.Current.HasSession && _lastLengthMicros > 0);
+    }
+
+    private void MediaProgressScrubber_SizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        long pos = (long)Math.Round(_lastLengthMicros * _scrubPreviewRatio);
+        ApplyLinuxScrubberVisuals(_scrubPreviewRatio, pos, _lastLengthMicros);
+    }
+
+    private void MediaProgressScrubber_PointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(MediaProgressScrubber).Properties.IsLeftButtonPressed) return;
+        e.Handled = true;
+        if (!_mpris.Current.HasSession || _lastLengthMicros <= 0 || MediaProgressScrubber.Bounds.Width <= 0) return;
+
+        double ratio = Math.Clamp(e.GetPosition(MediaProgressScrubber).X / MediaProgressScrubber.Bounds.Width, 0.0, 1.0);
+        _isScrubbingMedia = true;
+        _scrubPreviewRatio = ratio;
+        e.Pointer.Capture(MediaProgressScrubber);
+        long previewMicros = (long)Math.Round(_lastLengthMicros * ratio);
+        UpdateLinuxScrubberChrome(true);
+        ApplyLinuxScrubberVisuals(ratio, previewMicros, _lastLengthMicros);
+    }
+
+    private void MediaProgressScrubber_PointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (!_isScrubbingMedia || _lastLengthMicros <= 0 || MediaProgressScrubber.Bounds.Width <= 0) return;
+        e.Handled = true;
+
+        double ratio = Math.Clamp(e.GetPosition(MediaProgressScrubber).X / MediaProgressScrubber.Bounds.Width, 0.0, 1.0);
+        _scrubPreviewRatio = ratio;
+        long previewMicros = (long)Math.Round(_lastLengthMicros * ratio);
+        ApplyLinuxScrubberVisuals(ratio, previewMicros, _lastLengthMicros);
+    }
+
+    private void MediaProgressScrubber_PointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (!_isScrubbingMedia) return;
+        e.Handled = true;
+        if (Equals(e.Pointer.Captured, MediaProgressScrubber))
+        {
+            e.Pointer.Capture(null);
+        }
+
+        _isScrubbingMedia = false;
+        UpdateLinuxScrubberChrome(_mpris.Current.HasSession && _lastLengthMicros > 0);
+        if (!_mpris.Current.HasSession || _lastLengthMicros <= 0 || MediaProgressScrubber.Bounds.Width <= 0) return;
+
+        double ratio = Math.Clamp(e.GetPosition(MediaProgressScrubber).X / MediaProgressScrubber.Bounds.Width, 0.0, 1.0);
+        _scrubPreviewRatio = ratio;
+        long targetMicros = (long)Math.Round(_lastLengthMicros * ratio);
+        _seekHoldUntilTicks = Environment.TickCount64 + 900;
+        ApplyLinuxScrubberVisuals(ratio, targetMicros, _lastLengthMicros);
+        MediaPlayPauseBtn.Content = "⏸";
+        PillPlayBtn.Content = "⏸";
+
+        _ = Task.Run(() => _mpris.SetPosition(targetMicros));
+    }
+
+    private void MediaProgressScrubber_PointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
+    {
+        if (!_isScrubbingMedia) return;
+        _isScrubbingMedia = false;
+        UpdateLinuxScrubberChrome(_mpris.Current.HasSession && _lastLengthMicros > 0);
+    }
 
     private void MusicHide_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
