@@ -662,6 +662,7 @@ internal sealed class BackgroundPeakSampler : IDisposable
     private volatile bool _active;
     private volatile bool _monitorLowPower;
     private volatile bool _hasRecentOutAudio;
+    private volatile float _rawOutPeak;
     private volatile float _outPeak;
     private volatile float _micPeak;
     private long _lastOutAudioTicks;
@@ -694,8 +695,21 @@ internal sealed class BackgroundPeakSampler : IDisposable
         {
             _wakeGate.Reset();
             _hasRecentOutAudio = false;
+            _rawOutPeak = 0f;
             _outPeak = 0f;
             _micPeak = 0f;
+        }
+    }
+
+    public void ApplyVolumeHint(string deviceId, float volumeScalar, bool isMuted)
+    {
+        if (!string.Equals(deviceId, Volatile.Read(ref _targetOutId), StringComparison.OrdinalIgnoreCase)) return;
+        float scaled = AudioLevelHelper.ScalePeakByVolume(_rawOutPeak, volumeScalar, isMuted);
+        _outPeak = scaled;
+        if ((isMuted || volumeScalar <= 0.001f) && _hasRecentOutAudio)
+        {
+            _hasRecentOutAudio = false;
+            OutputAudioActivityChanged?.Invoke();
         }
     }
 
@@ -734,6 +748,7 @@ internal sealed class BackgroundPeakSampler : IDisposable
                     out float volScalar,
                     out bool isMuted);
 
+                _rawOutPeak = rawPeak;
                 float peak = AudioLevelHelper.ScalePeakByVolume(rawPeak, volScalar, isMuted);
                 _outPeak = peak;
                 _micPeak = _active ? ReadPeakCached(enumerator, micId, ref cachedMicId, ref cachedMicMeter) : 0f;

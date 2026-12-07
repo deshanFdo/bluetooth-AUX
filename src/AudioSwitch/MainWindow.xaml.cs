@@ -1020,6 +1020,7 @@ public partial class MainWindow : Window
 
             if (affectedActiveOut)
             {
+                _peakSampler.ApplyVolumeHint(deviceId, volumePercent / 100f, isMuted);
                 if (isMuted || volumePercent == 0)
                 {
                     _smoothedOutLevel = 0.0;
@@ -1115,27 +1116,7 @@ public partial class MainWindow : Window
         double rawOut = _peakSampler.LatestOutPeak;
         _smoothedOutLevel = SmoothLevel(_smoothedOutLevel, rawOut);
 
-        if (_state == IslandState.ThinLine)
-        {
-            UpdateThinLineReactivePeak(_smoothedOutLevel);
-            return;
-        }
-
-        if (_state == IslandState.CompactPill)
-        {
-            double level = _smoothedOutLevel;
-            EqBar1.ScaleY = 0.22 + Math.Min(0.78, level * 1.15);
-            EqBar2.ScaleY = 0.28 + Math.Min(0.72, Math.Pow(level, 0.85) * 1.05);
-            EqBar3.ScaleY = 0.20 + Math.Min(0.80, level * 0.92);
-            return;
-        }
-
-        if (_activeAudioSubTab == AudioSubTab.Outputs)
-        {
-            AuxMeterScale.ScaleX = (_auxEndpoint is { IsActive: true, IsDefaultPlayback: true, IsMuted: false }) ? _smoothedOutLevel : 0.0;
-            BtMeterScale.ScaleX = (_selectedBtEndpoint is { IsActive: true, IsDefaultPlayback: true, IsMuted: false }) ? _smoothedOutLevel : 0.0;
-        }
-        else if (_activeAudioSubTab == AudioSubTab.Mics)
+        if (_state == IslandState.ExpandedDeck && _activeAudioSubTab == AudioSubTab.Mics)
         {
             var activeMic = GetActiveCaptureEndpoint();
             double targetMic = _peakSampler.LatestMicPeak;
@@ -1146,7 +1127,10 @@ public partial class MainWindow : Window
                 : activeMic.IsMuted
                     ? "Muted"
                     : $"{(int)Math.Round(_smoothedActiveMic * 100)}%";
+            return;
         }
+
+        RenderCurrentOutMeterVisuals();
     }
 
     private static double SmoothLevel(double current, double target)
