@@ -8,4 +8,5 @@ dist-linux/
 dist-release/
 packages-tools/
 TestResults/
+web/
 
