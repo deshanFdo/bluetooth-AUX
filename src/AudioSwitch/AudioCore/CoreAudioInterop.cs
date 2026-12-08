@@ -214,7 +214,8 @@ internal struct AudioVolumeNotificationData
 [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 internal interface IAudioEndpointVolumeCallback
 {
-    void OnNotify(IntPtr pNotifyData);
+    [PreserveSig]
+    int OnNotify(IntPtr pNotifyData);
 }
 
 [ComImport]
