@@ -11,6 +11,10 @@ internal sealed class LinuxSettings
 
     public static string ConfigDir => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+        "AuxHop");
+
+    public static string WaveDockConfigDir => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "WaveDock");
 
     public static string LegacyConfigDir => Path.Combine(
@@ -40,6 +44,21 @@ internal sealed class LinuxSettings
         {
             if (!File.Exists(EncryptedPath) || !File.Exists(KeyPath))
             {
+                string waveDockEnc = Path.Combine(WaveDockConfigDir, "settings.dat");
+                string waveDockKey = Path.Combine(WaveDockConfigDir, ".key");
+                if (File.Exists(waveDockEnc) && File.Exists(waveDockKey))
+                {
+                    byte[] legacyKey = Convert.FromBase64String(File.ReadAllText(waveDockKey, Encoding.UTF8).Trim());
+                    byte[] legacyBlob = File.ReadAllBytes(waveDockEnc);
+                    byte[]? legacyPlain = DecryptWithAad(legacyKey, legacyBlob, AssociatedData);
+                    if (legacyPlain != null)
+                    {
+                        var migrated = JsonSerializer.Deserialize<LinuxSettings>(legacyPlain, SafeJsonOptions) ?? new LinuxSettings();
+                        migrated.SyncDelayMs = Math.Clamp(migrated.SyncDelayMs, 0, 350);
+                        migrated.Save();
+                        return migrated;
+                    }
+                }
                 return new LinuxSettings();
             }
 

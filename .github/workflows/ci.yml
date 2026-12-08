@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
-      - name: Restore & Build WaveDock (Windows x64)
+      - name: Restore & Build AuxHop (Windows x64)
         run: dotnet build src/AudioSwitch/AudioSwitch.csproj -c Release --verbosity minimal
 
   linux-package:
@@ -29,4 +29,4 @@ jobs:
       - name: Build .deb & .tar.gz and verify metadata
         run: |
           python3 packaging/linux/build_packages.py
-          dpkg-deb -I dist-linux/wavedock_*_amd64.deb
+          dpkg-deb -I dist-linux/auxhop_*_amd64.deb

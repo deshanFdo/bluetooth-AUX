@@ -1,14 +1,14 @@
-# WaveDock — Dynamic Island Audio & Media Control for Windows & Linux
+# AuxHop — Dynamic Island Audio & Media Control for Windows & Linux
 
 [![CI](https://github.com/deshanFdo/bluetooth-AUX/actions/workflows/ci.yml/badge.svg)](https://github.com/deshanFdo/bluetooth-AUX/actions/workflows/ci.yml)
 
 > **Still unplugging your 3.5mm AUX cable just to hear an already-connected Bluetooth headset?**  
-> Don't. WaveDock docks an iOS-inspired Dynamic Island at the top edge of your screen so you can switch AUX, Bluetooth headsets, speakers, and microphones in a single click — without touching a cable.
+> Don't. AuxHop docks an iOS-inspired Dynamic Island at the top edge of your screen so you can switch AUX, Bluetooth headsets, speakers, and microphones in a single click — without touching a cable.
 
 - **Live Website & Download:** https://audio-switch.vercel.app
-- **Windows Download (`v1.5.5`, 74.5 MB, Self-Contained):** https://audio-switch.vercel.app/download
-- **Ubuntu / Debian `.deb` (`v1.5.5`, 36.3 MB, Self-Contained):** https://audio-switch.vercel.app/download-deb
-- **Linux Generic `.tar.gz` (`v1.5.5`, 36.3 MB):** https://audio-switch.vercel.app/download-linux
+- **Windows Download (`v1.6.0`, Self-Contained):** https://audio-switch.vercel.app/download
+- **Ubuntu / Debian `.deb` (`v1.6.0`, Self-Contained):** https://audio-switch.vercel.app/download-deb
+- **Linux Generic `.tar.gz` (`v1.6.0`):** https://audio-switch.vercel.app/download-linux
 - **Architecture Deep Dive:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ---
@@ -27,7 +27,7 @@
 - **Single-Player Media Switcher, Synced Lyrics & Hidden Tray**
   - Switch cleanly between **Spotify** and **YouTube Music** with strict single-player exclusivity (never plays both together), Chromium watch-history auto-resume, auto-launch on Play, Windows **Hidden Icons `^`** / Linux `MPRIS2`, and **inline synced lyrics** (`Lyrics` button via LRCLIB).
 - **One-Click Self-Updater & Zero-Leftover Uninstall**
-  - Checks GitHub Releases automatically (every 6h) or manually from **Customize (`⚙`) → Check**, verifies `SHA-256` before updating in-place, and uninstalls cleanly anytime via Windows **Installed Apps**, `sudo apt purge wavedock`, or `--uninstall`.
+  - Checks GitHub Releases automatically (every 6h) or manually from **Customize (`⚙`) → Check**, verifies `SHA-256` before updating in-place, and uninstalls cleanly anytime via Windows **Installed Apps**, `sudo apt purge auxhop`, or `--uninstall`.
 - **Connected-Only Bluetooth Battery Rings & System Stats**
   - Shows circular gauges strictly for actively connected Bluetooth headsets (`DEVPKEY_Device_IsConnected` + ContainerId matching on Windows; `org.bluez.Battery1` + UPower on Linux) alongside laptop battery, RAM, CPU, and clock.
 
@@ -49,7 +49,7 @@
 
 ```powershell
 dotnet publish src/AudioSwitch/AudioSwitch.csproj -c Release -r win-x64 -o dist
-.\dist\WaveDock-1.5.5.exe --diag
+.\dist\AuxHop-1.6.0.exe --diag
 ```
 
 ### Ubuntu / Debian Linux (`linux-x64`)
@@ -59,13 +59,13 @@ dotnet publish src/AudioSwitch.Linux/AudioSwitch.Linux.csproj -c Release -r linu
 python3 packaging/linux/build_packages.py
 
 # Install .deb or standalone tarball:
-sudo apt install ./dist-linux/wavedock_1.5.5_amd64.deb
+sudo apt install ./dist-linux/auxhop_1.6.0_amd64.deb
 ```
 
-### Artifact SHA-256 Checksums (`v1.5.5`)
+### Artifact SHA-256 Checksums (`v1.6.0`)
 
 ```text
-C7F733A84FD842DAE7BCB87D09388C5DF7BDE9BE4CA3A78C7798588DE7BECAD0  WaveDock-1.5.5.exe (Windows v1.5.5)
-CF665231280ACBC726B4BF2600818A93095394271343DF257032F0BEE43B9BFE  wavedock_1.5.5_amd64.deb (Linux v1.5.5)
-25BB5A9A811CC988B9EF1DB6450AAC252F92ABCE1AB634790B562DB30D0542DD  WaveDock-linux-x64.tar.gz (Linux v1.5.5)
+6BEEAD0BE719AD471233FDD59CA0CEEBB369909550909D25B9D2599B04C2BC02  AuxHop-1.6.0.exe (Windows v1.6.0)
+FDBA5C67413C7AE4B0D3FC1C19B90FB337A28B7899FF00A7934DF994B269DBE7  auxhop_1.6.0_amd64.deb (Linux v1.6.0)
+6B77FF19C23ED21F36D01C6E1F498A7084BFB939AE65E0F05B45E9B100C90745  AuxHop-linux-x64.tar.gz (Linux v1.6.0)
 ```

@@ -74,7 +74,7 @@ public partial class MainWindow
 
     private void SyncCustomizeUpdateCard()
     {
-        CustomizeUpdateTitle.Text = $"WaveDock v{UpdateService.CurrentVersion}";
+        CustomizeUpdateTitle.Text = $"AuxHop v{UpdateService.CurrentVersion}";
 
         if (!UpdateService.IsUpdateSupported)
         {

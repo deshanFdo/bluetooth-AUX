@@ -2,8 +2,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:AudioSwitch.Controls"
-        Title="WaveDock"
-        Icon="pack://application:,,,/WaveDock;component/Assets/AudioSwitch.ico"
+        Title="AuxHop"
+        Icon="pack://application:,,,/AuxHop;component/Assets/AudioSwitch.ico"
         Width="384"
         Height="560"
         WindowStyle="None"
@@ -381,7 +381,7 @@
                                 <Path Data="{StaticResource IconCollapse}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="10" Height="10" Stretch="Uniform"/>
                             </Button>
                             <Button Style="{StaticResource IconButtonStyle}"
-                                    ToolTip="Exit WaveDock"
+                                    ToolTip="Exit AuxHop"
                                     Click="CloseButton_Click">
                                 <Path Data="{StaticResource IconClose}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="9" Height="9" Stretch="Uniform"/>
                             </Button>
