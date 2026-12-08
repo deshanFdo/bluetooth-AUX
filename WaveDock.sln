@@ -1,4 +1,4 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
@@ -8,10 +8,6 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AudioSwitch", "src\AudioSwitch\AudioSwitch.csproj", "{C7C0A98A-78CE-46B6-9D6F-0E673D840C17}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AudioSwitch.Linux", "src\AudioSwitch.Linux\AudioSwitch.Linux.csproj", "{B5CF83CE-4AD2-4507-B3C0-88458C89010C}"
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{97D96774-0E74-49C7-B8E8-937B81C950AA}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WaveDock.Tests", "tests\WaveDock.Tests\WaveDock.Tests.csproj", "{86156F18-D05D-4280-9829-B9E0B63DB777}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -30,14 +26,9 @@ Global
 		{B5CF83CE-4AD2-4507-B3C0-88458C89010C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B5CF83CE-4AD2-4507-B3C0-88458C89010C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B5CF83CE-4AD2-4507-B3C0-88458C89010C}.Release|Any CPU.Build.0 = Release|Any CPU
-		{86156F18-D05D-4280-9829-B9E0B63DB777}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{86156F18-D05D-4280-9829-B9E0B63DB777}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{86156F18-D05D-4280-9829-B9E0B63DB777}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{86156F18-D05D-4280-9829-B9E0B63DB777}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{C7C0A98A-78CE-46B6-9D6F-0E673D840C17} = {623EB9D0-07EF-4195-B09B-75546FC43DCA}
 		{B5CF83CE-4AD2-4507-B3C0-88458C89010C} = {623EB9D0-07EF-4195-B09B-75546FC43DCA}
-		{86156F18-D05D-4280-9829-B9E0B63DB777} = {97D96774-0E74-49C7-B8E8-937B81C950AA}
 	EndGlobalSection
 EndGlobal

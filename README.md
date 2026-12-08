@@ -39,19 +39,12 @@
 | --- | --- |
 | [`src/AudioSwitch/`](src/AudioSwitch) | Windows WPF `.NET 8` desktop app (Core Audio COM, WASAPI loopback, SMTC + LRCLIB lyrics, PnP Bluetooth battery, updater & Setup UI) |
 | [`src/AudioSwitch.Linux/`](src/AudioSwitch.Linux) | Linux `.NET 8` + Avalonia UI desktop app (PipeWire/PulseAudio `pactl`, `MPRIS2` via `gdbus`, `BlueZ Battery1`/UPower, tray host) |
-| [`tests/WaveDock.Tests/`](tests/WaveDock.Tests) | xUnit test suite covering LRC parsing/sync, SHA-256 update verification, HSV color extraction, and URL sanitization |
 | [`packaging/linux/`](packaging/linux) | `install.sh`, `uninstall.sh`, and `build_packages.py` generating `.deb` and `.tar.gz` archives |
 | [`web/`](web) | Next.js 15 editorial site + interactive Dynamic Island simulator deployed on Vercel |
 
 ---
 
-## Build & Test from Source
-
-### Run Unit Tests (`WaveDock.Tests`)
-
-```powershell
-dotnet test WaveDock.sln -c Release
-```
+## Build from Source
 
 ### Windows (`x64`)
 

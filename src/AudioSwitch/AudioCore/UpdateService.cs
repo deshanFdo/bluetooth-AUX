@@ -40,8 +40,8 @@ internal sealed class UpdateService : IDisposable
         _http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
     }
 
-    /// <summary>Allow update checks &amp; downloads for both installed and standalone non-Store builds.</summary>
-    public static bool IsUpdateSupported => !InstallerService.IsPackagedMsix();
+    /// <summary>Allow update checks &amp; downloads for installed and standalone builds.</summary>
+    public static bool IsUpdateSupported => true;
 
     public static Version CurrentVersion =>
         Version.TryParse(InstallerService.AppVersion, out var v) ? v : new Version(0, 0, 0);

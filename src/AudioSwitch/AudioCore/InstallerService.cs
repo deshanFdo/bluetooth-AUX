@@ -59,29 +59,10 @@ internal static class InstallerService
     private static string LegacyDesktopShortcutPath =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Audio Switch.lnk");
 
-    public static bool IsAlreadyInstalled() => IsPackagedMsix() || File.Exists(DefaultExePath);
-
-    public static bool IsPackagedMsix()
-    {
-        try
-        {
-            uint len = 0;
-            int rc = GetCurrentPackageFullName(ref len, null);
-            return rc == 122 || rc == 0; // ERROR_INSUFFICIENT_BUFFER (122) or ERROR_SUCCESS (0)
-        }
-        catch
-        {
-            return false;
-        }
-    }
+    public static bool IsAlreadyInstalled() => File.Exists(DefaultExePath);
 
     public static bool IsLaunchedAsSetup(string[] args)
     {
-        if (IsPackagedMsix())
-        {
-            return false;
-        }
-
         if (args.Any(a => a.Equals("--install", StringComparison.OrdinalIgnoreCase)
                        || a.Equals("--setup", StringComparison.OrdinalIgnoreCase)))
         {
@@ -397,7 +378,6 @@ internal static class InstallerService
 
     public static bool VerifyInstalledBinaryIntegrity()
     {
-        if (IsPackagedMsix()) return true;
         if (!IsRunningFromInstallDir()) return true;
         if (!File.Exists(InstallSealPath)) return true;
 
@@ -920,9 +900,4 @@ internal static class InstallerService
         void Resolve(IntPtr hwnd, int fFlags);
         void SetPath([MarshalAs(UnmanagedType.LPWStr)] string pszFile);
     }
-
-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
-    private static extern int GetCurrentPackageFullName(
-        ref uint packageFullNameLength,
-        StringBuilder? packageFullName);
 }

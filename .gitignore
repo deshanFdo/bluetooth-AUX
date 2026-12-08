@@ -5,10 +5,7 @@ obj/
 *.pdb
 dist/
 dist-linux/
-dist-msstore/
 dist-release/
-dist-test/
-msix-staging/
 packages-tools/
 TestResults/
 
