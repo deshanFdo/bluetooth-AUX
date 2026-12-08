@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { track } from "@vercel/analytics";
 import { ArrowDownToLine, Check, Loader2 } from "lucide-react";
 
 export default function DownloadButton({
@@ -17,6 +18,7 @@ export default function DownloadButton({
   const [state, setState] = useState<"idle" | "starting" | "started">("idle");
 
   const handleClick = () => {
+    track("download_click", { asset: filename });
     setState("starting");
     setTimeout(() => setState("started"), 700);
     setTimeout(() => setState("idle"), 4000);

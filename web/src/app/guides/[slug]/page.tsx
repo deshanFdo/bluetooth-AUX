@@ -4,11 +4,9 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowDownToLine, CheckCircle2, Github, Terminal } from "lucide-react";
 import {
-  DEB_DOWNLOAD_URL,
   GUIDES,
   REPO_URL,
   SITE_URL,
-  WIN_DOWNLOAD_URL,
   getGuideBySlug,
 } from "@/lib/guides";
 
@@ -163,7 +161,7 @@ export default async function GuideDetailPage({
           </div>
           <div className="mt-4 flex flex-wrap gap-3">
             <a
-              href={WIN_DOWNLOAD_URL}
+              href="/download"
               download="WaveDock-1.5.5.exe"
               className="inline-flex items-center gap-2 rounded-[4px] bg-[#141416] px-4 py-2.5 text-xs font-semibold text-[#f3f2ee] transition hover:bg-[#27272a]"
             >
@@ -171,7 +169,7 @@ export default async function GuideDetailPage({
               Download for Windows (74.5 MB)
             </a>
             <a
-              href={DEB_DOWNLOAD_URL}
+              href="/download-deb"
               download="wavedock_1.5.5_amd64.deb"
               className="inline-flex items-center gap-2 rounded-[4px] border border-[#141416] bg-[#f3f2ee] px-4 py-2.5 text-xs font-medium text-[#141416] transition hover:bg-white"
             >

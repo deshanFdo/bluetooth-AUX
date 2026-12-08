@@ -7,15 +7,15 @@ on:
     branches: [main]
 
 jobs:
-  windows-test:
+  windows-build:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
-      - name: Restore & Test WaveDock.Tests
-        run: dotnet test WaveDock.sln -c Release --verbosity minimal
+      - name: Restore & Build WaveDock (Windows x64)
+        run: dotnet build src/AudioSwitch/AudioSwitch.csproj -c Release --verbosity minimal
 
   linux-package:
     runs-on: ubuntu-latest

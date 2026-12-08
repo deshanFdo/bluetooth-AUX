@@ -12,12 +12,9 @@ import DynamicIslandDemo from "@/components/DynamicIslandDemo";
 import CopyShaButton from "@/components/CopyShaButton";
 import DownloadButton from "@/components/DownloadButton";
 
-const INSTALLER_URL =
-  "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.5.5/WaveDock-1.5.5.exe";
-const DEB_URL =
-  "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.5.5/wavedock_1.5.5_amd64.deb";
-const TAR_LINUX_URL =
-  "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.5.5/WaveDock-linux-x64.tar.gz";
+const INSTALLER_URL = "/download";
+const DEB_URL = "/download-deb";
+const TAR_LINUX_URL = "/download-linux";
 const GITHUB_URL = "https://github.com/deshanFdo/bluetooth-AUX";
 const SHA256_SETUP =
   "C7F733A84FD842DAE7BCB87D09388C5DF7BDE9BE4CA3A78C7798588DE7BECAD0";
@@ -67,7 +64,7 @@ const JSON_LD = {
       license: GITHUB_URL,
       screenshot: "https://audio-switch.vercel.app/opengraph-image",
       releaseNotes: "https://github.com/deshanFdo/bluetooth-AUX/releases/tag/v1.5.5",
-      downloadUrl: INSTALLER_URL,
+      downloadUrl: "https://audio-switch.vercel.app/download",
       url: "https://audio-switch.vercel.app",
       sameAs: [GITHUB_URL],
       description:

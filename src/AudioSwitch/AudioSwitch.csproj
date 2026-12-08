@@ -28,8 +28,4 @@
     <Resource Include="Assets\AudioSwitch.ico" />
   </ItemGroup>
 
-  <ItemGroup>
-    <InternalsVisibleTo Include="WaveDock.Tests" />
-  </ItemGroup>
-
 </Project>

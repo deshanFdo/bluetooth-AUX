@@ -65,8 +65,7 @@ public partial class App : System.Windows.Application
 
         string? cleanupOldPath = InstallerService.TryExtractCleanupOldPath(e.Args);
 
-        if (e.Args.Contains("--apply-update", StringComparer.OrdinalIgnoreCase)
-            && !InstallerService.IsPackagedMsix())
+        if (e.Args.Contains("--apply-update", StringComparer.OrdinalIgnoreCase))
         {
             try
             {
@@ -150,8 +149,7 @@ public partial class App : System.Windows.Application
         }
 
         // If user launched a downloaded newer WaveDock-*.exe while an older installed copy exists, auto-upgrade it.
-        if (!InstallerService.IsPackagedMsix()
-            && !InstallerService.IsRunningFromInstallDir()
+        if (!InstallerService.IsRunningFromInstallDir()
             && !InstallerService.IsDevOrBuildPath(Environment.ProcessPath)
             && InstallerService.IsAlreadyInstalled())
         {

@@ -39,17 +39,6 @@ export default function ContactPage() {
               github.com/deshanFdo/bluetooth-AUX/issues
             </a>
           </div>
-          <div className="border-b border-[#d5d2ca] p-5">
-            <p className="font-mono text-[10.5px] uppercase tracking-wider text-[#66645e]">
-              Maintainer Email
-            </p>
-            <a
-              href="https://github.com/deshanFdo/bluetooth-AUX/issues"
-              className="mt-1 inline-block font-medium text-[#141416] underline decoration-[#9e9b93] underline-offset-4 hover:decoration-[#ff4d29]"
-            >
-              github.com/deshanFdo/bluetooth-AUX/issues
-            </a>
-          </div>
           <div className="p-5">
             <p className="font-mono text-[10.5px] uppercase tracking-wider text-[#66645e]">
               Diagnostic Output Commands

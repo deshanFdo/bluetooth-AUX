@@ -52,7 +52,7 @@ function markdownForPath(pathname: string): string {
     return `# Privacy — WaveDock\n\nWaveDock runs 100% locally offline with zero analytics or telemetry. Settings stay locally on your device and are removed cleanly on uninstall.\n\n- Homepage: https://audio-switch.vercel.app\n- Source audit: https://github.com/deshanFdo/bluetooth-AUX\n`;
   }
   if (pathname === "/contact") {
-    return `# Contact & Support — WaveDock\n\n- GitHub Issues & Source: https://github.com/deshanFdo/bluetooth-AUX/issues\n- Maintainer: Deshan Fernando\n- Email: github.com/deshanFdo/bluetooth-AUX/issues\n- Diagnostics: WaveDock.exe --diag (Windows) / WaveDock --diag (Linux)\n`;
+    return `# Contact & Support — WaveDock\n\n- GitHub Issues & Source: https://github.com/deshanFdo/bluetooth-AUX/issues\n- Maintainer: Deshan Fernando\n- Diagnostics: WaveDock.exe --diag (Windows) / WaveDock --diag (Linux)\n`;
   }
   return HOME_MARKDOWN;
 }
@@ -63,6 +63,9 @@ function sanitizePathForText(pathname: string): string {
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  if (pathname.startsWith("/api/")) {
+    return NextResponse.next();
+  }
   const accept = (req.headers.get("accept") || "").toLowerCase();
 
   const mdIdx = accept.indexOf("text/markdown");
@@ -103,5 +106,5 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!_next/static|_next/image|api/|favicon.ico).*)"],
 };

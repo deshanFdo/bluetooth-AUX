@@ -46,27 +46,5 @@
         }
       ]
     }
-  ],
-  "redirects": [
-    {
-      "source": "/download",
-      "destination": "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.5.5/WaveDock-1.5.5.exe",
-      "permanent": false
-    },
-    {
-      "source": "/portable",
-      "destination": "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.5.5/WaveDock-1.5.5.exe",
-      "permanent": false
-    },
-    {
-      "source": "/download-deb",
-      "destination": "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.5.5/wavedock_1.5.5_amd64.deb",
-      "permanent": false
-    },
-    {
-      "source": "/download-linux",
-      "destination": "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.5.5/WaveDock-linux-x64.tar.gz",
-      "permanent": false
-    }
   ]
 }
