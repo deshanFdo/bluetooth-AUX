@@ -296,6 +296,10 @@ public sealed class UiIntegrityTests
             Assert.Equal("MUTED · 0%", AudioSwitch.MainWindow.FormatVolumeHudBadge(80, isMuted: true));
             Assert.Equal("VOL 0%", AudioSwitch.MainWindow.FormatVolumeHudBadge(-5, isMuted: false));
 
+            var sliderStyle = Assert.IsType<Style>(System.Windows.Application.Current.Resources["FancySliderStyle"]);
+            Assert.Contains(sliderStyle.Setters.OfType<Setter>(), s =>
+                s.Property == FrameworkElement.HeightProperty && s.Value is double h && Math.Abs(h - 18.0) < 0.01);
+
             main.Close();
         });
     }

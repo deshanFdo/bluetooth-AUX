@@ -262,6 +262,15 @@ public partial class MainWindow : Window
         _pillVolumeHudTimer.Interval = TimeSpan.FromMilliseconds(1450);
         _pillVolumeHudTimer.Tick += (_, _) => ClearPillVolumeHud(collapseIfPeek: true);
 
+        foreach (var slider in new[]
+        {
+            AuxVolumeSlider, BtVolumeSlider, SpeakersVolumeSlider,
+            AuxMicSlider, BtMicSlider, BuiltInMicSlider, SyncDelaySlider
+        })
+        {
+            AttachContinuousDragSlider(slider);
+        }
+
         _musicApp = new MusicAppControllerService(
             Dispatcher,
             () => HandlePlayPauseOrLaunchAsync(),
@@ -2607,27 +2616,76 @@ public partial class MainWindow : Window
         return false;
     }
 
+    private static void AttachContinuousDragSlider(Slider slider)
+    {
+        bool dragging = false;
+
+        void SetFromPointer(System.Windows.Input.MouseEventArgs args)
+        {
+            double w = slider.ActualWidth;
+            if (w <= 0) return;
+            double x = Math.Clamp(args.GetPosition(slider).X, 0.0, w);
+            double ratio = x / w;
+            slider.Value = slider.Minimum + (slider.Maximum - slider.Minimum) * ratio;
+        }
+
+        slider.PreviewMouseLeftButtonDown += (_, e) =>
+        {
+            e.Handled = true;
+            dragging = true;
+            slider.CaptureMouse();
+            SetFromPointer(e);
+        };
+        slider.PreviewMouseMove += (_, e) =>
+        {
+            if (!dragging || e.LeftButton != MouseButtonState.Pressed) return;
+            e.Handled = true;
+            SetFromPointer(e);
+        };
+        slider.PreviewMouseLeftButtonUp += (_, e) =>
+        {
+            if (!dragging) return;
+            dragging = false;
+            if (slider.IsMouseCaptured) slider.ReleaseMouseCapture();
+            e.Handled = true;
+            SetFromPointer(e);
+        };
+        slider.LostMouseCapture += (_, _) => dragging = false;
+    }
+
     // --- Volume / Gain Sliders & Mutes ---
+    private void ApplyLocalSliderOutputVolume(AudioEndpointInfo? endpoint, int pct, TextBlock label)
+    {
+        label.Text = $"{pct}%";
+        if (endpoint is not { IsActive: true }) return;
+        endpoint.VolumePercent = pct;
+        _router.SetVolume(endpoint.Id, pct);
+        if (endpoint.IsDefaultPlayback || _mirror.IsRunning)
+        {
+            _peakSampler.ApplyVolumeHint(endpoint.Id, pct / 100f, endpoint.IsMuted);
+            if (pct == 0) _smoothedOutLevel = 0.0;
+            else _smoothedOutLevel = Math.Min(_smoothedOutLevel, _peakSampler.LatestOutPeak);
+            RenderCurrentOutMeterVisuals();
+        }
+    }
+
     private void AuxVolumeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (_isUpdatingUi || _auxEndpoint is not { IsActive: true }) return;
-        int pct = (int)Math.Round(e.NewValue);
-        AuxVolumeLabel.Text = $"{pct}%";
-        _router.SetVolume(_auxEndpoint.Id, pct);
+        ApplyLocalSliderOutputVolume(_auxEndpoint, (int)Math.Round(e.NewValue), AuxVolumeLabel);
     }
 
     private void BtVolumeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (_isUpdatingUi || _selectedBtEndpoint is not { IsActive: true }) return;
-        int pct = (int)Math.Round(e.NewValue);
-        BtVolumeLabel.Text = $"{pct}%";
-        _router.SetVolume(_selectedBtEndpoint.Id, pct);
+        ApplyLocalSliderOutputVolume(_selectedBtEndpoint, (int)Math.Round(e.NewValue), BtVolumeLabel);
     }
 
     private void AuxMicSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (_isUpdatingUi || _auxMicEndpoint is not { IsActive: true }) return;
         int pct = (int)Math.Round(e.NewValue);
+        _auxMicEndpoint.VolumePercent = pct;
         AuxMicVolLabel.Text = $"{pct}%";
         _router.SetVolume(_auxMicEndpoint.Id, pct);
     }
@@ -2636,6 +2694,7 @@ public partial class MainWindow : Window
     {
         if (_isUpdatingUi || _selectedBtMicEndpoint is not { IsActive: true }) return;
         int pct = (int)Math.Round(e.NewValue);
+        _selectedBtMicEndpoint.VolumePercent = pct;
         BtMicVolLabel.Text = $"{pct}%";
         _router.SetVolume(_selectedBtMicEndpoint.Id, pct);
     }
@@ -2644,6 +2703,7 @@ public partial class MainWindow : Window
     {
         if (_isUpdatingUi || _builtInMicEndpoint is not { IsActive: true }) return;
         int pct = (int)Math.Round(e.NewValue);
+        _builtInMicEndpoint.VolumePercent = pct;
         BuiltInMicVolLabel.Text = $"{pct}%";
         _router.SetVolume(_builtInMicEndpoint.Id, pct);
     }
@@ -2661,9 +2721,7 @@ public partial class MainWindow : Window
     private void SpeakersVolumeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (_isUpdatingUi || _speakersEndpoint is not { IsActive: true }) return;
-        int pct = (int)Math.Round(e.NewValue);
-        SpeakersVolumeLabel.Text = $"{pct}%";
-        _router.SetVolume(_speakersEndpoint.Id, pct);
+        ApplyLocalSliderOutputVolume(_speakersEndpoint, (int)Math.Round(e.NewValue), SpeakersVolumeLabel);
     }
 
     private void ToggleEndpointMute(AudioEndpointInfo? endpoint, ToggleButton toggle, string label)

@@ -13,18 +13,18 @@ import CopyShaButton from "@/components/CopyShaButton";
 import DownloadButton from "@/components/DownloadButton";
 
 const INSTALLER_URL =
-  "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.5.4/WaveDock-1.5.4.exe";
+  "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.5.5/WaveDock-1.5.5.exe";
 const DEB_URL =
-  "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.5.4/wavedock_1.5.4_amd64.deb";
+  "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.5.5/wavedock_1.5.5_amd64.deb";
 const TAR_LINUX_URL =
-  "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.5.4/WaveDock-linux-x64.tar.gz";
+  "https://github.com/deshanFdo/bluetooth-AUX/releases/download/v1.5.5/WaveDock-linux-x64.tar.gz";
 const GITHUB_URL = "https://github.com/deshanFdo/bluetooth-AUX";
 const SHA256_SETUP =
-  "D2001DB7AD725262352DADE3356A0BF175546E663850415B78D37225568204C5";
+  "C7F733A84FD842DAE7BCB87D09388C5DF7BDE9BE4CA3A78C7798588DE7BECAD0";
 const SHA256_DEB =
-  "C9D669AB1B5F36DA0C631AE4484DD9AD064F85DD0C82CB057A8C40A4D24DEF40";
+  "CF665231280ACBC726B4BF2600818A93095394271343DF257032F0BEE43B9BFE";
 const SHA256_TAR_LINUX =
-  "5825360CEB32DF87E4C3807E3FA58591EA29C7D268A760EF0F96E80F6293E5C1";
+  "25BB5A9A811CC988B9EF1DB6450AAC252F92ABCE1AB634790B562DB30D0542DD";
 
 const FAQS = [
   {
@@ -45,7 +45,7 @@ const FAQS = [
   },
   {
     q: "How does Ubuntu / Debian Linux support work, and what desktop sessions are supported?",
-    a: "WaveDock Linux v1.5.4 uses Avalonia (.NET 8 self-contained linux-x64), PipeWire/PulseAudio (pactl + module-loopback), MPRIS2 over D-Bus (gdbus), and BlueZ org.bluez.Battery1 / UPower. X11 docks cleanly at the top edge; GNOME Wayland shows the top-center capsule and full tray icon.",
+    a: "WaveDock Linux v1.5.5 uses Avalonia (.NET 8 self-contained linux-x64), PipeWire/PulseAudio (pactl + module-loopback), MPRIS2 over D-Bus (gdbus), and BlueZ org.bluez.Battery1 / UPower. X11 docks cleanly at the top edge; GNOME Wayland shows the top-center capsule and full tray icon.",
   },
   {
     q: "How do I play the same audio on Bluetooth headphones and wired AUX together without echo?",
@@ -61,12 +61,12 @@ const JSON_LD = {
       name: "WaveDock",
       applicationCategory: "UtilitiesApplication",
       operatingSystem: "Windows 10, Windows 11, Ubuntu / Debian Linux (x64)",
-      softwareVersion: "1.5.4",
+      softwareVersion: "1.5.5",
       fileSize: "36.3MB (Linux) / 74.5MB (Windows)",
       isAccessibleForFree: true,
       license: GITHUB_URL,
       screenshot: "https://audio-switch.vercel.app/opengraph-image",
-      releaseNotes: "https://github.com/deshanFdo/bluetooth-AUX/releases/tag/v1.5.4",
+      releaseNotes: "https://github.com/deshanFdo/bluetooth-AUX/releases/tag/v1.5.5",
       downloadUrl: INSTALLER_URL,
       url: "https://audio-switch.vercel.app",
       sameAs: [GITHUB_URL],
@@ -101,7 +101,7 @@ const JSON_LD = {
           "@type": "HowToStep",
           position: 1,
           name: "Download WaveDock",
-          text: "Run WaveDock-1.5.4.exe on Windows 10/11 or install wavedock_1.5.4_amd64.deb on Ubuntu/Debian.",
+          text: "Run WaveDock-1.5.5.exe on Windows 10/11 or install wavedock_1.5.5_amd64.deb on Ubuntu/Debian.",
         },
         {
           "@type": "HowToStep",
@@ -150,7 +150,7 @@ export default function HomePage() {
               WAVEDOCK
             </span>
             <span className="border border-[#c7c3b9] bg-[#f3f2ee] px-1.5 py-0.5 font-mono text-[10px] text-[#595650]">
-              v1.5.4
+              v1.5.5
             </span>
           </div>
 
@@ -175,7 +175,7 @@ export default function HomePage() {
             </a>
             <a
               href={INSTALLER_URL}
-              download="WaveDock-1.5.4.exe"
+              download="WaveDock-1.5.5.exe"
               className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#141416] px-3 py-1.5 font-mono text-[11px] font-semibold text-[#f3f2ee] transition hover:bg-[#27272a]"
             >
               <ArrowDownToLine className="h-3 w-3 text-[#ff4d29]" />
@@ -205,14 +205,14 @@ export default function HomePage() {
           <div className="mt-7 flex flex-col items-stretch gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
             <DownloadButton
               href={INSTALLER_URL}
-              filename="WaveDock-1.5.4.exe"
+              filename="WaveDock-1.5.5.exe"
               label="Download for Windows"
               sizeBadge="74.5 MB"
             />
 
             <a
               href={DEB_URL}
-              download="wavedock_1.5.4_amd64.deb"
+              download="wavedock_1.5.5_amd64.deb"
               className="inline-flex items-center justify-center gap-2 rounded-[5px] border border-[#141416] bg-[#eae8e2] px-4 py-3 text-sm font-semibold text-[#141416] transition hover:bg-[#e1dfd7]"
             >
               <Terminal className="h-4 w-4 text-[#ff4d29]" />
@@ -432,10 +432,10 @@ export default function HomePage() {
                     Download{" "}
                     <a
                       href={INSTALLER_URL}
-                      download="WaveDock-1.5.4.exe"
+                      download="WaveDock-1.5.5.exe"
                       className="font-semibold text-[#141416] underline decoration-[#9e9b93] underline-offset-4 hover:decoration-[#ff4d29]"
                     >
-                      WaveDock-1.5.4.exe
+                      WaveDock-1.5.5.exe
                     </a>
                     , choose <strong className="font-semibold text-[#141416]">More info → Run anyway</strong>{" "}
                     if SmartScreen prompts, and click Install.
@@ -450,15 +450,15 @@ export default function HomePage() {
                     Download{" "}
                     <a
                       href={DEB_URL}
-                      download="wavedock_1.5.4_amd64.deb"
+                      download="wavedock_1.5.5_amd64.deb"
                       className="font-semibold text-[#141416] underline decoration-[#9e9b93] underline-offset-4 hover:decoration-[#ff4d29]"
                     >
-                      wavedock_1.5.4_amd64.deb
+                      wavedock_1.5.5_amd64.deb
                     </a>{" "}
                     and run:
                   </p>
                   <pre className="mt-2 overflow-x-auto border border-[#c8c4ba] bg-[#f3f2ee] px-3 py-2 font-mono text-xs text-[#141416]">
-                    sudo apt install ./wavedock_1.5.4_amd64.deb
+                    sudo apt install ./wavedock_1.5.5_amd64.deb
                   </pre>
                 </li>
 
@@ -496,9 +496,9 @@ export default function HomePage() {
 
             <div className="min-w-0 space-y-3 p-6">
               {[
-                { label: "SHA-256 · WINDOWS v1.5.4 EXE", value: SHA256_SETUP },
-                { label: "SHA-256 · UBUNTU / DEBIAN v1.5.4 .DEB", value: SHA256_DEB },
-                { label: "SHA-256 · LINUX v1.5.4 .TAR.GZ", value: SHA256_TAR_LINUX },
+                { label: "SHA-256 · WINDOWS v1.5.5 EXE", value: SHA256_SETUP },
+                { label: "SHA-256 · UBUNTU / DEBIAN v1.5.5 .DEB", value: SHA256_DEB },
+                { label: "SHA-256 · LINUX v1.5.5 .TAR.GZ", value: SHA256_TAR_LINUX },
               ].map((sha) => (
                 <div key={sha.label} className="border border-[#c8c4ba] bg-[#f3f2ee] p-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -533,7 +533,7 @@ export default function HomePage() {
 
       <footer className="border-t border-[#d5d2ca] bg-[#eae8e2] py-6 font-mono text-[11px] text-[#595650]">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6">
-          <span>WAVEDOCK v1.5.4 · WINDOWS &amp; LINUX · DESHAN FERNANDO</span>
+          <span>WAVEDOCK v1.5.5 · WINDOWS &amp; LINUX · DESHAN FERNANDO</span>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 uppercase">
             <Link href="/guides" className="hover:text-[#141416]">
               Guides

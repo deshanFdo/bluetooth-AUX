@@ -55,7 +55,7 @@ export default function ContactPage() {
               Diagnostic Output Commands
             </p>
             <p className="mt-1.5 font-mono text-xs text-[#141416]">
-              Windows: WaveDock-1.5.4.exe --diag · Linux: WaveDock --diag
+              Windows: WaveDock-1.5.5.exe --diag · Linux: WaveDock --diag
             </p>
             <p className="mt-1.5 text-xs text-[#595650]">
               Include output from <code className="font-mono text-[#141416]">--diag</code> when reporting

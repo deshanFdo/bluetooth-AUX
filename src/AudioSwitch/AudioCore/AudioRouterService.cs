@@ -56,22 +56,28 @@ internal sealed class AudioRouterService : IMMNotificationClient, IDisposable
             _owner = owner;
             _deviceId = deviceId;
             _endpointVolume = endpointVolume;
-            _endpointVolume.RegisterControlChangeNotify(this);
+            int hr = _endpointVolume.RegisterControlChangeNotify(this);
+            if (hr != 0)
+            {
+                try { Marshal.ReleaseComObject(_endpointVolume); } catch { }
+                throw Marshal.GetExceptionForHR(hr) ?? new COMException("RegisterControlChangeNotify failed", hr);
+            }
         }
 
-        public void OnNotify(IntPtr pNotifyData)
+        public int OnNotify(IntPtr pNotifyData)
         {
-            if (_disposed || pNotifyData == IntPtr.Zero) return;
+            if (_disposed || pNotifyData == IntPtr.Zero) return 0;
             try
             {
                 var data = Marshal.PtrToStructure<AudioVolumeNotificationData>(pNotifyData);
-                if (data.guidEventContext == EventContextGuid) return;
+                if (data.guidEventContext == EventContextGuid) return 0;
                 _owner.NotifyEndpointVolumeChanged(_deviceId, data.fMasterVolume, data.bMuted);
             }
             catch
             {
                 // Ignore malformed or teardown COM notification payloads
             }
+            return 0;
         }
 
         public void Dispose()
@@ -85,13 +91,51 @@ internal sealed class AudioRouterService : IMMNotificationClient, IDisposable
 
     private readonly IMMDeviceEnumerator _enumerator;
     private readonly PolicyConfigClient _policyConfig = new();
-    private readonly Dictionary<string, EndpointVolumeListener> _volumeListeners = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, (EndpointVolumeListener Listener, EDataFlow Flow)> _volumeListeners = new(StringComparer.OrdinalIgnoreCase);
     private readonly object _volumeListenerLock = new();
     private readonly object _lock = new();
     private bool _disposed;
 
     public event Action? AudioStateChanged;
     public event Action<string, int, bool>? EndpointVolumeChanged;
+
+    internal int RegisteredRenderListenerCount
+    {
+        get
+        {
+            lock (_volumeListenerLock)
+            {
+                return _volumeListeners.Values.Count(v => v.Flow == EDataFlow.Render);
+            }
+        }
+    }
+
+    internal int RegisteredCaptureListenerCount
+    {
+        get
+        {
+            lock (_volumeListenerLock)
+            {
+                return _volumeListeners.Values.Count(v => v.Flow == EDataFlow.Capture);
+            }
+        }
+    }
+
+    internal static List<string> FindStaleListenerIds(
+        IReadOnlyDictionary<string, EDataFlow> existing,
+        EDataFlow scopeFlow,
+        IReadOnlySet<string> desiredIdsForScope)
+    {
+        var stale = new List<string>();
+        foreach (var kv in existing)
+        {
+            if (kv.Value == scopeFlow && !desiredIdsForScope.Contains(kv.Key))
+            {
+                stale.Add(kv.Key);
+            }
+        }
+        return stale;
+    }
 
     public AudioRouterService()
     {
@@ -150,11 +194,11 @@ internal sealed class AudioRouterService : IMMNotificationClient, IDisposable
             Marshal.ReleaseComObject(collection);
         }
 
-        SyncVolumeListeners(list.Where(e => e.IsActive).Select(e => e.Id));
+        SyncVolumeListeners(list.Where(e => e.IsActive).Select(e => e.Id), dataFlow);
         return list;
     }
 
-    private void SyncVolumeListeners(IEnumerable<string> activeDeviceIds)
+    private void SyncVolumeListeners(IEnumerable<string> activeDeviceIds, EDataFlow dataFlow)
     {
         lock (_lock)
         {
@@ -164,12 +208,12 @@ internal sealed class AudioRouterService : IMMNotificationClient, IDisposable
         var desired = new HashSet<string>(activeDeviceIds, StringComparer.OrdinalIgnoreCase);
         lock (_volumeListenerLock)
         {
-            var staleIds = _volumeListeners.Keys.Where(id => !desired.Contains(id)).ToList();
-            foreach (string id in staleIds)
+            var flowSnapshot = _volumeListeners.ToDictionary(kv => kv.Key, kv => kv.Value.Flow, StringComparer.OrdinalIgnoreCase);
+            foreach (string id in FindStaleListenerIds(flowSnapshot, dataFlow, desired))
             {
                 if (_volumeListeners.Remove(id, out var old))
                 {
-                    old.Dispose();
+                    old.Listener.Dispose();
                 }
             }
 
@@ -184,7 +228,7 @@ internal sealed class AudioRouterService : IMMNotificationClient, IDisposable
                         Guid iid = ComIds.IID_IAudioEndpointVolume;
                         if (dev.Activate(ref iid, ComIds.CLSCTX_ALL, IntPtr.Zero, out object? obj) == 0 && obj != null)
                         {
-                            _volumeListeners[id] = new EndpointVolumeListener(this, id, (IAudioEndpointVolume)obj);
+                            _volumeListeners[id] = (new EndpointVolumeListener(this, id, (IAudioEndpointVolume)obj), dataFlow);
                         }
                     }
                     finally
@@ -627,9 +671,9 @@ internal sealed class AudioRouterService : IMMNotificationClient, IDisposable
 
         lock (_volumeListenerLock)
         {
-            foreach (var listener in _volumeListeners.Values)
+            foreach (var entry in _volumeListeners.Values)
             {
-                listener.Dispose();
+                entry.Listener.Dispose();
             }
             _volumeListeners.Clear();
         }

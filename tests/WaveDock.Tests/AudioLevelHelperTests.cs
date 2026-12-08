@@ -45,4 +45,44 @@ public sealed class AudioLevelHelperTests
         int size = Marshal.SizeOf<AudioVolumeNotificationData>();
         Assert.True(size >= 32);
     }
+
+    [Fact]
+    public void FindStaleListenerIds_PreservesOtherDataFlowListeners()
+    {
+        var existing = new Dictionary<string, EDataFlow>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["render-aux"] = EDataFlow.Render,
+            ["render-bt"] = EDataFlow.Render,
+            ["capture-mic"] = EDataFlow.Capture,
+            ["capture-stale"] = EDataFlow.Capture
+        };
+
+        var activeCaptures = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "capture-mic" };
+        var staleOnCapture = AudioRouterService.FindStaleListenerIds(existing, EDataFlow.Capture, activeCaptures);
+
+        Assert.Single(staleOnCapture);
+        Assert.Equal("capture-stale", staleOnCapture[0]);
+        Assert.DoesNotContain("render-aux", staleOnCapture);
+        Assert.DoesNotContain("render-bt", staleOnCapture);
+    }
+
+    [Fact]
+    public void AudioRouterService_KeepsRenderListenersAliveAfterCaptureScan()
+    {
+        using var router = new AudioRouterService();
+        var renders = router.GetRenderEndpoints();
+        var captures = router.GetCaptureEndpoints();
+
+        int activeRenders = renders.Count(e => e.IsActive);
+        int activeCaptures = captures.Count(e => e.IsActive);
+
+        if (activeRenders > 0)
+        {
+            Assert.True(router.RegisteredRenderListenerCount > 0);
+        }
+        if (activeCaptures > 0)
+        {
+            Assert.True(router.RegisteredCaptureListenerCount > 0);
+        }
+    }
 }
