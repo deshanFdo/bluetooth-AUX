@@ -37,7 +37,7 @@ internal sealed class LyricsService : IDisposable
     public LyricsService()
     {
         _http = new HttpClient { Timeout = TimeSpan.FromSeconds(8) };
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd($"WaveDock/{InstallerService.AppVersion} (https://github.com/deshanFdo/bluetooth-AUX)");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd($"AuxHop/{InstallerService.AppVersion} (https://github.com/deshanFdo/bluetooth-AUX)");
     }
 
     public static string TrackKey(string title, string artist) => $"{title.Trim()}|{artist.Trim()}";

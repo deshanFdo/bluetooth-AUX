@@ -38,8 +38,8 @@ public partial class App : System.Windows.Application
             if (!silent)
             {
                 var confirm = System.Windows.MessageBox.Show(
-                    "Remove WaveDock, its shortcuts, and Windows startup entry?",
-                    "Uninstall WaveDock",
+                    "Remove AuxHop, its shortcuts, and Windows startup entry?",
+                    "Uninstall AuxHop",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Question);
                 if (confirm != MessageBoxResult.Yes)
@@ -53,8 +53,8 @@ public partial class App : System.Windows.Application
             if (!silent)
             {
                 System.Windows.MessageBox.Show(
-                    "WaveDock and all its files have been uninstalled.",
-                    "WaveDock",
+                    "AuxHop and all its files have been uninstalled.",
+                    "AuxHop",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
             }
@@ -94,9 +94,9 @@ public partial class App : System.Windows.Application
         if (!InstallerService.VerifyInstalledBinaryIntegrity())
         {
             var res = System.Windows.MessageBox.Show(
-                "WaveDock detected that its installed binary was modified outside the installer (SHA-256 / DPAPI seal mismatch).\n\n" +
+                "AuxHop detected that its installed binary was modified outside the installer (SHA-256 / DPAPI seal mismatch).\n\n" +
                 "Continue launching anyway?",
-                "WaveDock — File Integrity Warning",
+                "AuxHop — File Integrity Warning",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Warning);
             if (res != MessageBoxResult.Yes)
@@ -115,7 +115,7 @@ public partial class App : System.Windows.Application
                 && otherMaxVer != null
                 && otherMaxVer < currentVersion)
             {
-                // A newer WaveDock version was downloaded/launched while an older version is still running:
+                // A newer AuxHop version was downloaded/launched while an older version is still running:
                 // stop the older process, delete its binary, and take over cleanly.
                 _instanceMutex.Dispose();
                 await InstallerService.StopOlderInstancesAsync();
@@ -148,7 +148,7 @@ public partial class App : System.Windows.Application
             }
         }
 
-        // If user launched a downloaded newer WaveDock-*.exe while an older installed copy exists, auto-upgrade it.
+        // If user launched a downloaded newer AuxHop-*.exe while an older installed copy exists, auto-upgrade it.
         if (!InstallerService.IsRunningFromInstallDir()
             && !InstallerService.IsDevOrBuildPath(Environment.ProcessPath)
             && InstallerService.IsAlreadyInstalled())

@@ -15,7 +15,7 @@ internal sealed record UpdateInfo(
     string Sha256);
 
 /// <summary>
-/// Checks GitHub Releases for a newer WaveDock build and downloads it with SHA-256 verification.
+/// Checks GitHub Releases for a newer AuxHop build and downloads it with SHA-256 verification.
 /// One tiny HTTPS request, throttled, never polled; every failure path is silent and leaves the current install untouched.
 /// </summary>
 internal sealed class UpdateService : IDisposable
@@ -25,7 +25,7 @@ internal sealed class UpdateService : IDisposable
     private const long MaxPlausibleSize = 400L * 1024 * 1024;
 
     private static readonly Regex AssetNameRegex =
-        new(@"^WaveDock-\d+\.\d+\.\d+(\.\d+)?\.exe$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        new(@"^AuxHop-\d+\.\d+\.\d+(\.\d+)?\.exe$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex Sha256Regex =
         new(@"(?<![0-9A-Fa-f])([0-9A-Fa-f]{64})(?![0-9A-Fa-f])", RegexOptions.Compiled);
@@ -36,7 +36,7 @@ internal sealed class UpdateService : IDisposable
     public UpdateService()
     {
         _http = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd($"WaveDock/{InstallerService.AppVersion} (+{InstallerService.RepoUrl})");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd($"AuxHop/{InstallerService.AppVersion} (+{InstallerService.RepoUrl})");
         _http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
     }
 
@@ -133,10 +133,10 @@ internal sealed class UpdateService : IDisposable
         return null;
     }
 
-    /// <summary>Downloads to %TEMP%\WaveDock-Update, verifies size + SHA-256, and returns the staged exe path.</summary>
+    /// <summary>Downloads to %TEMP%\AuxHop-Update, verifies size + SHA-256, and returns the staged exe path.</summary>
     public async Task<string> DownloadAsync(UpdateInfo info, IProgress<int> progress, CancellationToken ct)
     {
-        string dir = Path.Combine(Path.GetTempPath(), "WaveDock-Update");
+        string dir = Path.Combine(Path.GetTempPath(), "AuxHop-Update");
         Directory.CreateDirectory(dir);
         string dest = Path.Combine(dir, info.FileName);
         string part = dest + ".part";

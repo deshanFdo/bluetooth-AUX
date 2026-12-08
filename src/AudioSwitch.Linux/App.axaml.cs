@@ -35,7 +35,7 @@ public partial class App : Application
         WindowIcon? icon = null;
         try
         {
-            using var stream = AssetLoader.Open(new Uri("avares://AudioSwitch/Assets/AudioSwitch.ico"));
+            using var stream = AssetLoader.Open(new Uri("avares://AuxHop/Assets/AudioSwitch.ico"));
             icon = new WindowIcon(stream);
         }
         catch { }
@@ -49,7 +49,7 @@ public partial class App : Application
         var collapseItem = new NativeMenuItem("Collapse to Top Line");
         collapseItem.Click += (_, _) => _mainWindow?.CollapseToThinLine();
 
-        var exitItem = new NativeMenuItem("Quit WaveDock");
+        var exitItem = new NativeMenuItem("Quit AuxHop");
         exitItem.Click += (_, _) =>
         {
             _trayIcon?.Dispose();
@@ -68,7 +68,7 @@ public partial class App : Application
         _trayIcon = new TrayIcon
         {
             Icon = icon,
-            ToolTipText = "WaveDock — Dynamic Island for Linux",
+            ToolTipText = "AuxHop — Dynamic Island for Linux",
             Menu = menu,
             IsVisible = true
         };

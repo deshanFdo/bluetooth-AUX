@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build AudioSwitch-linux-x64.tar.gz and audioswitch_1.3.0_amd64.deb on Windows/Linux."""
+"""Build AuxHop-linux-x64.tar.gz and auxhop_1.6.0_amd64.deb on Windows/Linux."""
 
 from __future__ import annotations
 
@@ -11,18 +11,18 @@ import tarfile
 import time
 from pathlib import Path
 
-VERSION = "1.5.5"
-PACKAGE_NAME = "wavedock"
+VERSION = "1.6.0"
+PACKAGE_NAME = "auxhop"
 ARCH = "amd64"
 
 ROOT = Path(__file__).resolve().parents[2]
 DIST_DIR = ROOT / "dist-linux"
-BIN_PATH = DIST_DIR / "WaveDock"
+BIN_PATH = DIST_DIR / "AuxHop"
 ICON_PATH = ROOT / "src" / "AudioSwitch.Linux" / "Assets" / "AudioSwitch.ico"
 INSTALL_SH = Path(__file__).resolve().parent / "install.sh"
 UNINSTALL_SH = Path(__file__).resolve().parent / "uninstall.sh"
 
-TAR_OUT = DIST_DIR / "WaveDock-linux-x64.tar.gz"
+TAR_OUT = DIST_DIR / "AuxHop-linux-x64.tar.gz"
 DEB_OUT = DIST_DIR / f"{PACKAGE_NAME}_{VERSION}_{ARCH}.deb"
 
 
@@ -64,21 +64,21 @@ def build_tar_gz(binary_bytes: bytes, icon_bytes: bytes, mtime: int) -> None:
     install_bytes = _lf_bytes(INSTALL_SH)
     uninstall_bytes = _lf_bytes(UNINSTALL_SH)
     readme_bytes = (
-        f"WaveDock v{VERSION} (Linux x64)\n\n"
+        f"AuxHop v{VERSION} (Linux x64)\n\n"
         "Quick User Install (no sudo):\n"
-        "  chmod +x install.sh WaveDock\n"
+        "  chmod +x install.sh AuxHop\n"
         "  ./install.sh\n\n"
         "Uninstall:\n"
         "  ./uninstall.sh\n"
-        "  # or ~/.local/share/WaveDock/WaveDock --uninstall\n"
+        "  # or ~/.local/share/AuxHop/AuxHop --uninstall\n"
     ).encode("utf-8")
 
     with tarfile.open(TAR_OUT, "w:gz", format=tarfile.GNU_FORMAT) as tf:
-        _add_tar_bytes(tf, "WaveDock-linux-x64/WaveDock", binary_bytes, 0o755, mtime)
-        _add_tar_bytes(tf, "WaveDock-linux-x64/install.sh", install_bytes, 0o755, mtime)
-        _add_tar_bytes(tf, "WaveDock-linux-x64/uninstall.sh", uninstall_bytes, 0o755, mtime)
-        _add_tar_bytes(tf, "WaveDock-linux-x64/WaveDock.ico", icon_bytes, 0o644, mtime)
-        _add_tar_bytes(tf, "WaveDock-linux-x64/README.txt", readme_bytes, 0o644, mtime)
+        _add_tar_bytes(tf, "AuxHop-linux-x64/AuxHop", binary_bytes, 0o755, mtime)
+        _add_tar_bytes(tf, "AuxHop-linux-x64/install.sh", install_bytes, 0o755, mtime)
+        _add_tar_bytes(tf, "AuxHop-linux-x64/uninstall.sh", uninstall_bytes, 0o755, mtime)
+        _add_tar_bytes(tf, "AuxHop-linux-x64/AuxHop.ico", icon_bytes, 0o644, mtime)
+        _add_tar_bytes(tf, "AuxHop-linux-x64/README.txt", readme_bytes, 0o644, mtime)
 
 
 def _ar_member(name: str, data: bytes, mtime: int) -> bytes:
@@ -99,19 +99,19 @@ def _ar_member(name: str, data: bytes, mtime: int) -> bytes:
 def build_deb(binary_bytes: bytes, icon_bytes: bytes, mtime: int) -> None:
     launcher_script = (
         "#!/usr/bin/env bash\n"
-        "exec /usr/lib/wavedock/WaveDock \"$@\"\n"
+        "exec /usr/lib/auxhop/AuxHop \"$@\"\n"
     ).encode("utf-8")
 
     desktop_file = (
         "[Desktop Entry]\n"
         "Type=Application\n"
-        "Name=WaveDock\n"
-        "Comment=WaveDock Dynamic Island Audio Switcher, Split Router, Spotify/YT Music & Battery Monitor\n"
-        "Exec=/usr/bin/wavedock\n"
-        "Icon=/usr/share/pixmaps/wavedock.ico\n"
+        "Name=AuxHop\n"
+        "Comment=AuxHop Dynamic Island Audio Switcher, Split Router, Spotify/YT Music & Battery Monitor\n"
+        "Exec=/usr/bin/auxhop\n"
+        "Icon=/usr/share/pixmaps/auxhop.ico\n"
         "Terminal=false\n"
         "Categories=AudioVideo;Audio;Utility;\n"
-        "Keywords=wavedock;audio;bluetooth;aux;pipewire;pulseaudio;spotify;youtube;\n"
+        "Keywords=auxhop;audio;bluetooth;aux;pipewire;pulseaudio;spotify;youtube;\n"
         "StartupNotify=false\n"
     ).encode("utf-8")
 
@@ -122,16 +122,16 @@ def build_deb(binary_bytes: bytes, icon_bytes: bytes, mtime: int) -> None:
             "./usr/",
             "./usr/bin/",
             "./usr/lib/",
-            "./usr/lib/wavedock/",
+            "./usr/lib/auxhop/",
             "./usr/share/",
             "./usr/share/applications/",
             "./usr/share/pixmaps/",
         ]:
             _add_tar_dir(tf, d, mtime)
-        _add_tar_bytes(tf, "./usr/lib/wavedock/WaveDock", binary_bytes, 0o755, mtime)
-        _add_tar_bytes(tf, "./usr/bin/wavedock", launcher_script, 0o755, mtime)
-        _add_tar_bytes(tf, "./usr/share/applications/wavedock.desktop", desktop_file, 0o644, mtime)
-        _add_tar_bytes(tf, "./usr/share/pixmaps/wavedock.ico", icon_bytes, 0o644, mtime)
+        _add_tar_bytes(tf, "./usr/lib/auxhop/AuxHop", binary_bytes, 0o755, mtime)
+        _add_tar_bytes(tf, "./usr/bin/auxhop", launcher_script, 0o755, mtime)
+        _add_tar_bytes(tf, "./usr/share/applications/auxhop.desktop", desktop_file, 0o644, mtime)
+        _add_tar_bytes(tf, "./usr/share/pixmaps/auxhop.ico", icon_bytes, 0o644, mtime)
     data_tar_gz = data_buf.getvalue()
 
     total_unpacked_bytes = (
@@ -145,14 +145,14 @@ def build_deb(binary_bytes: bytes, icon_bytes: bytes, mtime: int) -> None:
         f"Section: sound\n"
         f"Priority: optional\n"
         f"Architecture: {ARCH}\n"
-        f"Replaces: audioswitch\n"
-        f"Conflicts: audioswitch\n"
+        f"Replaces: wavedock, audioswitch\n"
+        f"Conflicts: wavedock, audioswitch\n"
         f"Installed-Size: {installed_kb}\n"
         f"Maintainer: Deshan Fernando <deshan@users.noreply.github.com>\n"
         f"Homepage: https://audio-switch.vercel.app\n"
         f"Depends: libfontconfig1, libx11-6, libice6, libsm6, pulseaudio-utils, libglib2.0-bin\n"
         f"Recommends: pipewire-pulse, bluez, wmctrl\n"
-        f"Description: WaveDock — Dynamic Island Audio Switcher & Split Router for Ubuntu/Debian\n"
+        f"Description: AuxHop — Dynamic Island Audio Switcher & Split Router for Ubuntu/Debian\n"
         f" Top-of-screen Dynamic Island for PipeWire/PulseAudio switching, per-app\n"
         f" split routing, Spotify & YouTube Music MPRIS control, and connected\n"
         f" Bluetooth headset battery rings.\n"
@@ -169,7 +169,7 @@ def build_deb(binary_bytes: bytes, icon_bytes: bytes, mtime: int) -> None:
     prerm_sh = (
         "#!/usr/bin/env bash\n"
         "set -e\n"
-        "pkill -f '/usr/lib/wavedock/WaveDock' >/dev/null 2>&1 || true\n"
+        "pkill -f '/usr/lib/auxhop/AuxHop' >/dev/null 2>&1 || true\n"
     ).encode("utf-8")
 
     postrm_sh = (
@@ -178,9 +178,9 @@ def build_deb(binary_bytes: bytes, icon_bytes: bytes, mtime: int) -> None:
         "if [ \"$1\" = \"purge\" ]; then\n"
         "  for home_dir in /home/* /root; do\n"
         "    if [ -d \"$home_dir\" ]; then\n"
-        "      chmod -R u+w \"$home_dir/.config/WaveDock\" \"$home_dir/.local/share/WaveDock\" \"$home_dir/.config/AudioSwitch\" \"$home_dir/.local/share/AudioSwitch\" >/dev/null 2>&1 || true\n"
-        "      rm -rf \"$home_dir/.config/WaveDock\" \"$home_dir/.local/share/WaveDock\" \"$home_dir/.config/AudioSwitch\" \"$home_dir/.local/share/AudioSwitch\"\n"
-        "      rm -f \"$home_dir/.config/autostart/wavedock.desktop\" \"$home_dir/.local/share/applications/wavedock.desktop\" \"$home_dir/.config/autostart/audioswitch.desktop\" \"$home_dir/.local/share/applications/audioswitch.desktop\"\n"
+        "      chmod -R u+w \"$home_dir/.config/AuxHop\" \"$home_dir/.local/share/AuxHop\" \"$home_dir/.config/WaveDock\" \"$home_dir/.local/share/WaveDock\" \"$home_dir/.config/AudioSwitch\" \"$home_dir/.local/share/AudioSwitch\" >/dev/null 2>&1 || true\n"
+        "      rm -rf \"$home_dir/.config/AuxHop\" \"$home_dir/.local/share/AuxHop\" \"$home_dir/.config/WaveDock\" \"$home_dir/.local/share/WaveDock\" \"$home_dir/.config/AudioSwitch\" \"$home_dir/.local/share/AudioSwitch\"\n"
+        "      rm -f \"$home_dir/.config/autostart/auxhop.desktop\" \"$home_dir/.local/share/applications/auxhop.desktop\" \"$home_dir/.config/autostart/wavedock.desktop\" \"$home_dir/.local/share/applications/wavedock.desktop\" \"$home_dir/.config/autostart/audioswitch.desktop\" \"$home_dir/.local/share/applications/audioswitch.desktop\"\n"
         "    fi\n"
         "  done\n"
         "fi\n"

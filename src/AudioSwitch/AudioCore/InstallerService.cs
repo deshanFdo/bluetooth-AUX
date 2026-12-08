@@ -17,24 +17,32 @@ internal sealed record InstallOptions(
 
 internal static class InstallerService
 {
-    public const string AppDisplayName = "WaveDock";
-    public const string AppVersion = "1.5.5";
-    public const string PublisherName = "WaveDock Labs";
+    public const string AppDisplayName = "AuxHop";
+    public const string AppVersion = "1.6.0";
+    public const string PublisherName = "AuxHop Labs";
     public const string RepoUrl = "https://github.com/deshanFdo/bluetooth-AUX";
 
     private static readonly byte[] InstallSealEntropy =
         Encoding.UTF8.GetBytes("AudioSwitch::InstallSeal::v1");
 
-    private const string UninstallRegKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\WaveDock";
+    private const string UninstallRegKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\AuxHop";
+    private const string WaveDockUninstallRegKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\WaveDock";
     private const string LegacyUninstallRegKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\AudioSwitch";
     private const string RunRegKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string RunValueName = "WaveDock";
+    private const string RunValueName = "AuxHop";
+    private const string WaveDockRunValueName = "WaveDock";
     private const string LegacyRunValueName = "AudioSwitch";
 
     public static string DefaultInstallDir =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "WaveDock");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "AuxHop");
 
     public static string SettingsDataDir =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AuxHop");
+
+    private static string WaveDockInstallDir =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "WaveDock");
+
+    private static string WaveDockSettingsDataDir =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WaveDock");
 
     private static string LegacyInstallDir =>
@@ -45,12 +53,18 @@ internal static class InstallerService
 
     public static string InstallSealPath => Path.Combine(SettingsDataDir, "install.sig");
 
-    public static string DefaultExePath => Path.Combine(DefaultInstallDir, "WaveDock.exe");
+    public static string DefaultExePath => Path.Combine(DefaultInstallDir, "AuxHop.exe");
 
     public static string StartMenuShortcutPath =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.StartMenu), "Programs", "WaveDock.lnk");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.StartMenu), "Programs", "AuxHop.lnk");
 
     public static string DesktopShortcutPath =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "AuxHop.lnk");
+
+    private static string WaveDockStartMenuShortcutPath =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.StartMenu), "Programs", "WaveDock.lnk");
+
+    private static string WaveDockDesktopShortcutPath =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "WaveDock.lnk");
 
     private static string LegacyStartMenuShortcutPath =>
@@ -88,7 +102,7 @@ internal static class InstallerService
         string sourceExe = Environment.ProcessPath
             ?? throw new InvalidOperationException("Cannot locate running executable path.");
 
-        progress?.Report((15, "Stopping any running WaveDock instance..."));
+        progress?.Report((15, "Stopping any running AuxHop instance..."));
         await StopOtherAudioSwitchInstancesAsync();
 
         progress?.Report((35, "Copying application to LocalAppData..."));
@@ -122,11 +136,13 @@ internal static class InstallerService
             additionalScanDirs: null);
 
         progress?.Report((65, "Creating shortcuts..."));
-        try { if (File.Exists(LegacyStartMenuShortcutPath)) File.Delete(LegacyStartMenuShortcutPath); } catch { }
-        try { if (File.Exists(LegacyDesktopShortcutPath)) File.Delete(LegacyDesktopShortcutPath); } catch { }
+        foreach (string oldShortcut in new[] { WaveDockStartMenuShortcutPath, WaveDockDesktopShortcutPath, LegacyStartMenuShortcutPath, LegacyDesktopShortcutPath })
+        {
+            try { if (File.Exists(oldShortcut)) File.Delete(oldShortcut); } catch { }
+        }
         if (options.CreateStartMenuShortcut)
         {
-            CreateShortcut(StartMenuShortcutPath, targetExe, DefaultInstallDir, "WaveDock Dynamic Island Audio Switcher");
+            CreateShortcut(StartMenuShortcutPath, targetExe, DefaultInstallDir, "AuxHop Dynamic Island Audio Switcher");
         }
         else if (File.Exists(StartMenuShortcutPath))
         {
@@ -135,7 +151,7 @@ internal static class InstallerService
 
         if (options.CreateDesktopShortcut)
         {
-            CreateShortcut(DesktopShortcutPath, targetExe, DefaultInstallDir, "WaveDock Dynamic Island Audio Switcher");
+            CreateShortcut(DesktopShortcutPath, targetExe, DefaultInstallDir, "AuxHop Dynamic Island Audio Switcher");
         }
         else if (File.Exists(DesktopShortcutPath))
         {
@@ -161,6 +177,7 @@ internal static class InstallerService
 
         using (var runKey = Registry.CurrentUser.CreateSubKey(RunRegKey))
         {
+            runKey.DeleteValue(WaveDockRunValueName, throwOnMissingValue: false);
             runKey.DeleteValue(LegacyRunValueName, throwOnMissingValue: false);
             if (options.LaunchOnStartup)
             {
@@ -171,6 +188,7 @@ internal static class InstallerService
                 runKey.DeleteValue(RunValueName, throwOnMissingValue: false);
             }
         }
+        try { Registry.CurrentUser.DeleteSubKeyTree(WaveDockUninstallRegKey, throwOnMissingSubKey: false); } catch { }
         try { Registry.CurrentUser.DeleteSubKeyTree(LegacyUninstallRegKey, throwOnMissingSubKey: false); } catch { }
 
         progress?.Report((100, "Installation complete!"));
@@ -180,15 +198,16 @@ internal static class InstallerService
     {
         await StopOtherAudioSwitchInstancesAsync();
 
-        try { if (File.Exists(StartMenuShortcutPath)) File.Delete(StartMenuShortcutPath); } catch { }
-        try { if (File.Exists(DesktopShortcutPath)) File.Delete(DesktopShortcutPath); } catch { }
-        try { if (File.Exists(LegacyStartMenuShortcutPath)) File.Delete(LegacyStartMenuShortcutPath); } catch { }
-        try { if (File.Exists(LegacyDesktopShortcutPath)) File.Delete(LegacyDesktopShortcutPath); } catch { }
+        foreach (string shortcut in new[] { StartMenuShortcutPath, DesktopShortcutPath, WaveDockStartMenuShortcutPath, WaveDockDesktopShortcutPath, LegacyStartMenuShortcutPath, LegacyDesktopShortcutPath })
+        {
+            try { if (File.Exists(shortcut)) File.Delete(shortcut); } catch { }
+        }
 
         try
         {
             using var runKey = Registry.CurrentUser.OpenSubKey(RunRegKey, writable: true);
             runKey?.DeleteValue(RunValueName, throwOnMissingValue: false);
+            runKey?.DeleteValue(WaveDockRunValueName, throwOnMissingValue: false);
             runKey?.DeleteValue(LegacyRunValueName, throwOnMissingValue: false);
         }
         catch { }
@@ -196,11 +215,12 @@ internal static class InstallerService
         try
         {
             Registry.CurrentUser.DeleteSubKeyTree(UninstallRegKey, throwOnMissingSubKey: false);
+            Registry.CurrentUser.DeleteSubKeyTree(WaveDockUninstallRegKey, throwOnMissingSubKey: false);
             Registry.CurrentUser.DeleteSubKeyTree(LegacyUninstallRegKey, throwOnMissingSubKey: false);
         }
         catch { }
 
-        foreach (string legacyDir in new[] { LegacySettingsDataDir, LegacyInstallDir })
+        foreach (string legacyDir in new[] { WaveDockSettingsDataDir, WaveDockInstallDir, LegacySettingsDataDir, LegacyInstallDir })
         {
             try
             {
@@ -275,7 +295,7 @@ internal static class InstallerService
 
         string installDir = Path.GetFullPath(DefaultInstallDir).TrimEnd('\\');
         string settingsDir = Path.GetFullPath(SettingsDataDir).TrimEnd('\\');
-        string bundleCache = Path.Combine(Path.GetTempPath(), ".net", "WaveDock").TrimEnd('\\');
+        string bundleCache = Path.Combine(Path.GetTempPath(), ".net", "AuxHop").TrimEnd('\\');
 
         static bool IsSafeCmdPath(string p) =>
             !string.IsNullOrWhiteSpace(p)
@@ -336,7 +356,7 @@ internal static class InstallerService
 
     private static void CleanupSingleFileExtractionCache()
     {
-        foreach (string name in new[] { "WaveDock", "AudioSwitch" })
+        foreach (string name in new[] { "AuxHop", "WaveDock", "AudioSwitch" })
         {
             try
             {
@@ -484,7 +504,7 @@ internal static class InstallerService
     }
 
     private static readonly Regex VersionedExeRegex = new(
-        @"^(?:WaveDock|AudioSwitch)-(\d+\.\d+\.\d+(?:\.\d+)?)(?:\s*\(\d+\))?\.exe$",
+        @"^(?:AuxHop|WaveDock|AudioSwitch)-(\d+\.\d+\.\d+(?:\.\d+)?)(?:\s*\(\d+\))?\.exe$",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex LegacyAudioSwitchExeRegex = new(
@@ -569,18 +589,19 @@ internal static class InstallerService
             {
                 if (proc.Id == myPid) continue;
 
-                bool isWaveDock = proc.ProcessName.Equals("WaveDock", StringComparison.OrdinalIgnoreCase)
+                bool isKnownInstance = proc.ProcessName.Equals("AuxHop", StringComparison.OrdinalIgnoreCase)
+                                || proc.ProcessName.Equals("WaveDock", StringComparison.OrdinalIgnoreCase)
                                 || proc.ProcessName.Equals("AudioSwitch", StringComparison.OrdinalIgnoreCase);
 
                 string? path = null;
                 try { path = proc.MainModule?.FileName; } catch { }
 
-                if (!isWaveDock && !string.IsNullOrWhiteSpace(path))
+                if (!isKnownInstance && !string.IsNullOrWhiteSpace(path))
                 {
-                    isWaveDock = Path.GetFullPath(path).StartsWith(installDirPrefix, StringComparison.OrdinalIgnoreCase);
+                    isKnownInstance = Path.GetFullPath(path).StartsWith(installDirPrefix, StringComparison.OrdinalIgnoreCase);
                 }
 
-                if (!isWaveDock) continue;
+                if (!isKnownInstance) continue;
 
                 if (!string.IsNullOrWhiteSpace(path))
                 {
@@ -621,38 +642,44 @@ internal static class InstallerService
 
         if (includeDefaultUserDirs)
         {
-            // 2. Clean %TEMP%\WaveDock-Update staging artifacts (leave self if currently executing from there)
-            try
+            // 2. Clean %TEMP%\AuxHop-Update and %TEMP%\WaveDock-Update staging artifacts (leave self if currently executing from there)
+            foreach (string stagingName in new[] { "AuxHop-Update", "WaveDock-Update" })
             {
-                string stagingDir = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "WaveDock-Update"));
-                if (Directory.Exists(stagingDir))
+                try
                 {
-                    foreach (string file in Directory.EnumerateFiles(stagingDir, "*", SearchOption.TopDirectoryOnly))
+                    string stagingDir = Path.GetFullPath(Path.Combine(Path.GetTempPath(), stagingName));
+                    if (Directory.Exists(stagingDir))
                     {
-                        if (selfExe != null && string.Equals(Path.GetFullPath(file), selfExe, StringComparison.OrdinalIgnoreCase))
+                        foreach (string file in Directory.EnumerateFiles(stagingDir, "*", SearchOption.TopDirectoryOnly))
                         {
-                            continue;
+                            if (selfExe != null && string.Equals(Path.GetFullPath(file), selfExe, StringComparison.OrdinalIgnoreCase))
+                            {
+                                continue;
+                            }
+                            if (TryDeleteFileWithRetries(file, attempts: 6)) deleted++;
                         }
-                        if (TryDeleteFileWithRetries(file, attempts: 6)) deleted++;
-                    }
-                    if (!Directory.EnumerateFileSystemEntries(stagingDir).Any())
-                    {
-                        try { Directory.Delete(stagingDir, recursive: false); } catch { }
+                        if (!Directory.EnumerateFileSystemEntries(stagingDir).Any())
+                        {
+                            try { Directory.Delete(stagingDir, recursive: false); } catch { }
+                        }
                     }
                 }
+                catch { }
             }
-            catch { }
 
-            // 3. Remove legacy AudioSwitch install dir if still present
-            try
+            // 3. Remove legacy WaveDock and AudioSwitch install dirs if still present
+            foreach (string oldDir in new[] { WaveDockInstallDir, LegacyInstallDir })
             {
-                if (Directory.Exists(LegacyInstallDir))
+                try
                 {
-                    ClearReadOnlyRecursive(LegacyInstallDir);
-                    Directory.Delete(LegacyInstallDir, recursive: true);
+                    if (Directory.Exists(oldDir))
+                    {
+                        ClearReadOnlyRecursive(oldDir);
+                        Directory.Delete(oldDir, recursive: true);
+                    }
                 }
+                catch { }
             }
-            catch { }
         }
 
         // 4. Sweep Downloads & standalone folder (plus any caller-specified scan dirs) for strictly older releases
@@ -724,7 +751,8 @@ internal static class InstallerService
                 isOlder = true;
             }
             else if (allowUnversionedIfLegacyOrExplicit &&
-                     (fileName.Equals("WaveDock.exe", StringComparison.OrdinalIgnoreCase)
+                     (fileName.Equals("AuxHop.exe", StringComparison.OrdinalIgnoreCase)
+                      || fileName.Equals("WaveDock.exe", StringComparison.OrdinalIgnoreCase)
                       || fileName.Equals("AudioSwitch.exe", StringComparison.OrdinalIgnoreCase)))
             {
                 Version? peVer = GetExecutableVersion(full);
@@ -790,7 +818,7 @@ internal static class InstallerService
             string? self = Environment.ProcessPath;
             if (string.IsNullOrWhiteSpace(self) || IsRunningFromInstallDir()) return;
             string full = Path.GetFullPath(self);
-            string stagingRoot = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "WaveDock-Update")).TrimEnd('\\') + Path.DirectorySeparatorChar;
+            string stagingRoot = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "AuxHop-Update")).TrimEnd('\\') + Path.DirectorySeparatorChar;
             if (!full.StartsWith(stagingRoot, StringComparison.OrdinalIgnoreCase)
                 || full.IndexOfAny(['"', '&', '|', '>', '<', '^', '%', '\r', '\n']) >= 0) return;
 
@@ -822,7 +850,8 @@ internal static class InstallerService
             bool isAudioSwitch = false;
             try
             {
-                if (proc.ProcessName.Equals("WaveDock", StringComparison.OrdinalIgnoreCase)
+                if (proc.ProcessName.Equals("AuxHop", StringComparison.OrdinalIgnoreCase)
+                    || proc.ProcessName.Equals("WaveDock", StringComparison.OrdinalIgnoreCase)
                     || proc.ProcessName.Equals("AudioSwitch", StringComparison.OrdinalIgnoreCase))
                 {
                     isAudioSwitch = true;

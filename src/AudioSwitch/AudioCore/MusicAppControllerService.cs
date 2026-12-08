@@ -805,7 +805,7 @@ internal sealed class MusicAppControllerService : IDisposable
                 string histPath = Path.Combine(dir, "History");
                 if (!File.Exists(histPath)) continue;
 
-                string tmpDb = Path.Combine(Path.GetTempPath(), $"wavedock_hist_{Guid.NewGuid():N}.db");
+                string tmpDb = Path.Combine(Path.GetTempPath(), $"auxhop_hist_{Guid.NewGuid():N}.db");
                 IntPtr db = IntPtr.Zero;
                 IntPtr stmt = IntPtr.Zero;
                 try

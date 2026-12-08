@@ -15,6 +15,10 @@ internal sealed class IslandSettings
 
     private static readonly string SettingsDir = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "AuxHop");
+
+    private static readonly string WaveDockLegacySettingsDir = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "WaveDock");
 
     private static readonly string LegacySettingsDir = Path.Combine(
@@ -22,6 +26,7 @@ internal sealed class IslandSettings
         "AudioSwitch");
 
     private static readonly string EncryptedSettingsPath = Path.Combine(SettingsDir, "settings.dat");
+    private static readonly string WaveDockEncryptedPath = Path.Combine(WaveDockLegacySettingsDir, "settings.dat");
     private static readonly string LegacyEncryptedPath = Path.Combine(LegacySettingsDir, "settings.dat");
     private static readonly string LegacyPlainPath = Path.Combine(LegacySettingsDir, "settings.json");
 
@@ -68,6 +73,17 @@ internal sealed class IslandSettings
                 if (plain != null)
                 {
                     return JsonSerializer.Deserialize<IslandSettings>(plain, SafeJsonOptions) ?? new IslandSettings();
+                }
+            }
+            else if (File.Exists(WaveDockEncryptedPath))
+            {
+                byte[] protectedBytes = File.ReadAllBytes(WaveDockEncryptedPath);
+                byte[]? plain = UnprotectBytes(protectedBytes);
+                if (plain != null)
+                {
+                    var migrated = JsonSerializer.Deserialize<IslandSettings>(plain, SafeJsonOptions) ?? new IslandSettings();
+                    migrated.Save();
+                    return migrated;
                 }
             }
             else if (File.Exists(LegacyEncryptedPath))

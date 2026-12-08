@@ -2,24 +2,24 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BINARY_SRC="${SCRIPT_DIR}/WaveDock"
+BINARY_SRC="${SCRIPT_DIR}/AuxHop"
 
 if [[ ! -f "${BINARY_SRC}" ]]; then
-  echo "Error: WaveDock binary not found next to install.sh (${BINARY_SRC})." >&2
+  echo "Error: AuxHop binary not found next to install.sh (${BINARY_SRC})." >&2
   exit 1
 fi
 
 chmod +x "${BINARY_SRC}"
 
-echo "Installing WaveDock v1.5.5 for user '${USER}'..."
+echo "Installing AuxHop v1.6.0 for user '${USER}'..."
 "${BINARY_SRC}" --install
 
 echo ""
-echo "WaveDock installed cleanly."
-echo "  Binary:    ${HOME}/.local/share/WaveDock/WaveDock"
-echo "  Config:    ${HOME}/.config/WaveDock"
-echo "  Uninstall: ${HOME}/.local/share/WaveDock/WaveDock --uninstall (or run ./uninstall.sh)"
+echo "AuxHop installed cleanly."
+echo "  Binary:    ${HOME}/.local/share/AuxHop/AuxHop"
+echo "  Config:    ${HOME}/.config/AuxHop"
+echo "  Uninstall: ${HOME}/.local/share/AuxHop/AuxHop --uninstall (or run ./uninstall.sh)"
 echo ""
-echo "Launching WaveDock in the background..."
-nohup "${HOME}/.local/share/WaveDock/WaveDock" >/dev/null 2>&1 &
+echo "Launching AuxHop in the background..."
+nohup "${HOME}/.local/share/AuxHop/AuxHop" >/dev/null 2>&1 &
 disown || true

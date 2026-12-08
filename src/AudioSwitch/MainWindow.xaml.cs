@@ -499,10 +499,10 @@ public partial class MainWindow : Window
         var centerItem = new Forms.ToolStripMenuItem("Recenter at Top");
         centerItem.Click += (_, _) => Dispatcher.Invoke(PositionTopCenter);
 
-        var uninstallItem = new Forms.ToolStripMenuItem("Uninstall WaveDock...");
+        var uninstallItem = new Forms.ToolStripMenuItem("Uninstall AuxHop...");
         uninstallItem.Click += (_, _) => _ = Dispatcher.InvokeAsync(UninstallFromTrayAsync);
 
-        var exitItem = new Forms.ToolStripMenuItem("Exit WaveDock");
+        var exitItem = new Forms.ToolStripMenuItem("Exit AuxHop");
         exitItem.Click += (_, _) => Dispatcher.Invoke(Close);
 
         menu.Items.Add(openItem);
@@ -517,7 +517,7 @@ public partial class MainWindow : Window
         _trayIcon = new Forms.NotifyIcon
         {
             Icon = _trayIconHandle ?? Drawing.SystemIcons.Application,
-            Text = "WaveDock",
+            Text = "AuxHop",
             Visible = true,
             ContextMenuStrip = menu
         };
@@ -1429,8 +1429,8 @@ public partial class MainWindow : Window
         if (_trayIcon != null)
         {
             string tip = _mirror.IsRunning
-                ? $"WaveDock • Mirroring {_multiSelectedIds.Count} | {micLabel}"
-                : $"WaveDock • {outLabel} | {micLabel}";
+                ? $"AuxHop • Mirroring {_multiSelectedIds.Count} | {micLabel}"
+                : $"AuxHop • {outLabel} | {micLabel}";
             _trayIcon.Text = tip.Length > 63 ? tip[..63] : tip;
         }
     }
@@ -3327,7 +3327,7 @@ public partial class MainWindow : Window
         ApplySettingsToUi();
         RefreshDevices();
         _ = RefreshTelemetryAsync();
-        SetStatus("Restored default WaveDock appearance and widgets.");
+        SetStatus("Restored default AuxHop appearance and widgets.");
     }
 
     private void ThemePresetBtn_Click(object sender, RoutedEventArgs e)
@@ -3588,16 +3588,16 @@ public partial class MainWindow : Window
     private async Task UninstallFromTrayAsync()
     {
         var confirm = System.Windows.MessageBox.Show(
-            "Remove WaveDock, all installed files, settings, shortcuts, and Windows startup entry?",
-            "Uninstall WaveDock",
+            "Remove AuxHop, all installed files, settings, shortcuts, and Windows startup entry?",
+            "Uninstall AuxHop",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
         if (confirm != MessageBoxResult.Yes) return;
 
         await InstallerService.UninstallAsync(scheduleDeferredSelfDelete: false);
         System.Windows.MessageBox.Show(
-            "WaveDock and all its files have been uninstalled.",
-            "WaveDock",
+            "AuxHop and all its files have been uninstalled.",
+            "AuxHop",
             MessageBoxButton.OK,
             MessageBoxImage.Information);
         InstallerService.ScheduleSelfDeleteIfRunningFromInstallDir();

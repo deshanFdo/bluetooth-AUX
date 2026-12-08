@@ -1,6 +1,6 @@
-# WaveDock Architecture
+# AuxHop Architecture
 
-WaveDock solves desktop audio switching without kernel drivers or virtual audio cables across **Windows 10/11 (`.NET 8 / WPF`)** and **Ubuntu / Debian Linux (`.NET 8 / Avalonia UI`)**.
+AuxHop solves desktop audio switching without kernel drivers or virtual audio cables across **Windows 10/11 (`.NET 8 / WPF`)** and **Ubuntu / Debian Linux (`.NET 8 / Avalonia UI`)**.
 
 ---
 
