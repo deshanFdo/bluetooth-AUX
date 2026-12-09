@@ -107,6 +107,11 @@ public partial class App : System.Windows.Application
         }
 
         Version currentVersion = UpdateService.CurrentVersion;
+        if (InstallerService.NormalizeStandaloneExecutableNameIfLegacy(e.Args))
+        {
+            Shutdown(0);
+            return;
+        }
         bool hadInstalledEditionBeforeCleanup = InstallerService.HasAnyInstalledEdition();
         Version? preCleanupInstalledVer = hadInstalledEditionBeforeCleanup ? InstallerService.GetInstalledVersion() : null;
         _instanceMutex = new Mutex(true, MutexName, out bool createdNew);
@@ -143,6 +148,12 @@ public partial class App : System.Windows.Application
                 catch
                 {
                     // Ignore if existing instance is closing
+                }
+
+                if (!string.IsNullOrWhiteSpace(cleanupOldPath))
+                {
+                    await Task.Delay(400);
+                    InstallerService.CleanupSupersededBinaries(currentVersion, cleanupOldPath, includeDefaultUserDirs: false);
                 }
 
                 Shutdown(0);
