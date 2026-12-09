@@ -46,7 +46,7 @@ internal static class Program
 
     private static void RunDiagnostics()
     {
-        Console.WriteLine($"AuxHop Linux v1.6.0 | Session={Environment.GetEnvironmentVariable("XDG_SESSION_TYPE") ?? "unknown"}");
+        Console.WriteLine($"AuxHop Linux v1.6.1 | Session={Environment.GetEnvironmentVariable("XDG_SESSION_TYPE") ?? "unknown"}");
 
         var audio = new PipeWireAudioService();
         var sinks = audio.GetSinks();
