@@ -107,6 +107,8 @@ public partial class App : System.Windows.Application
         }
 
         Version currentVersion = UpdateService.CurrentVersion;
+        bool hadInstalledEditionBeforeCleanup = InstallerService.HasAnyInstalledEdition();
+        Version? preCleanupInstalledVer = hadInstalledEditionBeforeCleanup ? InstallerService.GetInstalledVersion() : null;
         _instanceMutex = new Mutex(true, MutexName, out bool createdNew);
         if (!createdNew)
         {
@@ -151,9 +153,9 @@ public partial class App : System.Windows.Application
         // If user launched a downloaded newer AuxHop-*.exe while an older installed edition (AuxHop/WaveDock/AudioSwitch) exists, auto-upgrade it.
         if (!InstallerService.IsRunningFromInstallDir()
             && !InstallerService.IsDevOrBuildPath(Environment.ProcessPath)
-            && InstallerService.HasAnyInstalledEdition())
+            && (hadInstalledEditionBeforeCleanup || InstallerService.HasAnyInstalledEdition()))
         {
-            Version? installedVer = InstallerService.GetInstalledVersion();
+            Version? installedVer = preCleanupInstalledVer ?? InstallerService.GetInstalledVersion();
             if (installedVer != null && installedVer < currentVersion)
             {
                 _instanceMutex.Dispose();
