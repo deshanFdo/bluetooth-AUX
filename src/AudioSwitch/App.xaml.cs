@@ -148,12 +148,12 @@ public partial class App : System.Windows.Application
             }
         }
 
-        // If user launched a downloaded newer AuxHop-*.exe while an older installed copy exists, auto-upgrade it.
+        // If user launched a downloaded newer AuxHop-*.exe while an older installed edition (AuxHop/WaveDock/AudioSwitch) exists, auto-upgrade it.
         if (!InstallerService.IsRunningFromInstallDir()
             && !InstallerService.IsDevOrBuildPath(Environment.ProcessPath)
-            && InstallerService.IsAlreadyInstalled())
+            && InstallerService.HasAnyInstalledEdition())
         {
-            Version? installedVer = InstallerService.GetExecutableVersion(InstallerService.DefaultExePath);
+            Version? installedVer = InstallerService.GetInstalledVersion();
             if (installedVer != null && installedVer < currentVersion)
             {
                 _instanceMutex.Dispose();

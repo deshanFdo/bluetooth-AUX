@@ -6,9 +6,9 @@
 > Don't. AuxHop docks an iOS-inspired Dynamic Island at the top edge of your screen so you can switch AUX, Bluetooth headsets, speakers, and microphones in a single click — without touching a cable.
 
 - **Live Website & Download:** https://audio-switch.vercel.app
-- **Windows Download (`v1.6.0`, Self-Contained):** https://audio-switch.vercel.app/download
-- **Ubuntu / Debian `.deb` (`v1.6.0`, Self-Contained):** https://audio-switch.vercel.app/download-deb
-- **Linux Generic `.tar.gz` (`v1.6.0`):** https://audio-switch.vercel.app/download-linux
+- **Windows Download (`v1.6.1`, Self-Contained):** https://audio-switch.vercel.app/download
+- **Ubuntu / Debian `.deb` (`v1.6.1`, Self-Contained):** https://audio-switch.vercel.app/download-deb
+- **Linux Generic `.tar.gz` (`v1.6.1`):** https://audio-switch.vercel.app/download-linux
 - **Architecture Deep Dive:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ---
@@ -49,7 +49,7 @@
 
 ```powershell
 dotnet publish src/AudioSwitch/AudioSwitch.csproj -c Release -r win-x64 -o dist
-.\dist\AuxHop-1.6.0.exe --diag
+.\dist\AuxHop-1.6.1.exe --diag
 ```
 
 ### Ubuntu / Debian Linux (`linux-x64`)
@@ -59,13 +59,14 @@ dotnet publish src/AudioSwitch.Linux/AudioSwitch.Linux.csproj -c Release -r linu
 python3 packaging/linux/build_packages.py
 
 # Install .deb or standalone tarball:
-sudo apt install ./dist-linux/auxhop_1.6.0_amd64.deb
+sudo apt install ./dist-linux/auxhop_1.6.1_amd64.deb
 ```
 
-### Artifact SHA-256 Checksums (`v1.6.0`)
+### Artifact SHA-256 Checksums (`v1.6.1`)
 
 ```text
-6BEEAD0BE719AD471233FDD59CA0CEEBB369909550909D25B9D2599B04C2BC02  AuxHop-1.6.0.exe (Windows v1.6.0)
-FDBA5C67413C7AE4B0D3FC1C19B90FB337A28B7899FF00A7934DF994B269DBE7  auxhop_1.6.0_amd64.deb (Linux v1.6.0)
-6B77FF19C23ED21F36D01C6E1F498A7084BFB939AE65E0F05B45E9B100C90745  AuxHop-linux-x64.tar.gz (Linux v1.6.0)
+E6643B8936A4F585E237926288EB32A365BFD4B822DC56B32767C591A58827D7  AuxHop-1.6.1.exe (Windows v1.6.1)
+E6643B8936A4F585E237926288EB32A365BFD4B822DC56B32767C591A58827D7  WaveDock-1.6.1.exe (WaveDock -> AuxHop upgrade bridge)
+26F2B147985D9D397E92D593EAF40728ADFFD1BE4291D461162227A6722C3258  auxhop_1.6.1_amd64.deb (Linux v1.6.1)
+41A2017D26A57269A14DAED83502218F29927BFB6DE0BB908C9E9C5551DEC721  AuxHop-linux-x64.tar.gz (Linux v1.6.1)
 ```

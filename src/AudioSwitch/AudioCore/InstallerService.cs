@@ -18,7 +18,7 @@ internal sealed record InstallOptions(
 internal static class InstallerService
 {
     public const string AppDisplayName = "AuxHop";
-    public const string AppVersion = "1.6.0";
+    public const string AppVersion = "1.6.1";
     public const string PublisherName = "AuxHop Labs";
     public const string RepoUrl = "https://github.com/deshanFdo/bluetooth-AUX";
 
@@ -55,6 +55,10 @@ internal static class InstallerService
 
     public static string DefaultExePath => Path.Combine(DefaultInstallDir, "AuxHop.exe");
 
+    private static string WaveDockExePath => Path.Combine(WaveDockInstallDir, "WaveDock.exe");
+
+    private static string LegacyExePath => Path.Combine(LegacyInstallDir, "AudioSwitch.exe");
+
     public static string StartMenuShortcutPath =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.StartMenu), "Programs", "AuxHop.lnk");
 
@@ -74,6 +78,23 @@ internal static class InstallerService
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Audio Switch.lnk");
 
     public static bool IsAlreadyInstalled() => File.Exists(DefaultExePath);
+
+    public static bool HasAnyInstalledEdition() =>
+        IsAlreadyInstalled() || File.Exists(WaveDockExePath) || File.Exists(LegacyExePath);
+
+    public static Version? GetInstalledVersion()
+    {
+        Version? best = null;
+        foreach (string candidate in new[] { DefaultExePath, WaveDockExePath, LegacyExePath })
+        {
+            Version? ver = GetExecutableVersion(candidate);
+            if (ver != null && (best == null || ver > best))
+            {
+                best = ver;
+            }
+        }
+        return best;
+    }
 
     public static bool IsLaunchedAsSetup(string[] args)
     {
@@ -483,13 +504,22 @@ internal static class InstallerService
     /// </summary>
     public static async Task ApplyUpdateAsync(string? previousExePath = null)
     {
-        bool startMenu = File.Exists(StartMenuShortcutPath);
-        bool desktop = File.Exists(DesktopShortcutPath);
-        bool startup;
+        bool startMenu = File.Exists(StartMenuShortcutPath)
+                      || File.Exists(WaveDockStartMenuShortcutPath)
+                      || File.Exists(LegacyStartMenuShortcutPath);
+        bool desktop = File.Exists(DesktopShortcutPath)
+                    || File.Exists(WaveDockDesktopShortcutPath)
+                    || File.Exists(LegacyDesktopShortcutPath);
+        bool startup = false;
         try
         {
             using var runKey = Registry.CurrentUser.OpenSubKey(RunRegKey);
-            startup = runKey?.GetValue(RunValueName) != null;
+            if (runKey != null)
+            {
+                startup = runKey.GetValue(RunValueName) != null
+                       || runKey.GetValue(WaveDockRunValueName) != null
+                       || runKey.GetValue(LegacyRunValueName) != null;
+            }
         }
         catch
         {
@@ -818,9 +848,17 @@ internal static class InstallerService
             string? self = Environment.ProcessPath;
             if (string.IsNullOrWhiteSpace(self) || IsRunningFromInstallDir()) return;
             string full = Path.GetFullPath(self);
-            string stagingRoot = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "AuxHop-Update")).TrimEnd('\\') + Path.DirectorySeparatorChar;
-            if (!full.StartsWith(stagingRoot, StringComparison.OrdinalIgnoreCase)
-                || full.IndexOfAny(['"', '&', '|', '>', '<', '^', '%', '\r', '\n']) >= 0) return;
+            bool inStaging = false;
+            foreach (string stagingName in new[] { "AuxHop-Update", "WaveDock-Update" })
+            {
+                string stagingRoot = Path.GetFullPath(Path.Combine(Path.GetTempPath(), stagingName)).TrimEnd('\\') + Path.DirectorySeparatorChar;
+                if (full.StartsWith(stagingRoot, StringComparison.OrdinalIgnoreCase))
+                {
+                    inStaging = true;
+                    break;
+                }
+            }
+            if (!inStaging || full.IndexOfAny(['"', '&', '|', '>', '<', '^', '%', '\r', '\n']) >= 0) return;
 
             Process.Start(new ProcessStartInfo
             {
