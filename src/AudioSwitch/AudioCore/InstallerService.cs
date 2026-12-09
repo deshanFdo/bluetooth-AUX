@@ -18,7 +18,7 @@ internal sealed record InstallOptions(
 internal static class InstallerService
 {
     public const string AppDisplayName = "AuxHop";
-    public const string AppVersion = "1.6.1";
+    public const string AppVersion = "1.6.2";
     public const string PublisherName = "AuxHop Labs";
     public const string RepoUrl = "https://github.com/deshanFdo/bluetooth-AUX";
 
@@ -537,9 +537,100 @@ internal static class InstallerService
         @"^(?:AuxHop|WaveDock|AudioSwitch)-(\d+\.\d+\.\d+(?:\.\d+)?)(?:\s*\(\d+\))?\.exe$",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+    private static readonly Regex LegacyWaveDockExeRegex = new(
+        @"^WaveDock(?:-\d+\.\d+\.\d+(?:\.\d+)?)?(?:\s*\(\d+\))?\.exe$",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
     private static readonly Regex LegacyAudioSwitchExeRegex = new(
         @"^AudioSwitch(?:-\d+\.\d+\.\d+(?:\.\d+)?)?(?:\s*\(\d+\))?\.exe$",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static bool IsLegacyBrandedExecutable(string fileName) =>
+        LegacyWaveDockExeRegex.IsMatch(fileName) || LegacyAudioSwitchExeRegex.IsMatch(fileName);
+
+    /// <summary>
+    /// If a standalone copy outside the managed install/build directories is still named
+    /// WaveDock*.exe or AudioSwitch*.exe, copies it to AuxHop-&lt;AppVersion&gt;.exe beside itself,
+    /// launches the normalized executable with --cleanup-old, and lets the legacy process exit.
+    /// </summary>
+    internal static bool NormalizeStandaloneExecutableNameIfLegacy(string[] args)
+    {
+        try
+        {
+            string? selfExe = Environment.ProcessPath != null ? Path.GetFullPath(Environment.ProcessPath) : null;
+            if (string.IsNullOrWhiteSpace(selfExe) || !File.Exists(selfExe)) return false;
+            if (IsRunningFromInstallDir() || IsDevOrBuildPath(selfExe)) return false;
+
+            string fileName = Path.GetFileName(selfExe);
+            if (!IsLegacyBrandedExecutable(fileName)) return false;
+
+            string? dir = Path.GetDirectoryName(selfExe);
+            if (string.IsNullOrWhiteSpace(dir)) return false;
+
+            string targetPath = Path.GetFullPath(Path.Combine(dir, $"AuxHop-{AppVersion}.exe"));
+            if (string.Equals(selfExe, targetPath, StringComparison.OrdinalIgnoreCase)) return false;
+
+            try
+            {
+                File.Copy(selfExe, targetPath, overwrite: true);
+            }
+            catch (IOException) when (File.Exists(targetPath) && FilesHaveIdenticalSha256(selfExe, targetPath))
+            {
+                // AuxHop-<AppVersion>.exe is already present (possibly running); hand off and delete self.
+            }
+            catch
+            {
+                return false;
+            }
+
+            var psi = new ProcessStartInfo
+            {
+                FileName = targetPath,
+                UseShellExecute = false,
+                WorkingDirectory = dir
+            };
+
+            for (int i = 0; i < args.Length; i++)
+            {
+                string arg = args[i];
+                if (arg.Equals("--cleanup-old", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (i + 1 < args.Length) i++;
+                    continue;
+                }
+                if (arg.StartsWith("--cleanup-old=", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+                psi.ArgumentList.Add(arg);
+            }
+            psi.ArgumentList.Add("--cleanup-old");
+            psi.ArgumentList.Add(selfExe);
+
+            Process? child = Process.Start(psi);
+            return child != null;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool FilesHaveIdenticalSha256(string leftPath, string rightPath)
+    {
+        try
+        {
+            using var s1 = File.OpenRead(leftPath);
+            using var s2 = File.OpenRead(rightPath);
+            byte[] h1 = SHA256.HashData(s1);
+            byte[] h2 = SHA256.HashData(s2);
+            return CryptographicOperations.FixedTimeEquals(h1, h2);
+        }
+        catch
+        {
+            return false;
+        }
+    }
 
     internal static string? TryExtractCleanupOldPath(string[] args)
     {
@@ -771,25 +862,25 @@ internal static class InstallerService
             if (IsDevOrBuildPath(full)) return;
 
             string fileName = Path.GetFileName(full);
-            bool isOlder = false;
+            bool isLegacyBranded = IsLegacyBrandedExecutable(fileName);
+            bool isSuperseded = false;
             if (TryParseInstallerFileVersion(fileName, out var nameVer))
             {
-                isOlder = nameVer < currentVersion;
+                isSuperseded = isLegacyBranded ? nameVer <= currentVersion : nameVer < currentVersion;
             }
-            else if (LegacyAudioSwitchExeRegex.IsMatch(fileName))
-            {
-                isOlder = true;
-            }
-            else if (allowUnversionedIfLegacyOrExplicit &&
-                     (fileName.Equals("AuxHop.exe", StringComparison.OrdinalIgnoreCase)
-                      || fileName.Equals("WaveDock.exe", StringComparison.OrdinalIgnoreCase)
-                      || fileName.Equals("AudioSwitch.exe", StringComparison.OrdinalIgnoreCase)))
+            else if (isLegacyBranded)
             {
                 Version? peVer = GetExecutableVersion(full);
-                isOlder = peVer != null && peVer < currentVersion;
+                isSuperseded = peVer == null || peVer <= currentVersion;
+            }
+            else if (allowUnversionedIfLegacyOrExplicit &&
+                     fileName.Equals("AuxHop.exe", StringComparison.OrdinalIgnoreCase))
+            {
+                Version? peVer = GetExecutableVersion(full);
+                isSuperseded = peVer != null && peVer < currentVersion;
             }
 
-            if (!isOlder) return;
+            if (!isSuperseded) return;
 
             if (TryDeleteFileWithRetries(full, attempts: 12))
             {
